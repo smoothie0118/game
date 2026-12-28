@@ -11,7 +11,7 @@
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v4.3（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v4.4（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -224,6 +224,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 @keyframes nyfw{to{background-position:47px 82px,-61px 53px,53px -67px,-71px -59px,86px 73px,0 0}}
 @keyframes nypop{0%{transform:scale(.4);opacity:.3}60%{transform:scale(1.4);opacity:1}100%{transform:scale(1);opacity:.6}}
 @media (prefers-reduced-motion:reduce){.tt.r4,.ach.a4,.ach.a4 b::before,.ach.a4 b::after{animation:none}}
+#bctl button{touch-action:none;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -435,6 +436,7 @@ const $ = id => document.getElementById(id);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v4.4',['移動時可用另一根手指按大招和復活','修正隊友的稱號和攻擊力沒帶進多人房']],
   ['v4.3',['修正多人房間卡住','連線不穩時自動重試和重連','連線中保持螢幕不休眠']],
   ['v4.2',['跨年煙火王改為獨立的限定稱號，加上煙火動態特效']],
   ['v4.1',['限時跨年煙火 BOSS（到 2027/1/1），2～10 人','限定稱號：跨年煙火王']],
@@ -1212,7 +1214,7 @@ async function openRoom(size,tries,ult){
       if(d.t==='q'){k.send({t:'q',n:myName(),c:conns.length+1,size,run,kind}); return;}
       if(d.t==='join'){
         if(conns.length>=size-1||run){k.send({t:'full'}); return;}
-        k.nm=String(d.n).slice(0,8); k.atk=clamp(d.atk|0,2,20); k.hp=clamp(d.hp|0,3,20); k.pet=Array.isArray(d.pet)&&LOOT[d.pet[0]]&&PETDMG[d.pet[1]]?[d.pet[0]|0,d.pet[1]|0]:null; conns.push(k); list();
+        k.nm=String(d.n).slice(0,8); k.atk=clamp(d.atk|0,2,999); k.tt=String(d.tt||''); k.bare=!!d.bare; k.hp=clamp(d.hp|0,3,20); k.pet=Array.isArray(d.pet)&&LOOT[d.pet[0]]&&PETDMG[d.pet[1]]?[d.pet[0]|0,d.pet[1]|0]:null; conns.push(k); list();
       }else if(run&&k.pid&&S.p[k.pid]){
         if(d.t==='p'){S.p[k.pid].x=clamp(d.x,16,W-16); S.p[k.pid].y=clamp(d.y,200,H-50);}
         if(d.t==='u')ult(k.pid);
@@ -1323,8 +1325,9 @@ $('bquit').onclick=leave;
 $('best').textContent='';
 $('solo').onclick=()=>{leave(); kind='solo'; start();};
 $('bstart').onclick=()=>{if(kind==='ny'){if(!nyOpen())return info('跨年活動已結束'); if(!conns.length)return toast('跨年 BOSS 至少要 2 人');} start();};
-$('rev').onclick=()=>{if(!run||save.coins<40)return; if(mode==='join')conn.send({t:'r'}); else if(revive(me))pay();};
-$('ult').onclick=()=>{if(!run)return; if(mode==='join')conn.send({t:'u'}); else ult(0);};
+const press=(id,fn)=>{const b=$(id); b.onpointerdown=e=>{e.preventDefault(); if(!b.disabled)fn();}; b.onclick=e=>{if(e.detail===0)fn();};};
+press('rev',()=>{if(!run||save.coins<40)return; if(mode==='join')conn.send({t:'r'}); else if(revive(me))pay();});
+press('ult',()=>{if(!run)return; if(mode==='join')conn.send({t:'u'}); else ult(0);});
 addEventListener('keydown',e=>{
   if(!run)return;
   const d={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]}[e.key];
