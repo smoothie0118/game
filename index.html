@@ -11,7 +11,7 @@
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v4.2（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v4.3（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -435,6 +435,7 @@ const $ = id => document.getElementById(id);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v4.3',['修正多人房間卡住','連線不穩時自動重試和重連','連線中保持螢幕不休眠']],
   ['v4.2',['跨年煙火王改為獨立的限定稱號，加上煙火動態特效']],
   ['v4.1',['限時跨年煙火 BOSS（到 2027/1/1），2～10 人','限定稱號：跨年煙火王']],
   ['v4.0',['究極征服者改為不帶裝備和寵物通關']],
@@ -1059,6 +1060,8 @@ function draw(){
   if(S.over){g.fillStyle='rgba(0,0,0,.7)'; g.fillRect(0,0,W,H); txt(S.over===1?(S.kind==='t'?'🎉 通過第 '+S.floor+' 層':'🎉 打倒 BOSS！💎+'+STONE[S.kind]):(S.kind==='t'?'💀 倒在第 '+S.floor+' 層':'💀 全軍覆沒'),W/2,H/2,22); txt('點一下回大廳',W/2,H/2+40,16); if(S.over===1&&S.kind!=='t'){txt('通關時間 '+S.time.toFixed(1)+' 秒',W/2,H/2+70,16); txt('獲得 '+RAR[got]+'「'+GEAR[gotK].items[got]+'」',W/2,H/2+104,18,['#fff','#c77dff','#ffcc00','hsl('+(performance.now()/4%360)+',100%,65%)'][got]); txt(bonusText(GEAR[gotK].bonus[got]),W/2,H/2+130,15);}}
 }
 function loop(t){
+  if(!run)return;
+  cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); // 先排下一幀，單一錯誤不會讓畫面停住
   const dt=Math.max(0,Math.min((t-last)/1000,.05)); last=t;
   const tick=(sendT+=dt)>.05; if(tick)sendT=0;
   if(mode==='join'){
@@ -1067,11 +1070,11 @@ function loop(t){
       if((shotT+=dt)>.28){shotT=0; S.p.forEach((p,i)=>{if(p.l>0){S.s.push({x:p.x,y:p.y-18,o:i}); if(p.pet)S.s.push({x:petX(p),y:p.y-14,o:i});}});}
       S.s=S.s.filter(s=>{s.y-=480*dt; return s.y>0&&Math.hypot(s.x-S.b.x,s.y-95)>=62;});
     }
-    if(tick)conn.send({t:'p',x:my.x,y:my.y});
+    if(tick)send(conn,{t:'p',x:my.x,y:my.y});
   }else{
     S.p[0].x=my.x; S.p[0].y=my.y;
     if(!S.over)step(dt);
-    if(tick&&conns.length){const m={t:'s',s:{...S,s:[]}}; conns.forEach(k=>k.send(m));}
+    if(tick&&conns.length){const m={t:'s',s:{...S,s:[]}}; conns.forEach(k=>send(k,m));}
   }
   const bonus=S.p[me].sk===0?1+.5*S.p[me].k:1;
   if(S.over===1&&!paid&&S.kind==='t'){paid=true; run=false; save.coins+=Math.round(10*S.floor*bonus); save.floor=Math.max(save.floor||0,S.floor); if(S.floor%3===0)save.stone=(save.stone||0)+1; showCoin(); offer();}
@@ -1079,7 +1082,11 @@ function loop(t){
   const u=S.p[me].u, uc=S.p[me].uc||0; $('ult').disabled=u<100||uc>0; $('ult').textContent=uc>0?'💥 冷卻 '+Math.ceil(uc)+' 秒':'💥 大招 '+Math.floor(u)+'%';
   $('rev').textContent='💖 復活隊友 40 金幣（剩 '+(3-S.rev)+'）'; $('rev').disabled=S.rev>=3||!!S.over||!(S.p[me].l>0)||save.coins<40||!S.p.some(down);
   draw();
-  if(run)raf=requestAnimationFrame(loop);
+  if(mode==='join'&&!S.over){
+    const gap=Date.now()-lastRx;
+    if(gap>4000)txt('⏳ 等待房主回應…',W/2,H/2,20,'#ffd23f');
+    if(gap>20000){leave(); info('和房主失去連線，請重新加入房間');}
+  }
 }
 const down=p=>p.l<=0&&!p.gone;
 function revive(i){
@@ -1173,11 +1180,19 @@ function offer(){
   });
   box.hidden=false;
 }
+// 連線穩定：塞車就丟掉舊畫面、螢幕保持喚醒、房主切到背景仍繼續跑、斷線自動重連
+let lastRx=0, netTry=0, wake=null;
+const send=(k,m)=>{try{if((k?.dataChannel?.bufferedAmount||0)<65536)k.send(m);}catch(e){}};
+const NET=['network','server-error','socket-error','socket-closed'];
+const keepAwake=()=>{if(peer||run)navigator.wakeLock?.request('screen').then(w=>{wake?.release(); wake=w;}).catch(()=>{});};
+const reconnect=p=>p.on('disconnected',()=>setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)p.reconnect();},1500));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){keepAwake(); lastRx=Date.now(); if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect();}});
+try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'}))).onmessage=()=>{if(run&&document.hidden&&mode==='host')loop(performance.now());};}catch(e){}
 function lobby(){$('pick').hidden=true; $('best').textContent='最高紀錄：第 '+(save.floor||0)+' 層'; run=false; cancelAnimationFrame(raf); $('lobby').hidden=false; c.hidden=true; $('bctl').hidden=true; $('bstart').hidden=mode!=='host'; if(!$('rank').hidden)showRank();}
-function begin(){$('lobby').hidden=true; c.hidden=false; $('bctl').hidden=false; my={x:S.p[me].x,y:S.p[me].y}; paid=false; run=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);}
+function begin(){lastRx=Date.now(); keepAwake(); $('lobby').hidden=true; c.hidden=false; $('bctl').hidden=false; my={x:S.p[me].x,y:S.p[me].y}; paid=false; run=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);}
 function leave(){const p=peer; peer=null; conn=null; conns=[]; mode='solo'; if(p)p.destroy(); lobby(); info('');}
 function start(){me=0; S=newState([myName(),...conns.map(k=>k.nm)],kind,[power(),...conns]); conns.forEach((k,i)=>{k.pid=i+1; k.send({t:'start',me:i+1,s:S});}); begin();}
-function fail(e){leave(); info(e&&e.type==='peer-unavailable'?'找不到這個房間':'連線失敗。多人模式請用 GitHub Pages 上的版本，並確認網路。');}
+function fail(e){leave(); info(e&&e.type==='peer-unavailable'?'找不到這個房間':'連線失敗，請確認網路後再試一次（代碼：'+(e&&e.type||'載入失敗')+'）');}
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s);});}
 async function openRoom(size,tries,ult){
   leave(); info('建立房間中…');
@@ -1187,8 +1202,11 @@ async function openRoom(size,tries,ult){
   mode='host'; kind=ult==='ny'?'ny':ult?'u':size===10?'r10':'r3';
   const p=peer=new Peer('ccxboss-'+code);
   const list=()=>{const m='房間號碼：'+code+'\n玩家 '+(conns.length+1)+'/'+size+'：'+[myName(),...conns.map(k=>k.nm)].join('、'); info(m); conns.forEach(k=>k.send({t:'info',m}));};
-  p.on('open',()=>{list(); $('bstart').hidden=false;});
-  p.on('error',e=>{if(peer!==p||run)return; if(e.type==='unavailable-id'&&tries.length)openRoom(size,tries,ult); else fail(e);});
+  p.on('open',()=>{netTry=0; opened=true; list(); $('bstart').hidden=false; keepAwake();});
+  let opened=false; reconnect(p);
+  p.on('error',e=>{if(peer!==p||run)return; if(e.type==='unavailable-id'&&tries.length)openRoom(size,tries,ult);
+    else if(NET.includes(e.type)){if(opened)return; if(netTry++<3){info('網路不穩，重試中…'); setTimeout(()=>{if(peer===p)openRoom(size,null,ult);},1500);}else{netTry=0; fail(e);}}
+    else if(e.type!=='peer-unavailable'&&!opened)fail(e);});
   p.on('connection',k=>{
     k.on('data',d=>{
       if(d.t==='q'){k.send({t:'q',n:myName(),c:conns.length+1,size,run,kind}); return;}
@@ -1243,11 +1261,12 @@ $('join').onclick=async()=>{
   try{await loadPeer();}catch(e){return fail();}
   mode='join';
   const p=peer=new Peer();
-  p.on('error',e=>{if(peer===p&&!run)fail(e);});
+  reconnect(p); p.on('error',e=>{if(peer===p&&!run&&!(p.open&&NET.includes(e.type)))fail(e);});
   p.on('open',()=>{
     const k=conn=p.connect('ccxboss-'+code);
     k.on('open',()=>k.send({t:'join',n:myName(),...power()}));
     k.on('data',d=>{
+      lastRx=Date.now();
       if(d.t==='rok')pay();
       else if(d.t==='info')info(d.m);
       else if(d.t==='full'){leave(); info('房間滿了，或正在戰鬥中');}
