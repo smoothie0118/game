@@ -9,7 +9,7 @@
 <!--
 ===== 接手筆記（換帳號續做：上傳這個 index.html，說「先看接手筆記」） =====
 專案：小遊戲網頁（首頁照片）（炸彈貓、打磚塊、金幣、抽箱子、相冊、打 BOSS 多人房）。單一 HTML 檔，放 GitHub（GitHub Pages）。改完把 index.html 上傳到原本的 repo 覆蓋。
-目前版本：v2.3
+目前版本：v2.4
 程式位置（用關鍵字搜尋）：
   CHANGELOG   更新紀錄。每次出新版在最上面加一筆，並改這裡的「目前版本」
   API         雲端帳號伺服器網址，空白＝帳號只存本機
@@ -267,6 +267,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <input id="au" maxlength="8" placeholder="玩家名字（最多 8 字）" aria-label="玩家名字" autocomplete="off">
 <input id="ap" type="password" placeholder="密碼（至少 4 個字）" aria-label="密碼" autocomplete="off">
 <input id="ap2" type="password" placeholder="再輸入一次密碼" aria-label="確認密碼" autocomplete="off">
+<label style="display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;padding:6px;cursor:pointer"><input type="checkbox" id="stay" style="width:22px;height:22px;padding:0;accent-color:var(--ink)">保持登入</label>
 <button type="button" id="go"></button>
 <p id="amsg" role="alert"></p>
 <p id="where">帳號只存在這台裝置的這個瀏覽器，請記好密碼。</p>
@@ -313,6 +314,8 @@ const store={
       if(!Object.keys(a).length&&old)store.set('coin-v1:'+n,old);
       a[n]={salt,h}; store.set('acct-v1',JSON.stringify(a));
     }else if(!has(a,n)||a[n].h!==await hash(a[n].salt+pw))return msg('名字或密碼不對，還沒有帳號請按「註冊」');
+    // 保持登入：只記名字，不存密碼；按「登出」會清掉
+    store.set('stay-v1',el('stay').checked?n:'');
     el('gate').hidden=true; document.querySelector('main').inert=false;
     enterGame(n);
   }
@@ -389,6 +392,7 @@ const $ = id => document.getElementById(id);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v2.4',['新增保持登入，下次開網站自動進入']],
   ['v2.3',['倒數結束，移除首頁倒數計時']],
   ['v2.2',['打磚塊新增 1～10 關','新增靴子裝備，關卡越高高階機率越高，第 10 關必出彩色']],
   ['v2.1',['BOSS 大廳改成模式分頁，畫面不再擁擠','排行榜支援全服共享']],
@@ -622,7 +626,7 @@ function enterGame(name){
   if(!save.equip)save.equip={solo:best('solo'),r3:best('r3'),r10:best('r10'),brick:-1};
   showCoin();
 }
-$('out').onclick=()=>location.reload();
+$('out').onclick=()=>{store.set('stay-v1',''); location.reload();};
 $('bkbtn').onclick=async()=>{
   const box=$('bk'); box.hidden=!box.hidden; if(box.hidden)return;
   const n=KEY.slice('coin-v1:'.length), a=JSON.parse(store.get('acct-v1'))[n];
@@ -1028,6 +1032,16 @@ addEventListener('keydown',e=>{
   if(d)move(...d); else if(e.key===' ')$('ult').click(); else return;
   e.preventDefault();
 });
+})();
+</script>
+<script>
+// 自動登入（放在最後，確保遊戲程式都載入完了）。雲端帳號（API）暫不支援
+(()=>{
+  const n=store.get('stay-v1'); let a={};
+  try{a=JSON.parse(store.get('acct-v1'))||{};}catch(e){}
+  if(API||!n||!Object.prototype.hasOwnProperty.call(a,n))return;
+  document.getElementById('gate').hidden=true; document.querySelector('main').inert=false;
+  enterGame(n);
 })();
 </script>
 </body>
