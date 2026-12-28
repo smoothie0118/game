@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>宗鑫傳說</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
 <meta name="claude:search" content="一個小遊戲網頁，首頁是照片，可以玩炸彈貓模式、打磚塊關卡、金幣抽箱子與打 BOSS 多人房。">
 <!--
 ===== 接手筆記（換帳號續做：上傳這個 index.html，說「先看接手筆記」） =====
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v8.0（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v8.1（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -346,6 +347,8 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 #fps .num{color:#fff;font-size:18px;pointer-events:none;animation:fpsnum .7s forwards}#fps .num.big{color:#ffd23f;font-size:28px}
 #fps .end{inset:0;background:#000b;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:2}#fps .end[hidden]{display:none}#fps .end button{border-radius:8px;padding:12px 40px}
 @keyframes fpsnum{to{transform:translateY(-46px);opacity:0}}@keyframes fpsred{0%{opacity:1}100%{opacity:0}}
+#wbcd{border-top:2px solid #d9a441;border-bottom:2px solid #d9a441;padding:12px 0 8px;margin-top:4px;margin-bottom:8px}#wbcd[hidden],#wbcdt[hidden]{display:none}
+#wbcd .unit b{font-size:clamp(56px,18vw,84px);color:#ffd66b;text-shadow:0 0 18px #ff2b4a}#wbcd .unit span{color:#d9a9a0}
 </style>
 </head>
 <body>
@@ -382,7 +385,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <button id="tap" type="button" aria-label="點照片拿金幣"><img id="tapimg" alt=""></button>
 <div class="row"><button id="redeem" type="button"></button><button id="draw" type="button">🎁 抽箱子（20 金幣）</button><button id="draw10" type="button">🎁 十連抽（150 金幣）</button><button id="autobtn" type="button"></button><button id="albumbtn" type="button">📖 相冊</button><button id="closecoin" type="button">返回首頁</button></div>
 </div>
-<div id="wbp" hidden><div class="wbe"><b>王</b></div><h1>世界王</h1><p class="wbsub">全服討伐戰 · 每場 60 秒</p><progress id="wbbar" max="1" value="1"></progress><div id="wbstat" role="status"></div><button id="wbgo" type="button" disabled>⚔ 出　戰</button><div class="wbrw"><span><b>10 萬金幣</b>討伐成功</span><span><b>討伐稱號</b>全體參戰者</span><span><b>動態稱號</b>傷害前三</span></div><p class="wbsub">每 10 點傷害得 1 金幣</p><ol id="wbtop"></ol><button id="wbclose" type="button">返回仙島</button></div>
+<div id="wbp" hidden><div class="wbe"><b>王</b></div><h1>世界王</h1><p class="wbsub">全服討伐戰 · 每場 60 秒</p><progress id="wbbar" max="1" value="1"></progress><p id="wbcdt" class="wbsub" hidden>距離世界王開打</p><div id="wbcd" class="clock" hidden></div><div id="wbstat" role="status"></div><button id="wbgo" type="button" disabled>⚔ 出　戰</button><div class="wbrw"><span><b>10 萬金幣</b>討伐成功</span><span><b>討伐稱號</b>全體參戰者</span><span><b>動態稱號</b>傷害前三</span></div><p class="wbsub">每 10 點傷害得 1 金幣</p><ol id="wbtop"></ol><button id="wbclose" type="button">返回仙島</button></div>
 <div id="fps" hidden></div>
 <div id="boss" hidden>
 <div id="lobby">
@@ -763,6 +766,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v8.1',['世界王開打時間改成大字倒計時']],
   ['v8.0',['世界王改為第一人稱 3D 戰鬥','魔王本體全新模型']],
   ['v7.4',['修好通往世界王的欄杆缺口','世界王入口、傳送門和介面全面重做','新增世界王戰鬥音樂']],
   ['v7.3',['世界王血量改為 50 萬','討伐成功送稱號和 10 萬金幣，傷害前三名有專屬動態稱號']],
@@ -2095,12 +2099,22 @@ async function wbShow(){
   const d=await wbSync();
   if(!d||d==='old'){$('wbstat').textContent=d?'後端還沒更新世界王':'連不到伺服器，請稍後再點一次分頁'; return null;}
   $('wbbar').value=d.hp/d.max;
-  $('wbstat').textContent=(d.hp<=0?'🎉 世界王已被擊倒':d.open?'剩餘血量 '+d.hp+' / '+d.max:'12/29 早上 8:00 開打')+'\n　我的累積傷害 '+d.mine;
+  $('wbstat').textContent=(d.hp<=0?'🎉 世界王已被擊倒':d.open?'剩餘血量 '+d.hp+' / '+d.max:'12/29 早上 8:00 開打')+'\n我的累積傷害 '+d.mine;
   $('wbtop').replaceChildren(...d.top.map(p=>{const li=document.createElement('li'), n=document.createElement('span'), v=document.createElement('b'); n.textContent=p.n; v.textContent=p.d; li.append(n,v); return li;}));
   $('wbgo').disabled=!d.open||d.hp<=0;
   return d;
 }
-window.wbOpen=()=>{$('wbp').hidden=false; wbShow();};
+// 開打倒計時（樣式沿用以前首頁的時鐘）
+const WB_AT=Date.parse('2026-12-29T08:00:00+08:00');
+$('wbcd').innerHTML=['天','時','分','秒'].map(u=>'<div class="unit"><b></b><span>'+u+'</span></div>').join('');
+function wbTick(){
+  const box=$('wbcd'), was=!box.hidden, left=Math.ceil((WB_AT-Date.now())/1000);
+  box.hidden=$('wbcdt').hidden=left<=0;
+  if(left<=0){if(was)wbShow(); return;}
+  [left/86400|0,(left/3600|0)%24,(left/60|0)%60,left%60].forEach((n,i)=>{const u=box.children[i]; u.firstChild.textContent=String(n).padStart(2,'0'); if(!i)u.hidden=!n;});
+}
+setInterval(()=>{if(!$('wbp').hidden)wbTick();},250);
+window.wbOpen=()=>{$('wbp').hidden=false; wbTick(); wbShow();};
 $('wbclose').onclick=()=>{$('wbp').hidden=true;};
 $('wbgo').onclick=async()=>{
   const d=await wbShow(); if(!d||!d.open||d.hp<=0)return;
