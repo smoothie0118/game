@@ -79,7 +79,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 .mini i{flex:none;width:56px;height:74px;background-size:cover;background-position:center;border-bottom:4px solid #4b69ff;border-radius:4px}
 .mini i.p0{border-bottom-color:#ffb300}
 #boss{position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
-#lobby{margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:320px;max-height:100%;overflow:auto;text-align:center}
+#lobby{margin:auto;display:flex;flex-direction:column;gap:20px;width:100%;max-width:340px;max-height:100%;overflow:auto;text-align:center;padding:8px}#lobby>*{flex:none}
 #boss input{font:700 18px system-ui,sans-serif;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:center;width:100%;min-width:0}
 #boss button,#bossbtn{font:800 18px system-ui,sans-serif;padding:11px 20px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none}
 #boss button:disabled{color:var(--soft);border-color:var(--soft)}
@@ -130,6 +130,17 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 #stats button:disabled{color:var(--soft);border-color:var(--soft);cursor:default}
 #who button{font-size:13px;padding:4px 12px}
 #amsg{min-height:20px;color:var(--ink);font-weight:700}
+#lobby .tabs{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--line);border-radius:999px;padding:3px}
+#boss .tabs button{border:0;padding:9px 0;font-size:16px}
+#boss .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#lobby section{display:flex;flex-direction:column;gap:14px}
+#lobby .odds{font-size:13px;line-height:2}
+#lobby #linfo:empty,#lobby #rooms:empty{display:none}
+#rooms{display:flex;flex-direction:column;gap:8px}
+#lobby .join{display:flex;gap:8px;border-top:1px solid var(--soft);padding-top:20px}
+#boss .join button{padding:10px 16px}
+#lobby .foot{display:flex;gap:8px}
+#boss .foot button{flex:1 1 auto;padding:10px 8px;font-size:15px}
 </style>
 </head>
 <body>
@@ -173,24 +184,17 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <div id="boss" hidden>
 <div id="lobby">
 <input id="pname" maxlength="8" placeholder="你的名字">
-<button id="solo" type="button">單人模式</button>
-<div class="odds" data-k="solo"></div>
-<button id="host" type="button">建立房間（最多 3 人）</button>
-<div class="odds" data-k="r3"></div>
-<button id="host10" type="button">建立十人房（BOSS 4000 血）</button>
-<div class="odds" data-k="r10"></div>
-<div class="row"><input id="code" inputmode="numeric" maxlength="4" placeholder="房間號碼"><button id="join" type="button">加入房間</button></div>
-<button id="solou" type="button">🔥 究極 BOSS（單人）</button>
-<button id="hostu" type="button">🔥 建立究極房（十人）</button>
-<div class="uinfo">血量 10000，通關必掉一件<br><i class="r3">彩色神話</i> 武器／護甲／戒指各 1/3</div>
-<button id="find" type="button">🔍 搜尋房間</button>
-<div id="rooms" role="status" style="display:flex;flex-direction:column;gap:8px;width:100%"></div>
+<div class="tabs" role="group" aria-label="選擇模式"><button type="button" data-t="solo" aria-pressed="true">單人</button><button type="button" data-t="r3" aria-pressed="false">三人</button><button type="button" data-t="r10" aria-pressed="false">十人</button><button type="button" data-t="u" aria-pressed="false">🔥究極</button></div>
+<section data-p="solo"><div class="odds" data-k="solo"></div><button id="solo" type="button">開始單人戰鬥</button></section>
+<section data-p="r3" hidden><div class="odds" data-k="r3"></div><button id="host" type="button">建立房間（最多 3 人）</button></section>
+<section data-p="r10" hidden><p>BOSS 4000 血</p><div class="odds" data-k="r10"></div><button id="host10" type="button">建立十人房</button></section>
+<section data-p="u" hidden><div class="uinfo">血量 10000，通關必掉一件<br><i class="r3">彩色神話</i> 武器／護甲／戒指各 1/3</div><button id="solou" type="button">單人挑戰</button><button id="hostu" type="button">建立究極房（十人）</button></section>
 <div id="linfo" role="status"></div>
 <button id="bstart" type="button" hidden>開始戰鬥</button>
-<button id="gearbtn" type="button">🎒 物品欄</button>
-<button id="rankbtn" type="button">🏆 排行榜</button>
+<div class="join"><input id="code" inputmode="numeric" maxlength="4" placeholder="房間號碼"><button id="join" type="button">加入</button><button id="find" type="button" aria-label="搜尋房間">🔍</button></div>
+<div id="rooms" role="status"></div>
+<div class="foot"><button id="gearbtn" type="button">🎒 物品欄</button><button id="rankbtn" type="button">🏆 排行榜</button><button id="bback" type="button">返回</button></div>
 <div id="rank" hidden></div>
-<button id="bback" type="button">返回倒數</button>
 </div>
 <canvas id="bc" width="360" height="560" aria-label="打 BOSS 遊戲" hidden></canvas>
 <div class="row" id="bctl" hidden><button id="ult" type="button">💥 大招 0%</button><button id="rev" type="button">💖 復活</button><button id="bquit" type="button">離開</button></div>
@@ -959,6 +963,7 @@ function move(dx,dy){my.x=clamp(my.x+dx,16,W-16); my.y=clamp(my.y+dy,200,H-50);}
 c.onpointerdown=e=>{if(S.over){if(S.over===2&&S.rev<3&&performance.now()-tapAt>500){tapAt=performance.now(); return;} return lobby();} drag=e; c.setPointerCapture(e.pointerId);};
 c.onpointermove=e=>{if(!drag)return; const r=c.getBoundingClientRect(), k=Math.min(r.width/W,r.height/H)/1.2; move((e.clientX-drag.clientX)/k,(e.clientY-drag.clientY)/k); drag=e;};
 c.onpointerup=c.onpointercancel=()=>{drag=null;};
+document.querySelectorAll('#lobby .tabs button').forEach(t=>{t.onclick=()=>{document.querySelectorAll('#lobby .tabs button').forEach(x=>x.setAttribute('aria-pressed',x===t)); document.querySelectorAll('#lobby section').forEach(p=>{p.hidden=p.dataset.p!==t.dataset.t;});};});
 $('bossbtn').onclick=()=>{$('boss').hidden=false; lobby();};
 $('bback').onclick=()=>{leave(); $('boss').hidden=true;};
 $('bquit').onclick=leave;
