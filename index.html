@@ -6,6 +6,52 @@
 <title>蔡宗鑫</title>
 <meta name="claude:search" content="一個倒數計時網頁，上方是照片，下方即時顯示距離 2026 年 12 月 28 日早上 8 點（台北時間）的時、分、秒。按「炸彈貓模式」按鈕，Q 版貓咪會抱著炸彈衝向照片引爆，照片短暫更換。另有打磚塊小遊戲，清空磚塊即可解鎖一張照片。還可點照片收集金幣、兌換聖誕裝扮，或花金幣開箱抽照片。也有可單人或多人連線的打 BOSS 遊戲。也可稱為倒數器或 countdown timer。">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<!--
+===== 接手筆記（換帳號續做：上傳這個 index.html，說「先看接手筆記」） =====
+專案：倒數計時網頁＋小遊戲（炸彈貓、打磚塊、金幣、抽箱子、相冊、打 BOSS 多人房）。單一 HTML 檔，放 GitHub（GitHub Pages）。改完把 index.html 上傳到原本的 repo 覆蓋。
+目前版本：v2.1
+程式位置（用關鍵字搜尋）：
+  CHANGELOG   更新紀錄。每次出新版在最上面加一筆，並改這裡的「目前版本」
+  API         雲端帳號伺服器網址，空白＝帳號只存本機
+  RANK_API    全服排行榜網址，空白＝只顯示本機紀錄
+  #lobby      BOSS 大廳（模式分頁）
+  record / showRank   排行榜寫入與顯示
+  newState / step / draw   BOSS 戰鬥
+  openRoom / search   多人房（PeerJS）
+狀態：Apps Script 已部署，網址已填入 RANK_API。待辦：上傳到 GitHub 後用兩台手機測試。
+部署步驟：script.google.com 建新專案，貼上程式，部署＞新增部署＞網頁應用程式，
+  執行身分選「我」，存取權選「任何人」，複製 /exec 結尾的網址。改程式後要部署新版本。
+限制：成績由玩家的瀏覽器送出，懂程式的人可以造假；同名玩家會合併；舊的本機紀錄不會上傳。
+
+// 排行榜後端（Google Apps Script）
+const KINDS=['solo','r3','r10','u'];
+function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
+function doGet(){
+  const all={}, data=PropertiesService.getScriptProperties().getProperties();
+  KINDS.forEach(function(k){all[k]=[];});
+  Object.keys(data).forEach(function(key){
+    const k=key.split('|')[0];
+    if(all[k])all[k].push(JSON.parse(data[key]));
+  });
+  KINDS.forEach(function(k){all[k]=all[k].sort(function(a,b){return a.best-b.best;}).slice(0,10);});
+  return out(all);
+}
+function doPost(e){
+  const d=JSON.parse(e.postData.contents), time=Number(d.time);
+  if(KINDS.indexOf(d.kind)<0||!(time>=1&&time<=3600)||!Array.isArray(d.names))return out({ok:false});
+  const lock=LockService.getScriptLock(); lock.waitLock(10000);
+  try{
+    const store=PropertiesService.getScriptProperties();
+    d.names.slice(0,10).forEach(function(raw){
+      const n=String(raw).slice(0,8), key=d.kind+'|'+n;
+      const r=JSON.parse(store.getProperty(key))||{n:n,c:0,best:time};
+      r.c++; r.best=Math.min(r.best,time);
+      store.setProperty(key,JSON.stringify(r));
+    });
+  }finally{lock.releaseLock();}
+  return out({ok:true});
+}
+-->
 <style>
 :root{--bg:#f2f2f0;--ink:#111;--soft:#5c5c5c;--line:#111;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--ink:#f2f2f0;--soft:#a3a3a3;--line:#f2f2f0;color-scheme:dark}}
@@ -366,6 +412,7 @@ setInterval(tick, 250);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v2.1',['BOSS 大廳改成模式分頁，畫面不再擁擠','排行榜支援全服共享']],
   ['v2.0',['新增究極 BOSS：一萬血、全程狂暴、橫向火柱','新增彩色神話裝備（動態效果）']],
   ['v1.9',['新增更新紀錄']],
   ['v1.8',['相冊照片可合成金色、彩色（彩色有動態效果）','可選一張照片一起打 BOSS']],
@@ -842,6 +889,9 @@ function revive(){
   S.rev++; S.f=[]; S.beam=null; S.over=0; return true;
 }
 function pay(){save.coins-=40; showCoin();}
+// 全服排行榜：貼上 Apps Script 的 /exec 網址（部署步驟見接手筆記）
+const RANK_API='https://script.google.com/macros/s/AKfycby2TNdhUkxoc_-9WX3ckWdl-Y93F0LTN7qsWH3fvN2jpSnOY_gxvUy3M2STc_IGGxx1/exec';
+let rankSending=Promise.resolve();
 const RK='boss-rank-v1', KINDS={solo:'單人',r3:'三人房',r10:'十人房',u:'究極'};
 function ranks(){try{return JSON.parse(localStorage.getItem(RK))||{};}catch(e){return {};}}
 function record(){
@@ -852,10 +902,20 @@ function record(){
     r.c++; r.best=Math.min(r.best,S.time);
   });
   try{localStorage.setItem(RK,JSON.stringify(all));}catch(e){}
+  // 只由單人玩家或房主上傳，避免同一場重複計算。用 text/plain 才不會被 CORS 擋
+  if(RANK_API&&mode!=='join')rankSending=fetch(RANK_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({kind:S.kind,names:[...new Set(S.p.map(p=>p.n))],time:S.time}),keepalive:true}).catch(()=>{});
 }
-function showRank(){
-  const all=ranks();
-  $('rank').textContent=Object.keys(KINDS).map(k=>'【'+KINDS[k]+'】\n'+((all[k]||[]).sort((a,b)=>a.best-b.best).slice(0,10).map((r,i)=>(i+1)+'. '+r.n+'　最快 '+r.best.toFixed(1)+' 秒・通關 '+r.c+' 次').join('\n')||'還沒有紀錄')).join('\n\n');
+function renderRank(all,title){
+  $('rank').textContent=title+'\n\n'+Object.keys(KINDS).map(k=>'【'+KINDS[k]+'】\n'+([...(all[k]||[])].sort((a,b)=>a.best-b.best).slice(0,10).map((r,i)=>(i+1)+'. '+r.n+'　最快 '+Number(r.best).toFixed(1)+' 秒・通關 '+r.c+' 次').join('\n')||'還沒有紀錄')).join('\n\n');
+}
+async function showRank(){
+  if(!RANK_API)return renderRank(ranks(),'本機排行榜（只有這台裝置）');
+  $('rank').textContent='載入中…';
+  try{
+    await rankSending;
+    const r=await fetch(RANK_API); if(!r.ok)throw 0;
+    renderRank(await r.json(),'🌏 全服排行榜');
+  }catch(e){renderRank(ranks(),'連不到全服排行榜，先顯示本機紀錄');}
 }
 document.querySelectorAll('.odds').forEach(d=>{const G=GEAR[d.dataset.k]; d.innerHTML='通關必掉'+G.slot+'<br>'+G.odds.map((o,i)=>'<i class="r'+i+'">'+RAR[i].slice(2)+' '+o+'%</i>').join(' ');});
 function showGear(){
@@ -883,7 +943,7 @@ function lobby(){run=false; cancelAnimationFrame(raf); $('lobby').hidden=false; 
 function begin(){$('lobby').hidden=true; c.hidden=false; $('bctl').hidden=false; my={x:S.p[me].x,y:S.p[me].y}; paid=false; run=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);}
 function leave(){const p=peer; peer=null; conn=null; conns=[]; mode='solo'; if(p)p.destroy(); lobby(); info('');}
 function start(){me=0; S=newState([myName(),...conns.map(k=>k.nm)],kind,[power(),...conns]); conns.forEach((k,i)=>{k.pid=i+1; k.send({t:'start',me:i+1,s:S});}); begin();}
-function fail(e){leave(); info(e&&e.type==='peer-unavailable'?'找不到這個房間':'連線失敗。多人模式請用 Netlify 上的版本，並確認網路。');}
+function fail(e){leave(); info(e&&e.type==='peer-unavailable'?'找不到這個房間':'連線失敗。多人模式請用 GitHub Pages 上的版本，並確認網路。');}
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s);});}
 async function openRoom(size,tries,ult){
   leave(); info('建立房間中…');
