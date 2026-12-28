@@ -11,7 +11,7 @@
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v4.0（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v4.1（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -187,7 +187,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 #stats button:disabled{color:var(--soft);border-color:var(--soft);cursor:default}
 #who button{font-size:13px;padding:4px 12px}
 #amsg{min-height:20px;color:var(--ink);font-weight:700}
-#lobby .tabs{display:grid;grid-template-columns:repeat(5,1fr);border:2px solid var(--line);border-radius:999px;padding:3px}
+#lobby .tabs{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--line);border-radius:22px;padding:3px}
 #boss .tabs button{border:0;padding:9px 0;font-size:16px}
 #boss .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #lobby section{display:flex;flex-direction:column;gap:14px}
@@ -255,12 +255,13 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <div id="boss" hidden>
 <div id="lobby">
 <input id="pname" maxlength="8" placeholder="你的名字">
-<div class="tabs" role="group" aria-label="選擇模式"><button type="button" data-t="solo" aria-pressed="true">單人</button><button type="button" data-t="r3" aria-pressed="false">三人</button><button type="button" data-t="r10" aria-pressed="false">十人</button><button type="button" data-t="u" aria-pressed="false">🔥究極</button><button type="button" data-t="t" aria-pressed="false">🗼爬塔</button></div>
+<div class="tabs" role="group" aria-label="選擇模式"><button type="button" data-t="solo" aria-pressed="true">單人</button><button type="button" data-t="r3" aria-pressed="false">三人</button><button type="button" data-t="r10" aria-pressed="false">十人</button><button type="button" data-t="u" aria-pressed="false">🔥究極</button><button type="button" data-t="t" aria-pressed="false">🗼爬塔</button><button type="button" data-t="ny" id="nytab" aria-pressed="false">🎆跨年</button></div>
 <section data-p="solo"><div class="odds" data-k="solo"></div><button id="solo" type="button">開始單人戰鬥</button></section>
 <section data-p="r3" hidden><div class="odds" data-k="r3"></div><button id="host" type="button">建立房間（最多 3 人）</button></section>
 <section data-p="r10" hidden><p>BOSS 4000 血</p><div class="odds" data-k="r10"></div><button id="host10" type="button">建立十人房</button></section>
 <section data-p="u" hidden><div class="uinfo">血量 10000，通關必掉一件<br><i class="r3">彩色神話</i> 武器／護甲／戒指各 1/3</div><button id="solou" type="button">單人挑戰</button><button id="hostu" type="button">建立究極房（十人）</button></section>
 <section data-p="t" hidden><p>無限樓層，每過一層選一個增益，倒下就從第 1 層重來</p><div id="best"></div><button id="tower" type="button">開始爬塔</button></section>
+<section data-p="ny" hidden><div class="uinfo">🎆 跨年煙火 BOSS（限時到 1/1）🏮<br>只能多人，2～10 人<br>通關：2027 金幣、10 強化石、彩色裝備 1 件、限定稱號</div><button id="hostny" type="button">建立跨年房</button></section>
 <div id="linfo" role="status"></div>
 <button id="bstart" type="button" hidden>開始戰鬥</button>
 <div class="join"><input id="code" inputmode="numeric" maxlength="4" placeholder="房間號碼"><button id="join" type="button">加入</button><button id="find" type="button" aria-label="搜尋房間">🔍</button></div>
@@ -428,6 +429,7 @@ const $ = id => document.getElementById(id);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v4.1',['限時跨年煙火 BOSS（到 2027/1/1），2～10 人','限定稱號：跨年煙火王']],
   ['v4.0',['究極征服者改為不帶裝備和寵物通關']],
   ['v3.9',['血量含所有加成最多 10']],
   ['v3.8',['究極征服者、通天塔主、天選之人改成更難的條件','爬塔 20 層後難度成長放緩']],
@@ -720,7 +722,8 @@ const ACH=[
 ['f100',3,'通天塔主','爬塔通過 100 層',()=>save.floor||0,100],
 ['p9x4',3,'神器鑄造者','4 件裝備強化到 +9',()=>Object.values(save.plus||{}).filter(v=>v>=9).length,4],
 ['each100',3,'天選之人','9 張照片每張都抽到 100 次（合計進度）',()=>LOOT.reduce((n,l,i)=>n+Math.min(100,drawn(i)),0),900],
-['all3',3,'宗鑫傳說','完成其他全部成就',()=>ACH.filter(a=>a[0]!=='all3'&&save.ach?.[a[0]]).length,18]];
+['ny',3,'跨年煙火王','限時：打贏跨年煙火 BOSS',()=>stat('ny'),1],
+['all3',3,'宗鑫傳說','完成其他全部成就',()=>ACH.filter(a=>a[0]!=='all3'&&a[0]!=='ny'&&save.ach?.[a[0]]).length,18]];
 // 累計抽到次數（合成會消耗張數，所以另外記）
 const held=i=>(save.got[i]||0)+3*(save.up[i]?.[0]||0)+9*(save.up[i]?.[1]||0), drawn=i=>save.drawn?save.drawn[i]:held(i);
 const RN=['普通','史詩','傳說','神話'];
@@ -941,7 +944,7 @@ let mode='solo',peer=null,conns=[],conn=null,me=0,S=null,my={x:180,y:500},raf=0,
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const myName=()=>$('pname').value.trim().slice(0,8)||'玩家';
 const info=t=>{$('linfo').textContent=t;};
-const newState=(ns,kind,st)=>{const max=kind==='u'?10000:kind==='r10'?4000:500; return {kind,max,time:0,p:ns.map((n,i)=>({n,x:W*(i+1)/(ns.length+1),y:500,l:st[i].hp,max:st[i].hp,atk:st[i].atk,pet:st[i].pet,tt:st[i].tt,bare:st[i].bare,...skill(st[i]),inv:2,u:0,cd:0})),b:{x:180,dir:1,hp:max,t:1.5,k:0},f:[],s:[],h:[],over:0,flash:0,rev:0};};
+const newState=(ns,kind,st)=>{const max=kind==='ny'?10000+10000*ns.length:kind==='u'?10000:kind==='r10'?4000:500; return {kind,max,time:0,p:ns.map((n,i)=>({n,x:W*(i+1)/(ns.length+1),y:500,l:st[i].hp,max:st[i].hp,atk:st[i].atk,pet:st[i].pet,tt:st[i].tt,bare:st[i].bare,...skill(st[i]),inv:2,u:0,cd:0})),b:{x:180,dir:1,hp:max,t:1.5,k:0},f:[],s:[],h:[],over:0,flash:0,rev:0};};
 function skill(t){
   const n=t.pet?t.pet[0]:-1, k=n<0?1:skS(n,t.pet[1]), x=n===6?Math.round(2*k):0;
   return {sk:n,k,l:Math.min(HPMAX,t.hp+x),max:Math.min(HPMAX,t.hp+x),cr:n===3?.15*k:0,chg:n===4?1+.4*k:1,spd:n===5?1+.15*k:1,am:1,multi:0,vamp:0,acc:0,sh:0,ht:0,st:0};
@@ -958,8 +961,15 @@ function moveBoss(dt){const b=S.b; b.x+=b.dir*(b.hp<S.max/2?110:60)*dt; if(b.x<7
 function step(dt){
   const b=S.b, rage=(S.kind==='t'&&S.floor>=10)||b.hp<S.max/2, alive=S.p.filter(p=>p.l>0);
   S.time+=dt;
-  if(S.kind==='u'){
-    if(S.time>=(S.nb||10)){S.beam={ys:[224,288,352,416,480].sort(()=>Math.random()-.5).slice(0,3),t:4}; S.nb=(S.nb||10)+10;}
+  if(S.kind==='ny'){
+    if(!S.fw&&S.time>=(S.nf||3))S.fw={x:40+Math.random()*280,y:230+Math.random()*230,t:1};
+    if(S.fw&&(S.fw.t-=dt)<=0){
+      for(let n=0;n<10;n++){const a=n*Math.PI/5+S.time; S.f.push({x:S.fw.x,y:S.fw.y,vx:Math.cos(a)*120,vy:Math.sin(a)*120,h:n*36});}
+      S.fw=null; S.nf=S.time+(b.hp<S.max/2?1.5:2.5);
+    }
+  }
+  if(S.kind==='u'||S.kind==='ny'){
+    if(S.time>=(S.nb||10)){S.beam={ys:[224,288,352,416,480].sort(()=>Math.random()-.5).slice(0,3),t:4}; S.nb=(S.nb||10)+(S.kind==='ny'?6:10);}
     if(S.beam){
       S.beam.t-=dt;
       if(S.beam.t<=0)S.beam=null;
@@ -971,7 +981,7 @@ function step(dt){
   S.s=S.s.filter(s=>{s.y-=480*dt; if(Math.hypot(s.x-b.x,s.y-95)<62){const q=S.p[s.o]; damage(Math.round((s.d||q.atk)*q.am*(Math.random()<q.cr?2:1)),s.o); return false;} return s.y>0;});
   b.t-=dt;
   if(b.t<=0&&alive.length){
-    b.t=(rage?.8:1.2)/(1+.3*(S.p.length-1))/(S.kind==='u'?2:1)/(S.kind==='t'?1+.05*Math.min(S.floor,20):1); b.k++;
+    b.t=(rage?.8:1.2)/(1+.3*(S.p.length-1))/(S.kind==='ny'?2.4:S.kind==='u'?2:1)/(S.kind==='t'?1+.05*Math.min(S.floor,20):1); b.k++;
     const t=alive[b.k%alive.length], a=Math.atan2(t.y-140,t.x-b.x);
     (rage?[-.35,0,.35]:[0]).forEach(d=>shoot(a+d,rage?230:185));
     if(b.k%7===0)for(let n=0;n<9;n++)shoot((n+.5)*Math.PI/9,140);
@@ -981,7 +991,7 @@ function step(dt){
     f.x+=f.vx*dt; f.y+=f.vy*dt;
     const p=alive.find(p=>Math.hypot(p.x-f.x,p.y-f.y)<19);
     if(p){if(p.inv<=0){hurt(p);} return false;}
-    return f.y<H+20&&f.x>-20&&f.x<W+20;
+    return f.y>-20&&f.y<H+20&&f.x>-20&&f.x<W+20;
   });
   S.h=S.h.filter(h=>{h.y+=90*dt; const p=alive.find(p=>Math.hypot(p.x-h.x,p.y-h.y)<26); if(p){p.u=Math.min(100,p.u+40); return false;} return h.y<H;});
   if(b.hp<=0)S.over=1; else if(!S.p.some(p=>p.l>0))S.over=2;
@@ -1001,17 +1011,26 @@ function cat(p,i){
   txt(p.l>5?'❤️×'+p.l:p.l>0?'❤️'.repeat(p.l):'💀',x,y+43,11);
 }
 function draw(){
-  const b=S.b, wild=S.kind==='u'&&b.hp<S.max/2, hot=wild?'hsl('+(performance.now()/3%360)+',100%,60%)':b.hp<S.max/2?'#ff3b30':'#ffcc00', side=face.naturalWidth*.56;
-  g.fillStyle='#17121f'; g.fillRect(0,0,W,H);
+  const b=S.b, wild=(S.kind==='u'||S.kind==='ny')&&b.hp<S.max/2, hot=wild?'hsl('+(performance.now()/3%360)+',100%,60%)':b.hp<S.max/2?'#ff3b30':'#ffcc00', side=face.naturalWidth*.56;
+  g.fillStyle=S.kind==='ny'?'#0a0f2e':'#17121f'; g.fillRect(0,0,W,H);
+  if(S.kind==='ny'){
+    const T=performance.now()/1000;
+    for(let i=0;i<40;i++)dot((i*97)%W,(i*53+T*(10+i%5*6))%H,1.5,'hsl('+i*47+',90%,70%)');
+    for(let k=0;k<4;k++){const u=(T*.6+k*.27)%1, x=50+k*87, y=180+(k%2)*170; g.globalAlpha=1-u; for(let n=0;n<12;n++)dot(x+Math.cos(n*.524)*u*60,y+Math.sin(n*.524)*u*60+u*u*20,2.5,'hsl('+(k*90+n*8)+',100%,65%)'); g.globalAlpha=1;}
+    g.globalAlpha=.18; txt('2027',W/2,H/2+40,110,'#ffd23f'); g.globalAlpha=1;
+    txt('🏮',24,80,30); txt('🏮',W-24,80,30); txt('新年快樂',W/2,H-10,18,'#ffd23f');
+  }
   g.save(); g.beginPath(); g.arc(b.x,95,62,0,7); g.clip();
   g.drawImage(face,face.naturalWidth*.43-side/2,face.naturalHeight*.42-side/2,side,side,b.x-62,33,124,124);
   g.restore();
   g.lineWidth=wild?8:4; g.strokeStyle=hot; g.beginPath(); g.arc(b.x,95,62,0,7); g.stroke();
   if(wild){g.lineWidth=8; g.strokeRect(4,4,W-8,H-8); txt('🔥 狂暴模式',W/2,180,16,hot);}
   g.fillStyle='#444'; g.fillRect(20,8,320,16); g.fillStyle=hot; g.fillRect(20,8,320*b.hp/S.max,16);
+  if(S.kind==='ny')txt('🎉',b.x+42,52,30);
   txt((S.kind==='t'?'第 '+S.floor+' 層 ':'BOSS ')+b.hp+' / '+S.max,W/2,21,12); txt(S.time.toFixed(1)+' 秒',W-36,42,12);
   S.s.forEach(s=>dot(s.x,s.y,4,COL[s.o]));
-  S.f.forEach(f=>{dot(f.x,f.y,10,'#ff4d00'); dot(f.x,f.y,5,'#ffd23f');});
+  S.f.forEach(f=>{dot(f.x,f.y,10,f.h==null?'#ff4d00':'hsl('+f.h+',100%,55%)'); dot(f.x,f.y,5,'#ffd23f');});
+  if(S.fw){txt('🧨',S.fw.x,S.fw.y+8,24); g.lineWidth=2; g.strokeStyle='#ffd23f'; g.beginPath(); g.arc(S.fw.x,S.fw.y,14+S.fw.t*28,0,7); g.stroke();}
   S.h.forEach(h=>{txt('⭐',h.x,h.y+7,20); txt('能量',h.x,h.y+21,10);});
   if(S.beam)S.beam.ys.forEach(y=>{
     const now=performance.now();
@@ -1045,7 +1064,7 @@ function loop(t){
   }
   const bonus=S.p[me].sk===0?1+.5*S.p[me].k:1;
   if(S.over===1&&!paid&&S.kind==='t'){paid=true; run=false; save.coins+=Math.round(10*S.floor*bonus); save.floor=Math.max(save.floor||0,S.floor); if(S.floor%3===0)save.stone=(save.stone||0)+1; showCoin(); offer();}
-  if(S.over===1&&!paid){paid=true; bump(S.kind); if(S.kind==='u'&&S.p[me].bare&&!S.p[me].pet)bump('usolo'); save.stone=(save.stone||0)+STONE[S.kind]; save.coins+=Math.round(100*bonus); gotK=S.kind==='u'?['solo','r3','r10'][Math.random()*3|0]:S.kind; got=dropGear(gotK,S.kind==='u'?3:undefined); showCoin(); record();}
+  if(S.over===1&&!paid){paid=true; bump(S.kind); if(S.kind==='u'&&S.p[me].bare&&!S.p[me].pet)bump('usolo'); save.stone=(save.stone||0)+STONE[S.kind]; save.coins+=Math.round((S.kind==='ny'?2027:100)*bonus); gotK=S.kind==='u'||S.kind==='ny'?['solo','r3','r10'][Math.random()*3|0]:S.kind; got=dropGear(gotK,S.kind==='u'||S.kind==='ny'?3:undefined); showCoin(); if(S.kind!=='ny')record();}
   const u=S.p[me].u, uc=S.p[me].uc||0; $('ult').disabled=u<100||uc>0; $('ult').textContent=uc>0?'💥 冷卻 '+Math.ceil(uc)+' 秒':'💥 大招 '+Math.floor(u)+'%';
   $('rev').textContent='💖 復活隊友 40 金幣（剩 '+(3-S.rev)+'）'; $('rev').disabled=S.rev>=3||!!S.over||!(S.p[me].l>0)||save.coins<40||!S.p.some(down);
   draw();
@@ -1125,7 +1144,7 @@ const openInv=()=>{$('inv').hidden=false; showGear();};
 $('gearbtn').onclick=openInv; $('invbtn').onclick=openInv;
 $('invclose').onclick=()=>{$('inv').hidden=true;};
 $('rankbtn').onclick=()=>{const r=$('rank'); r.hidden=!r.hidden; if(!r.hidden)showRank();};
-const STONE={solo:1,r3:2,r10:3,u:6};
+const STONE={solo:1,r3:2,r10:3,u:6,ny:10};
 const BUFFS=[['⚔️ 傷害 +30%',p=>p.am+=.3],['❤️ 血量上限 +2',p=>{p.max=Math.min(HPMAX,p.max+2); p.l=Math.min(p.max,p.l+2);}],['💖 回滿血',p=>p.l=p.max],['🎯 暴擊率 +15%',p=>p.cr+=.15],['🔱 多一發子彈',p=>p.multi++],['🩸 打傷害會回血',p=>p.vamp++],['⚡ 射速 +15%',p=>p.spd+=.15],['💥 大招集氣 +50%',p=>p.chg+=.5]];
 function floor(f,old){
   kind='t'; me=0; S=newState([myName()],'t',[power()]);
@@ -1154,7 +1173,7 @@ async function openRoom(size,tries,ult){
   try{await loadPeer();}catch(e){return fail();}
   tries=tries||SLOTS().sort(()=>Math.random()-.5);
   const code=tries.pop();
-  mode='host'; kind=ult?'u':size===10?'r10':'r3';
+  mode='host'; kind=ult==='ny'?'ny':ult?'u':size===10?'r10':'r3';
   const p=peer=new Peer('ccxboss-'+code);
   const list=()=>{const m='房間號碼：'+code+'\n玩家 '+(conns.length+1)+'/'+size+'：'+[myName(),...conns.map(k=>k.nm)].join('、'); info(m); conns.forEach(k=>k.send({t:'info',m}));};
   p.on('open',()=>{list(); $('bstart').hidden=false;});
@@ -1190,7 +1209,7 @@ async function search(){
       if(!found++)box.textContent='';
       const b=document.createElement('button'), full=d.run||d.c>=d.size;
       b.type='button'; b.disabled=full;
-      b.textContent=String(d.n).slice(0,8)+' 的房間　'+(d.kind==='u'?'究極房 ':d.size===10?'十人房 ':'三人房 ')+Number(d.c)+'/'+Number(d.size)+(d.run?'（戰鬥中）':full?'（已滿）':'');
+      b.textContent=String(d.n).slice(0,8)+' 的房間　'+(d.kind==='ny'?'🎆跨年房 ':d.kind==='u'?'究極房 ':d.size===10?'十人房 ':'三人房 ')+Number(d.c)+'/'+Number(d.size)+(d.run?'（戰鬥中）':full?'（已滿）':'');
       b.onclick=()=>{$('code').value=code; box.textContent=''; $('join').click();};
       box.appendChild(b); k.close();
     });
@@ -1201,6 +1220,9 @@ $('find').onclick=search;
 $('host').onclick=()=>openRoom(3);
 $('hostu').onclick=()=>openRoom(10,null,true);
 $('tower').onclick=()=>{leave(); floor(1);};
+const nyOpen=()=>Date.now()<Date.parse('2027-01-02T00:00:00+08:00');
+$('nytab').hidden=!nyOpen();
+$('hostny').onclick=()=>nyOpen()?openRoom(10,null,'ny'):info('跨年活動已結束');
 $('solou').onclick=()=>{leave(); kind='u'; start();};
 $('host10').onclick=()=>openRoom(10);
 $('join').onclick=async()=>{
@@ -1270,7 +1292,7 @@ $('bback').onclick=()=>{leave(); $('boss').hidden=true;};
 $('bquit').onclick=leave;
 $('best').textContent='';
 $('solo').onclick=()=>{leave(); kind='solo'; start();};
-$('bstart').onclick=start;
+$('bstart').onclick=()=>{if(kind==='ny'){if(!nyOpen())return info('跨年活動已結束'); if(!conns.length)return toast('跨年 BOSS 至少要 2 人');} start();};
 $('rev').onclick=()=>{if(!run||save.coins<40)return; if(mode==='join')conn.send({t:'r'}); else if(revive(me))pay();};
 $('ult').onclick=()=>{if(!run)return; if(mode==='join')conn.send({t:'u'}); else ult(0);};
 addEventListener('keydown',e=>{
