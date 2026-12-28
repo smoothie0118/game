@@ -412,7 +412,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <div id="inv" hidden><h1>物品欄</h1><p id="invtotal" role="status"></p><div id="gear"></div><p><button type="button" id="invclose">返回</button></p></div>
 <div id="daily" hidden><h1>每日簽到</h1><p id="dsum"></p><div id="dgrid"></div><p id="dny" hidden>🎆 12/31 或 1/1 簽到，再送 🪙2027＋💎10 和限定稱號</p><p>連續 7 天拿「風雨無阻」・累計 30 天拿「👑不滅傳說」</p><p><button type="button" id="dclaim">領取今天的獎勵</button> <button type="button" id="dclose">返回</button></p></div>
 <div id="ach" hidden><h1>成就</h1><p id="achsum"></p><div id="achlist"></div><p><button type="button" id="achclose">返回</button></p></div>
-<div id="players" hidden><h1>全服玩家榜</h1><div class="sorts"><button type="button" data-s="atk">⚔️ 戰鬥力</button><button type="button" data-s="hp">❤️ 血量</button><button type="button" data-s="coins">🪙 金幣</button></div><p id="pstat" role="status"></p><ol id="plist"></ol><p><button type="button" id="playersclose">返回</button></p></div>
+<div id="players" hidden><h1>全服玩家榜</h1><div class="sorts"><button type="button" data-s="atk">⚔️ 戰鬥力</button><button type="button" data-s="hp">❤️ 血量</button><button type="button" data-s="coins">🪙 金幣</button></div><p id="pstat" role="status"></p><ol id="plist"></ol><p><button type="button" id="playersreload">🔄 重新整理</button><button type="button" id="playersclose">返回</button></p></div>
 <div id="log" hidden><h1>更新紀錄</h1><div id="loglist"></div><p><button type="button" id="logclose">返回</button></p></div>
 <div id="album" hidden>
 <div id="albumtitle"></div>
@@ -5547,7 +5547,12 @@ c.onpointerdown=e=>{if(S.over)return lobby(); drag=e; c.setPointerCapture(e.poin
 c.onpointermove=e=>{if(!drag)return; const r=c.getBoundingClientRect(), k=Math.min(r.width/W,r.height/H)/1.2; move((e.clientX-drag.clientX)/k,(e.clientY-drag.clientY)/k); drag=e;};
 c.onpointerup=c.onpointercancel=()=>{drag=null;};
 // 全服玩家榜：上傳自己的名字、戰鬥力、血量、金幣（每分鐘最多一次，有變動才傳）
-let pSent='', pTime=0, pList=[], pSort='atk';
+let pSent='', pTime=0, pList=[], pSort='atk', pReq=0;
+const fetchT=(url,opt,ms)=>{
+  const c=typeof AbortController==='function'?new AbortController():null;
+  const timer=c?setTimeout(()=>c.abort(),ms):0;
+  return fetch(url,c?{...opt,signal:c.signal}:opt).finally(()=>{if(timer)clearTimeout(timer);});
+};
 async function pushPlayer(force){
   if(!RANK_API||!KEY||(!force&&Date.now()-pTime<60000))return;
   if(!save.id){save.id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16); showCoin();}
@@ -5555,7 +5560,7 @@ async function pushPlayer(force){
   if(body===pSent)return;
   pTime=Date.now();
   try{
-    const r=await fetch(RANK_API,{method:'POST',headers:{'Content-Type':'text/plain'},body,keepalive:true});
+    const r=await fetchT(RANK_API,{method:'POST',headers:{'Content-Type':'text/plain'},body,keepalive:true},10000);
     if((await r.json()).ok)pSent=body;
   }catch(e){}
 }
@@ -5564,17 +5569,46 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pushPlayer(
 function renderPlayers(){
   document.querySelectorAll('#players .sorts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===pSort));
   const box=$('plist'); box.textContent='';
-  [...pList].sort((a,b)=>b[pSort]-a[pSort]).forEach(p=>{
-    const li=document.createElement('li');
-    li.textContent=p.n+'　⚔️ '+p.atk+'　❤️ '+p.hp+'　🪙 '+p.coins;
+  const me=KEY?KEY.slice(8):'';
+  let marked=false;
+  [...pList].sort((a,b)=>b[pSort]-a[pSort]).slice(0,100).forEach(p=>{
+    const li=document.createElement('li'), isMe=!marked&&!!me&&p.n===me;
+    if(isMe)marked=true;
+    li.textContent=p.n+(isMe?'（我）':'')+'　⚔️ '+p.atk+'　❤️ '+p.hp+'　🪙 '+p.coins;
     box.appendChild(li);
   });
 }
-$('playersbtn').onclick=async()=>{
-  $('players').hidden=false; pList=[]; renderPlayers();
-  $('pstat').textContent='離線預覽：全服玩家榜需要遊戲伺服器，目前不會連線。';
+async function loadPlayers(){
+  const seq=++pReq;
+  $('pstat').textContent='載入中…';
+  try{
+    if(!RANK_API)throw {type:'old'};
+    // 先上傳自己的最新數值（最多等 4 秒，避免上傳卡住榜單）
+    await Promise.race([pushPlayer(true),new Promise(ok=>setTimeout(ok,4000))]);
+    if(seq!==pReq)return;
+    const url=RANK_API+(RANK_API.includes('?')?'&':'?')+'t='+Date.now();
+    const r=await fetchT(url,{cache:'no-store'},12000);
+    if(!r.ok)throw {type:'http'};
+    let d; try{d=await r.json();}catch(e){throw {type:'bad'};}
+    if(seq!==pReq)return;
+    if(!Array.isArray(d&&d.players))throw {type:'old'};
+    const num=v=>Math.max(0,Math.floor(Number(v)||0));
+    pList=d.players.filter(p=>p&&typeof p.n==='string'&&p.n).map(p=>({n:p.n.slice(0,8),atk:num(p.atk),hp:num(p.hp),coins:num(p.coins)}));
+    renderPlayers();
+    $('pstat').textContent=pList.length?'共 '+pList.length+' 位玩家・已同步全服資料':'目前還沒有人上榜，快來當第一名！';
+  }catch(e){
+    if(seq!==pReq)return;
+    if(pList.length){renderPlayers(); $('pstat').textContent='連線失敗，先顯示上次載入的資料';}
+    else $('pstat').textContent=e&&e.type==='old'?'伺服器版本較舊，請更新後端部署後再試':'載入失敗，請檢查網路後再點一次玩家榜';
+  }
+}
+$('playersbtn').onclick=()=>{
+  $('players').hidden=false;
+  renderPlayers();
+  loadPlayers();
 };
-$('playersclose').onclick=()=>{$('players').hidden=true;};
+$('playersreload').onclick=()=>loadPlayers();
+$('playersclose').onclick=()=>{pReq++; $('players').hidden=true;};
 document.querySelectorAll('#players .sorts button').forEach(b=>{b.onclick=()=>{pSort=b.dataset.s; renderPlayers();};});
 document.querySelectorAll('#lobby .tabs button').forEach(t=>{t.onclick=()=>{$('best').textContent='最高紀錄：第 '+(save.floor||0)+' 層'; document.querySelectorAll('#lobby .tabs button').forEach(x=>x.setAttribute('aria-pressed',x===t)); document.querySelectorAll('#lobby section').forEach(p=>{p.hidden=p.dataset.p!==t.dataset.t;});};});
 $('bossbtn').onclick=()=>{$('boss').hidden=false; lobby();};
