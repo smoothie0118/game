@@ -428,7 +428,7 @@ const $ = id => document.getElementById(id);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
-  ['v3.9',['血量上限提高到 10']],
+  ['v3.9',['血量含所有加成最多 10']],
   ['v3.8',['究極征服者、通天塔主、天選之人改成更難的條件','爬塔 20 層後難度成長放緩']],
   ['v3.7',['提高彩色稱號的取得難度']],
   ['v3.6',['新增 19 個成就與稱號，分四種稀有度']],
@@ -647,6 +647,7 @@ const best=k=>save.gear[k][2]?2:save.gear[k][1]?1:save.gear[k][0]?0:-1;
 function power(){
   const t={atk:save.atk,hp:save.hp};
   for(const k in GEAR){const i=save.equip?.[k]??-1; if(i>=0&&save.gear[k][i]){t.atk+=GEAR[k].bonus[i][0]; t.hp+=GEAR[k].bonus[i][1]; const x=plusB(k,plusLv(k,i)); t.atk+=x[0]; t.hp+=x[1];}}
+  t.hp=Math.min(HPMAX,t.hp);
   const b=save.buddy;
   t.tt=save.ach?.[save.title]?save.title:'';
   t.bare=Object.keys(GEAR).every(k=>!((save.equip?.[k]??-1)>=0&&save.gear[k][save.equip[k]]));
@@ -658,7 +659,7 @@ function dropGear(k,fixed){
   save.gear[k][i]=(save.gear[k][i]||0)+1; return i;
 }
 const bonusText=b=>[b[0]?'攻擊+'+b[0]:'',b[1]?'血量+'+b[1]:''].filter(Boolean).join(' ');
-const STATS={atk:{id:'upatk',name:'⚔️ 攻擊力',base:2},hp:{id:'uphp',name:'❤️ 血量上限',base:3}}, CAP={atk:5,hp:10};
+const STATS={atk:{id:'upatk',name:'⚔️ 攻擊力',base:2},hp:{id:'uphp',name:'❤️ 血量上限',base:3}}, CAP={atk:5,hp:5}, HPMAX=10; // HPMAX＝所有加成後的血量上限
 const cost=k=>50*(save[k]-STATS[k].base+1);
 function showStats(){
   for(const k in STATS){
@@ -942,7 +943,7 @@ const info=t=>{$('linfo').textContent=t;};
 const newState=(ns,kind,st)=>{const max=kind==='u'?10000:kind==='r10'?4000:500; return {kind,max,time:0,p:ns.map((n,i)=>({n,x:W*(i+1)/(ns.length+1),y:500,l:st[i].hp,max:st[i].hp,atk:st[i].atk,pet:st[i].pet,tt:st[i].tt,bare:st[i].bare,...skill(st[i]),inv:2,u:0,cd:0})),b:{x:180,dir:1,hp:max,t:1.5,k:0},f:[],s:[],h:[],over:0,flash:0,rev:0};};
 function skill(t){
   const n=t.pet?t.pet[0]:-1, k=n<0?1:skS(n,t.pet[1]), x=n===6?Math.round(2*k):0;
-  return {sk:n,k,l:t.hp+x,max:t.hp+x,cr:n===3?.15*k:0,chg:n===4?1+.4*k:1,spd:n===5?1+.15*k:1,am:1,multi:0,vamp:0,acc:0,sh:0,ht:0,st:0};
+  return {sk:n,k,l:Math.min(HPMAX,t.hp+x),max:Math.min(HPMAX,t.hp+x),cr:n===3?.15*k:0,chg:n===4?1+.4*k:1,spd:n===5?1+.15*k:1,am:1,multi:0,vamp:0,acc:0,sh:0,ht:0,st:0};
 }
 function damage(n,i){const p=S.p[i]; S.b.hp=Math.max(0,S.b.hp-n); p.u=Math.min(100,p.u+n*p.chg); if(p.vamp&&p.l>0){p.acc+=n; if(p.acc>=150/p.vamp){p.acc=0; p.l=Math.min(p.max,p.l+1);}}}
 function hurt(p){if(p.sh){p.sh=0; p.inv=1; return;} p.l--; p.inv=p.sk===7?1.5+.5*p.k:1.5;}
@@ -1124,7 +1125,7 @@ $('gearbtn').onclick=openInv; $('invbtn').onclick=openInv;
 $('invclose').onclick=()=>{$('inv').hidden=true;};
 $('rankbtn').onclick=()=>{const r=$('rank'); r.hidden=!r.hidden; if(!r.hidden)showRank();};
 const STONE={solo:1,r3:2,r10:3,u:6};
-const BUFFS=[['⚔️ 傷害 +30%',p=>p.am+=.3],['❤️ 血量上限 +2',p=>{p.max+=2; p.l+=2;}],['💖 回滿血',p=>p.l=p.max],['🎯 暴擊率 +15%',p=>p.cr+=.15],['🔱 多一發子彈',p=>p.multi++],['🩸 打傷害會回血',p=>p.vamp++],['⚡ 射速 +15%',p=>p.spd+=.15],['💥 大招集氣 +50%',p=>p.chg+=.5]];
+const BUFFS=[['⚔️ 傷害 +30%',p=>p.am+=.3],['❤️ 血量上限 +2',p=>{p.max=Math.min(HPMAX,p.max+2); p.l=Math.min(p.max,p.l+2);}],['💖 回滿血',p=>p.l=p.max],['🎯 暴擊率 +15%',p=>p.cr+=.15],['🔱 多一發子彈',p=>p.multi++],['🩸 打傷害會回血',p=>p.vamp++],['⚡ 射速 +15%',p=>p.spd+=.15],['💥 大招集氣 +50%',p=>p.chg+=.5]];
 function floor(f,old){
   kind='t'; me=0; S=newState([myName()],'t',[power()]);
   S.floor=f; S.rev=3; S.max=S.b.hp=Math.round(200*Math.pow(1.3,Math.min(f,20)-1)*Math.pow(1.04,Math.max(0,f-20)));
