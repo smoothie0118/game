@@ -11,7 +11,7 @@
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v3.4（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v3.5（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -420,6 +420,7 @@ const $ = id => document.getElementById(id);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v3.5',['只有活著的人能復活隊友，全滅不能復活','大招加 5 秒冷卻','究極 BOSS 半血後進入彩色狂暴模式','火柱一次三根']],
   ['v3.4',['角色和金幣列固定在最上面']],
   ['v3.3',['遊戲改名為「宗鑫傳說」']],
   ['v3.2',['首頁照片和名字移到最上面','登入畫面移除名字']],
@@ -875,22 +876,22 @@ function pets(p,dt){
   if((p.sk===1||p.sk===8)&&(p.ht+=dt)>=14/p.k){p.ht=0; p.l=Math.min(p.max,p.l+1);}
   if((p.sk===2||p.sk===8)&&!p.sh&&(p.st+=dt)>=18/p.k){p.st=0; p.sh=1;}
 }
-function ult(i){const p=S.p[i]; if(!p||p.l<=0||p.u<100||S.over)return; damage(30,i); p.u=0; S.f=[]; S.flash=.35;}
+function ult(i){const p=S.p[i]; if(!p||p.l<=0||p.u<100||p.uc>0||S.over)return; damage(30,i); p.u=0; p.uc=5; S.f=[]; S.flash=.35;}
 function shoot(a,v){S.f.push({x:S.b.x,y:140,vx:Math.cos(a)*v,vy:Math.sin(a)*v});}
-function moveBoss(dt){const b=S.b; b.x+=b.dir*(S.kind==='u'||b.hp<S.max/2?110:60)*dt; if(b.x<70||b.x>W-70){b.dir*=-1; b.x=clamp(b.x,70,W-70);}}
+function moveBoss(dt){const b=S.b; b.x+=b.dir*(b.hp<S.max/2?110:60)*dt; if(b.x<70||b.x>W-70){b.dir*=-1; b.x=clamp(b.x,70,W-70);}}
 function step(dt){
-  const b=S.b, rage=S.kind==='u'||(S.kind==='t'&&S.floor>=10)||b.hp<S.max/2, alive=S.p.filter(p=>p.l>0);
+  const b=S.b, rage=(S.kind==='t'&&S.floor>=10)||b.hp<S.max/2, alive=S.p.filter(p=>p.l>0);
   S.time+=dt;
   if(S.kind==='u'){
-    if(S.time>=(S.nb||10)){S.beam={y:230+Math.random()*260,t:4}; S.nb=(S.nb||10)+10;}
+    if(S.time>=(S.nb||10)){S.beam={ys:[224,288,352,416,480].sort(()=>Math.random()-.5).slice(0,3),t:4}; S.nb=(S.nb||10)+10;}
     if(S.beam){
       S.beam.t-=dt;
       if(S.beam.t<=0)S.beam=null;
-      else if(S.beam.t<=3)S.p.forEach(p=>{if(p.l>0&&p.inv<=0&&Math.abs(p.y-S.beam.y)<34){hurt(p);}});
+      else if(S.beam.t<=3)S.p.forEach(p=>{if(p.l>0&&p.inv<=0&&S.beam.ys.some(y=>Math.abs(p.y-y)<24)){hurt(p);}});
     }
   }
   moveBoss(dt); S.flash=Math.max(0,S.flash-dt);
-  S.p.forEach((p,i)=>{if(p.l<=0)return; p.inv-=dt; p.cd-=dt; pets(p,dt); if(p.cd<=0){p.cd=.28/p.spd; S.s.push({x:p.x,y:p.y-18,o:i}); for(let m=1;m<=p.multi;m++)S.s.push({x:p.x+(m%2?1:-1)*14*Math.ceil(m/2),y:p.y-12,o:i}); if(p.pet)S.s.push({x:petX(p),y:p.y-14,o:i,d:petDmg(p.pet[0],p.pet[1])});}});
+  S.p.forEach((p,i)=>{if(p.l<=0)return; p.inv-=dt; p.cd-=dt; p.uc=Math.max(0,(p.uc||0)-dt); pets(p,dt); if(p.cd<=0){p.cd=.28/p.spd; S.s.push({x:p.x,y:p.y-18,o:i}); for(let m=1;m<=p.multi;m++)S.s.push({x:p.x+(m%2?1:-1)*14*Math.ceil(m/2),y:p.y-12,o:i}); if(p.pet)S.s.push({x:petX(p),y:p.y-14,o:i,d:petDmg(p.pet[0],p.pet[1])});}});
   S.s=S.s.filter(s=>{s.y-=480*dt; if(Math.hypot(s.x-b.x,s.y-95)<62){const q=S.p[s.o]; damage(Math.round((s.d||q.atk)*q.am*(Math.random()<q.cr?2:1)),s.o); return false;} return s.y>0;});
   b.t-=dt;
   if(b.t<=0&&alive.length){
@@ -922,31 +923,32 @@ function cat(p,i){
   txt(p.l>5?'❤️×'+p.l:p.l>0?'❤️'.repeat(p.l):'💀',x,y+43,11);
 }
 function draw(){
-  const b=S.b, hot=S.kind==='u'||b.hp<S.max/2?'#ff3b30':'#ffcc00', side=face.naturalWidth*.56;
+  const b=S.b, wild=S.kind==='u'&&b.hp<S.max/2, hot=wild?'hsl('+(performance.now()/3%360)+',100%,60%)':b.hp<S.max/2?'#ff3b30':'#ffcc00', side=face.naturalWidth*.56;
   g.fillStyle='#17121f'; g.fillRect(0,0,W,H);
   g.save(); g.beginPath(); g.arc(b.x,95,62,0,7); g.clip();
   g.drawImage(face,face.naturalWidth*.43-side/2,face.naturalHeight*.42-side/2,side,side,b.x-62,33,124,124);
   g.restore();
-  g.lineWidth=4; g.strokeStyle=hot; g.beginPath(); g.arc(b.x,95,62,0,7); g.stroke();
+  g.lineWidth=wild?8:4; g.strokeStyle=hot; g.beginPath(); g.arc(b.x,95,62,0,7); g.stroke();
+  if(wild){g.lineWidth=8; g.strokeRect(4,4,W-8,H-8); txt('🔥 狂暴模式',W/2,180,16,hot);}
   g.fillStyle='#444'; g.fillRect(20,8,320,16); g.fillStyle=hot; g.fillRect(20,8,320*b.hp/S.max,16);
   txt((S.kind==='t'?'第 '+S.floor+' 層 ':'BOSS ')+b.hp+' / '+S.max,W/2,21,12); txt(S.time.toFixed(1)+' 秒',W-36,42,12);
   S.s.forEach(s=>dot(s.x,s.y,4,COL[s.o]));
   S.f.forEach(f=>{dot(f.x,f.y,10,'#ff4d00'); dot(f.x,f.y,5,'#ffd23f');});
   S.h.forEach(h=>{txt('⭐',h.x,h.y+7,20); txt('能量',h.x,h.y+21,10);});
-  if(S.beam){
-    const y=S.beam.y, now=performance.now();
-    if(S.beam.t>3){g.fillStyle='rgba(255,60,0,'+(.15+.15*Math.sin(now/60))+')'; g.fillRect(0,y-22,W,44); txt('⚠️ 火柱來了',W/2,y+5,14);}
+  if(S.beam)S.beam.ys.forEach(y=>{
+    const now=performance.now();
+    if(S.beam.t>3){g.fillStyle='rgba(255,60,0,'+(.15+.15*Math.sin(now/60))+')'; g.fillRect(0,y-20,W,40); txt('⚠️ 火柱來了',W/2,y+5,14);}
     else{
-      const f=g.createLinearGradient(0,y-26,0,y+26);
+      const f=g.createLinearGradient(0,y-20,0,y+20);
       f.addColorStop(0,'rgba(255,40,0,0)'); f.addColorStop(.3,'#ff4d00'); f.addColorStop(.5,'#fff3a0'); f.addColorStop(.7,'#ff4d00'); f.addColorStop(1,'rgba(255,40,0,0)');
-      g.fillStyle=f; g.fillRect(0,y-26,W,52);
-      for(let x=0;x<W;x+=24)dot(x+(now/4)%24,y+Math.sin(now/70+x)*16,6,'#ffb000');
+      g.fillStyle=f; g.fillRect(0,y-20,W,40);
+      for(let x=0;x<W;x+=24)dot(x+(now/4)%24,y+Math.sin(now/70+x)*10,5,'#ffb000');
     }
-  }
+  });
   S.p.forEach(cat);
   S.p.forEach(p=>{if(p.l>0&&p.pet)drawPet(p);});
   if(S.flash>0){g.fillStyle='rgba(255,255,255,'+S.flash*2+')'; g.fillRect(0,0,W,H);}
-  if(S.over){g.fillStyle='rgba(0,0,0,.7)'; g.fillRect(0,0,W,H); txt(S.over===1?(S.kind==='t'?'🎉 通過第 '+S.floor+' 層':'🎉 打倒 BOSS！💎+'+STONE[S.kind]):(S.kind==='t'?'💀 倒在第 '+S.floor+' 層':'💀 全軍覆沒'),W/2,H/2,22); txt(S.over===2&&S.rev<3?'按「復活」繼續，點兩下回大廳':'點一下回大廳',W/2,H/2+40,16); if(S.over===1&&S.kind!=='t'){txt('通關時間 '+S.time.toFixed(1)+' 秒',W/2,H/2+70,16); txt('獲得 '+RAR[got]+'「'+GEAR[gotK].items[got]+'」',W/2,H/2+104,18,['#fff','#c77dff','#ffcc00','hsl('+(performance.now()/4%360)+',100%,65%)'][got]); txt(bonusText(GEAR[gotK].bonus[got]),W/2,H/2+130,15);}}
+  if(S.over){g.fillStyle='rgba(0,0,0,.7)'; g.fillRect(0,0,W,H); txt(S.over===1?(S.kind==='t'?'🎉 通過第 '+S.floor+' 層':'🎉 打倒 BOSS！💎+'+STONE[S.kind]):(S.kind==='t'?'💀 倒在第 '+S.floor+' 層':'💀 全軍覆沒'),W/2,H/2,22); txt('點一下回大廳',W/2,H/2+40,16); if(S.over===1&&S.kind!=='t'){txt('通關時間 '+S.time.toFixed(1)+' 秒',W/2,H/2+70,16); txt('獲得 '+RAR[got]+'「'+GEAR[gotK].items[got]+'」',W/2,H/2+104,18,['#fff','#c77dff','#ffcc00','hsl('+(performance.now()/4%360)+',100%,65%)'][got]); txt(bonusText(GEAR[gotK].bonus[got]),W/2,H/2+130,15);}}
 }
 function loop(t){
   const dt=Math.max(0,Math.min((t-last)/1000,.05)); last=t;
@@ -966,13 +968,14 @@ function loop(t){
   const bonus=S.p[me].sk===0?1+.5*S.p[me].k:1;
   if(S.over===1&&!paid&&S.kind==='t'){paid=true; run=false; save.coins+=Math.round(10*S.floor*bonus); save.floor=Math.max(save.floor||0,S.floor); if(S.floor%3===0)save.stone=(save.stone||0)+1; showCoin(); offer();}
   if(S.over===1&&!paid){paid=true; save.stone=(save.stone||0)+STONE[S.kind]; save.coins+=Math.round(100*bonus); gotK=S.kind==='u'?['solo','r3','r10'][Math.random()*3|0]:S.kind; got=dropGear(gotK,S.kind==='u'?3:undefined); showCoin(); record();}
-  const u=S.p[me].u; $('ult').disabled=u<100; $('ult').textContent='💥 大招 '+Math.floor(u)+'%';
-  $('rev').textContent='💖 復活 40 金幣（剩 '+(3-S.rev)+'）'; $('rev').disabled=S.rev>=3||S.over===1||save.coins<40||!S.p.some(down);
+  const u=S.p[me].u, uc=S.p[me].uc||0; $('ult').disabled=u<100||uc>0; $('ult').textContent=uc>0?'💥 冷卻 '+Math.ceil(uc)+' 秒':'💥 大招 '+Math.floor(u)+'%';
+  $('rev').textContent='💖 復活隊友 40 金幣（剩 '+(3-S.rev)+'）'; $('rev').disabled=S.rev>=3||!!S.over||!(S.p[me].l>0)||save.coins<40||!S.p.some(down);
   draw();
   if(run)raf=requestAnimationFrame(loop);
 }
 const down=p=>p.l<=0&&!p.gone;
-function revive(){
+function revive(i){
+  if(S.over||!(S.p[i]?.l>0))return false;
   if(S.rev>=3||S.over===1||!S.p.some(down))return false;
   S.p.forEach(p=>{if(down(p)){p.l=p.max; p.inv=2;}});
   S.rev++; S.f=[]; S.beam=null; S.over=0; return true;
@@ -1057,7 +1060,7 @@ function offer(){
   box.textContent='第 '+f+' 層通過！選一個增益';
   [...BUFFS].sort(()=>Math.random()-.5).slice(0,3).forEach(([name,fn])=>{
     const b=document.createElement('button'); b.type='button'; b.textContent=name;
-    b.onclick=()=>{box.hidden=true; fn(p); p.l=Math.min(p.max,p.l+1); floor(f+1,p);};
+    b.onclick=()=>{box.hidden=true; fn(p); p.l=Math.min(p.max,p.l+1); p.uc=0; floor(f+1,p);};
     box.appendChild(b);
   });
   box.hidden=false;
@@ -1087,7 +1090,7 @@ async function openRoom(size,tries,ult){
       }else if(run&&k.pid&&S.p[k.pid]){
         if(d.t==='p'){S.p[k.pid].x=clamp(d.x,16,W-16); S.p[k.pid].y=clamp(d.y,200,H-50);}
         if(d.t==='u')ult(k.pid);
-        if(d.t==='r'&&revive())k.send({t:'rok'});
+        if(d.t==='r'&&revive(k.pid))k.send({t:'rok'});
       }
     });
     k.on('close',()=>{if(!conns.includes(k))return; conns=conns.filter(x=>x!==k); if(run&&k.pid&&S.p[k.pid]){S.p[k.pid].l=0; S.p[k.pid].gone=true;} if(!run)list();});
@@ -1144,7 +1147,7 @@ $('join').onclick=async()=>{
   });
 };
 function move(dx,dy){my.x=clamp(my.x+dx,16,W-16); my.y=clamp(my.y+dy,200,H-50);}
-c.onpointerdown=e=>{if(S.over){if(S.over===2&&S.rev<3&&performance.now()-tapAt>500){tapAt=performance.now(); return;} return lobby();} drag=e; c.setPointerCapture(e.pointerId);};
+c.onpointerdown=e=>{if(S.over)return lobby(); drag=e; c.setPointerCapture(e.pointerId);};
 c.onpointermove=e=>{if(!drag)return; const r=c.getBoundingClientRect(), k=Math.min(r.width/W,r.height/H)/1.2; move((e.clientX-drag.clientX)/k,(e.clientY-drag.clientY)/k); drag=e;};
 c.onpointerup=c.onpointercancel=()=>{drag=null;};
 // 全服玩家榜：上傳自己的名字、戰鬥力、血量、金幣（每分鐘最多一次，有變動才傳）
@@ -1190,7 +1193,7 @@ $('bquit').onclick=leave;
 $('best').textContent='';
 $('solo').onclick=()=>{leave(); kind='solo'; start();};
 $('bstart').onclick=start;
-$('rev').onclick=()=>{if(!run||save.coins<40)return; if(mode==='join')conn.send({t:'r'}); else if(revive())pay();};
+$('rev').onclick=()=>{if(!run||save.coins<40)return; if(mode==='join')conn.send({t:'r'}); else if(revive(me))pay();};
 $('ult').onclick=()=>{if(!run)return; if(mode==='join')conn.send({t:'u'}); else ult(0);};
 addEventListener('keydown',e=>{
   if(!run)return;
