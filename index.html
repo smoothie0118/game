@@ -11,7 +11,7 @@
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v3.6（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v3.9（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -428,6 +428,9 @@ const $ = id => document.getElementById(id);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v3.9',['血量上限提高到 10']],
+  ['v3.8',['究極征服者、通天塔主、天選之人改成更難的條件','爬塔 20 層後難度成長放緩']],
+  ['v3.7',['提高彩色稱號的取得難度']],
   ['v3.6',['新增 19 個成就與稱號，分四種稀有度']],
   ['v3.5',['只有活著的人能復活隊友，全滅不能復活','大招加 5 秒冷卻','究極 BOSS 半血後進入彩色狂暴模式','火柱一次三根']],
   ['v3.4',['角色和金幣列固定在最上面']],
@@ -646,6 +649,7 @@ function power(){
   for(const k in GEAR){const i=save.equip?.[k]??-1; if(i>=0&&save.gear[k][i]){t.atk+=GEAR[k].bonus[i][0]; t.hp+=GEAR[k].bonus[i][1]; const x=plusB(k,plusLv(k,i)); t.atk+=x[0]; t.hp+=x[1];}}
   const b=save.buddy;
   t.tt=save.ach?.[save.title]?save.title:'';
+  t.bare=Object.keys(GEAR).every(k=>!((save.equip?.[k]??-1)>=0&&save.gear[k][save.equip[k]]));
   t.pet=b&&lvCount(b.i,b.lv)?[b.i,b.lv]:null;
   return t;
 }
@@ -654,18 +658,18 @@ function dropGear(k,fixed){
   save.gear[k][i]=(save.gear[k][i]||0)+1; return i;
 }
 const bonusText=b=>[b[0]?'攻擊+'+b[0]:'',b[1]?'血量+'+b[1]:''].filter(Boolean).join(' ');
-const STATS={atk:{id:'upatk',name:'⚔️ 攻擊力',base:2},hp:{id:'uphp',name:'❤️ 血量上限',base:3}}, CAP=5;
+const STATS={atk:{id:'upatk',name:'⚔️ 攻擊力',base:2},hp:{id:'uphp',name:'❤️ 血量上限',base:3}}, CAP={atk:5,hp:10};
 const cost=k=>50*(save[k]-STATS[k].base+1);
 function showStats(){
   for(const k in STATS){
-    const b=$(STATS[k].id), full=save[k]>=CAP;
+    const b=$(STATS[k].id), full=save[k]>=CAP[k];
     const extra=power()[k]-save[k];
-    b.textContent=STATS[k].name+' '+power()[k]+'\n等級 '+save[k]+' / '+CAP+(extra?'・裝備 +'+extra:'')+'\n'+(full?'已滿級':'升級（'+cost(k)+' 金幣）');
+    b.textContent=STATS[k].name+' '+power()[k]+'\n等級 '+save[k]+' / '+CAP[k]+(extra?'・裝備 +'+extra:'')+'\n'+(full?'已滿級':'升級（'+cost(k)+' 金幣）');
     b.disabled=full||save.coins<cost(k);
   }
 }
 for(const k in STATS)$(STATS[k].id).onclick=()=>{
-  if(save[k]>=CAP||save.coins<cost(k))return;
+  if(save[k]>=CAP[k]||save.coins<cost(k))return;
   save.coins-=cost(k); save[k]++; showCoin();
 };
 let shown=-1;
@@ -710,11 +714,13 @@ const ACH=[
 ['p5',2,'鍛造師','裝備強化到 +5',topPlus,5],
 ['al9',2,'全圖鑑','相冊收集 9 張',album,9],
 ['b10',2,'磚塊之王','打磚塊第 10 關過關',()=>save.gear.brick?.[3]||0,1],
-['u',3,'究極征服者','打贏究極 BOSS',()=>stat('u'),1],
-['f20',3,'通天塔主','爬塔通過 20 層',()=>save.floor||0,20],
-['p9',3,'神器鑄造者','裝備強化到 +9',topPlus,9],
-['rb',3,'天選之人','抽到第 9 張彩色照片',()=>lvCount(8,0),1],
-['all',3,'宗鑫傳說','完成其他全部成就',()=>ACH.filter(a=>a[0]!=='all'&&save.ach?.[a[0]]).length,18]];
+['ubare',3,'究極征服者','不穿任何裝備、帶寵物打贏究極 BOSS',()=>stat('ubare'),1],
+['f100',3,'通天塔主','爬塔通過 100 層',()=>save.floor||0,100],
+['p9x4',3,'神器鑄造者','4 件裝備強化到 +9',()=>Object.values(save.plus||{}).filter(v=>v>=9).length,4],
+['each100',3,'天選之人','9 張照片每張都抽到 100 次（合計進度）',()=>LOOT.reduce((n,l,i)=>n+Math.min(100,drawn(i)),0),900],
+['all3',3,'宗鑫傳說','完成其他全部成就',()=>ACH.filter(a=>a[0]!=='all3'&&save.ach?.[a[0]]).length,18]];
+// 累計抽到次數（合成會消耗張數，所以另外記）
+const held=i=>(save.got[i]||0)+3*(save.up[i]?.[0]||0)+9*(save.up[i]?.[1]||0), drawn=i=>save.drawn?save.drawn[i]:held(i);
 const RN=['普通','史詩','傳說','神話'];
 function showTitle(){
   const a=ACH.find(a=>a[0]===save.title&&save.ach?.[a[0]]), t=$('mytitle');
@@ -896,7 +902,7 @@ async function spinTen(got){
 async function pull(count,cost){
   if(save.coins<cost)return;
   const got=Array.from({length:count},roll);
-  bump('draw',count); save.coins-=cost; got.forEach(i=>{save.got[i]=(save.got[i]||0)+1;}); showCoin();
+  bump('draw',count); if(!save.drawn)save.drawn=LOOT.map((l,i)=>held(i)); got.forEach(i=>save.drawn[i]++); save.coins-=cost; got.forEach(i=>{save.got[i]=(save.got[i]||0)+1;}); showCoin();
   $('loot').hidden=false; $('lootok').disabled=true; $('multi').hidden=true;
   if(count===1){
     $('loottitle').textContent='開箱中…';
@@ -933,7 +939,7 @@ let mode='solo',peer=null,conns=[],conn=null,me=0,S=null,my={x:180,y:500},raf=0,
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const myName=()=>$('pname').value.trim().slice(0,8)||'玩家';
 const info=t=>{$('linfo').textContent=t;};
-const newState=(ns,kind,st)=>{const max=kind==='u'?10000:kind==='r10'?4000:500; return {kind,max,time:0,p:ns.map((n,i)=>({n,x:W*(i+1)/(ns.length+1),y:500,l:st[i].hp,max:st[i].hp,atk:st[i].atk,pet:st[i].pet,tt:st[i].tt,...skill(st[i]),inv:2,u:0,cd:0})),b:{x:180,dir:1,hp:max,t:1.5,k:0},f:[],s:[],h:[],over:0,flash:0,rev:0};};
+const newState=(ns,kind,st)=>{const max=kind==='u'?10000:kind==='r10'?4000:500; return {kind,max,time:0,p:ns.map((n,i)=>({n,x:W*(i+1)/(ns.length+1),y:500,l:st[i].hp,max:st[i].hp,atk:st[i].atk,pet:st[i].pet,tt:st[i].tt,bare:st[i].bare,...skill(st[i]),inv:2,u:0,cd:0})),b:{x:180,dir:1,hp:max,t:1.5,k:0},f:[],s:[],h:[],over:0,flash:0,rev:0};};
 function skill(t){
   const n=t.pet?t.pet[0]:-1, k=n<0?1:skS(n,t.pet[1]), x=n===6?Math.round(2*k):0;
   return {sk:n,k,l:t.hp+x,max:t.hp+x,cr:n===3?.15*k:0,chg:n===4?1+.4*k:1,spd:n===5?1+.15*k:1,am:1,multi:0,vamp:0,acc:0,sh:0,ht:0,st:0};
@@ -963,7 +969,7 @@ function step(dt){
   S.s=S.s.filter(s=>{s.y-=480*dt; if(Math.hypot(s.x-b.x,s.y-95)<62){const q=S.p[s.o]; damage(Math.round((s.d||q.atk)*q.am*(Math.random()<q.cr?2:1)),s.o); return false;} return s.y>0;});
   b.t-=dt;
   if(b.t<=0&&alive.length){
-    b.t=(rage?.8:1.2)/(1+.3*(S.p.length-1))/(S.kind==='u'?2:1)/(S.kind==='t'?1+.05*S.floor:1); b.k++;
+    b.t=(rage?.8:1.2)/(1+.3*(S.p.length-1))/(S.kind==='u'?2:1)/(S.kind==='t'?1+.05*Math.min(S.floor,20):1); b.k++;
     const t=alive[b.k%alive.length], a=Math.atan2(t.y-140,t.x-b.x);
     (rage?[-.35,0,.35]:[0]).forEach(d=>shoot(a+d,rage?230:185));
     if(b.k%7===0)for(let n=0;n<9;n++)shoot((n+.5)*Math.PI/9,140);
@@ -1037,7 +1043,7 @@ function loop(t){
   }
   const bonus=S.p[me].sk===0?1+.5*S.p[me].k:1;
   if(S.over===1&&!paid&&S.kind==='t'){paid=true; run=false; save.coins+=Math.round(10*S.floor*bonus); save.floor=Math.max(save.floor||0,S.floor); if(S.floor%3===0)save.stone=(save.stone||0)+1; showCoin(); offer();}
-  if(S.over===1&&!paid){paid=true; bump(S.kind); save.stone=(save.stone||0)+STONE[S.kind]; save.coins+=Math.round(100*bonus); gotK=S.kind==='u'?['solo','r3','r10'][Math.random()*3|0]:S.kind; got=dropGear(gotK,S.kind==='u'?3:undefined); showCoin(); record();}
+  if(S.over===1&&!paid){paid=true; bump(S.kind); if(S.kind==='u'&&S.p[me].bare&&S.p[me].pet)bump('ubare'); save.stone=(save.stone||0)+STONE[S.kind]; save.coins+=Math.round(100*bonus); gotK=S.kind==='u'?['solo','r3','r10'][Math.random()*3|0]:S.kind; got=dropGear(gotK,S.kind==='u'?3:undefined); showCoin(); record();}
   const u=S.p[me].u, uc=S.p[me].uc||0; $('ult').disabled=u<100||uc>0; $('ult').textContent=uc>0?'💥 冷卻 '+Math.ceil(uc)+' 秒':'💥 大招 '+Math.floor(u)+'%';
   $('rev').textContent='💖 復活隊友 40 金幣（剩 '+(3-S.rev)+'）'; $('rev').disabled=S.rev>=3||!!S.over||!(S.p[me].l>0)||save.coins<40||!S.p.some(down);
   draw();
@@ -1121,7 +1127,7 @@ const STONE={solo:1,r3:2,r10:3,u:6};
 const BUFFS=[['⚔️ 傷害 +30%',p=>p.am+=.3],['❤️ 血量上限 +2',p=>{p.max+=2; p.l+=2;}],['💖 回滿血',p=>p.l=p.max],['🎯 暴擊率 +15%',p=>p.cr+=.15],['🔱 多一發子彈',p=>p.multi++],['🩸 打傷害會回血',p=>p.vamp++],['⚡ 射速 +15%',p=>p.spd+=.15],['💥 大招集氣 +50%',p=>p.chg+=.5]];
 function floor(f,old){
   kind='t'; me=0; S=newState([myName()],'t',[power()]);
-  S.floor=f; S.rev=3; S.max=S.b.hp=Math.round(200*Math.pow(1.3,f-1));
+  S.floor=f; S.rev=3; S.max=S.b.hp=Math.round(200*Math.pow(1.3,Math.min(f,20)-1)*Math.pow(1.04,Math.max(0,f-20)));
   if(old)Object.assign(S.p[0],old,{x:180,y:500,inv:2,cd:0});
   begin();
 }
