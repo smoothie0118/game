@@ -11,7 +11,7 @@
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v4.1（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v4.2（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -218,6 +218,12 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 .ach.a1{border-color:#8e44c9}.ach.a2{border-color:#ffcc00}
 .ach.a3{border-color:transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,#ff5e57,#ffa94d,#ffe066,#69db7c,#66d9e8,#b197fc,#ff5e57) border-box;background-size:200% 100%;animation:flow 1.5s linear infinite}
 .ach.lock{opacity:.55}.tt{font-style:normal;font-weight:800;font-size:13px;padding:1px 6px;border-radius:6px;border:1px solid #888;white-space:nowrap}#mytitle[hidden]{display:none}
+.tt.a4,.tt.r4,.ach.a4{color:#ffe9a8;border:2px solid #ffd23f;background:radial-gradient(circle,#ff5e57 0 2px,#0000 3px),radial-gradient(circle,#ffe066 0 2px,#0000 3px),radial-gradient(circle,#66d9e8 0 2px,#0000 3px),radial-gradient(circle,#f783ac 0 2px,#0000 3px),radial-gradient(circle,#69db7c 0 2px,#0000 3px),linear-gradient(135deg,#0a0f2e,#3a0f4e,#7a1020);background-size:47px 41px,61px 53px,53px 67px,71px 59px,43px 73px,100% 100%;animation:nyfw 3s linear infinite}
+.ach.a4{box-shadow:0 0 14px #ffd23f}.ach.a4 b::before,.ach.a4 b::after{content:'🎆';display:inline-block;animation:nypop 1s ease-out infinite}
+.ach.a4 button{background:#0a0f2e;color:#ffe9a8;border-color:#ffd23f}
+@keyframes nyfw{to{background-position:47px 82px,-61px 53px,53px -67px,-71px -59px,86px 73px,0 0}}
+@keyframes nypop{0%{transform:scale(.4);opacity:.3}60%{transform:scale(1.4);opacity:1}100%{transform:scale(1);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.tt.r4,.ach.a4,.ach.a4 b::before,.ach.a4 b::after{animation:none}}
 </style>
 </head>
 <body>
@@ -429,6 +435,7 @@ const $ = id => document.getElementById(id);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v4.2',['跨年煙火王改為獨立的限定稱號，加上煙火動態特效']],
   ['v4.1',['限時跨年煙火 BOSS（到 2027/1/1），2～10 人','限定稱號：跨年煙火王']],
   ['v4.0',['究極征服者改為不帶裝備和寵物通關']],
   ['v3.9',['血量含所有加成最多 10']],
@@ -722,11 +729,11 @@ const ACH=[
 ['f100',3,'通天塔主','爬塔通過 100 層',()=>save.floor||0,100],
 ['p9x4',3,'神器鑄造者','4 件裝備強化到 +9',()=>Object.values(save.plus||{}).filter(v=>v>=9).length,4],
 ['each100',3,'天選之人','9 張照片每張都抽到 100 次（合計進度）',()=>LOOT.reduce((n,l,i)=>n+Math.min(100,drawn(i)),0),900],
-['ny',3,'跨年煙火王','限時：打贏跨年煙火 BOSS',()=>stat('ny'),1],
+['ny',4,'跨年煙火王','限時：打贏跨年煙火 BOSS',()=>stat('ny'),1],
 ['all3',3,'宗鑫傳說','完成其他全部成就',()=>ACH.filter(a=>a[0]!=='all3'&&a[0]!=='ny'&&save.ach?.[a[0]]).length,18]];
 // 累計抽到次數（合成會消耗張數，所以另外記）
 const held=i=>(save.got[i]||0)+3*(save.up[i]?.[0]||0)+9*(save.up[i]?.[1]||0), drawn=i=>save.drawn?save.drawn[i]:held(i);
-const RN=['普通','史詩','傳說','神話'];
+const RN=['普通','史詩','傳說','神話','跨年限定'];
 function showTitle(){
   const a=ACH.find(a=>a[0]===save.title&&save.ach?.[a[0]]), t=$('mytitle');
   t.hidden=!a; if(a){t.className='tt r'+a[1]; t.textContent=a[2];}
@@ -1006,7 +1013,11 @@ function cat(p,i){
   }
   if(p.sh&&p.l>0){g.lineWidth=3; g.strokeStyle='#4fc3f7'; g.beginPath(); g.arc(x,y,21,0,7); g.stroke();}
   const a=ACH.find(a=>a[0]===p.tt);
-  if(a)txt(a[2],x,y-28,11,['#fff','#c77dff','#ffcc00','hsl('+(performance.now()/4%360)+',100%,65%)'][a[1]]);
+  if(a&&a[1]===4){
+    const T=performance.now()/1000;
+    for(let k=0;k<2;k++){const u=(T*.9+k*.5)%1; g.globalAlpha=1-u; for(let n=0;n<10;n++)dot(x+(k?34:-34)+Math.cos(n*.628)*u*20,y-32+Math.sin(n*.628)*u*20,1.8,'hsl('+(n*36+k*180)+',100%,65%)'); g.globalAlpha=1;}
+    txt('🎆'+a[2]+'🎆',x,y-28,12,'#ffd23f');
+  }else if(a)txt(a[2],x,y-28,11,['#fff','#c77dff','#ffcc00','hsl('+(performance.now()/4%360)+',100%,65%)'][a[1]]);
   txt((i===me?'▶ ':'')+p.n,x,y+28,12,COL[i]);
   txt(p.l>5?'❤️×'+p.l:p.l>0?'❤️'.repeat(p.l):'💀',x,y+43,11);
 }
