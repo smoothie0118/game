@@ -11,7 +11,7 @@
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v3.0（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v3.1（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -176,7 +176,6 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 #inv>*{max-width:420px;margin:0 auto 10px}
 #inv button,#invbtn{font:800 16px system-ui,sans-serif;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none}
 #inv button:disabled{color:var(--soft);border-color:var(--soft)}
-#gear .item{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
 #bk textarea,#imbox textarea{width:100%;font-size:16px;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 #imbox{display:flex;flex-direction:column;gap:8px}
 .odds{font-size:13px;line-height:2;color:var(--ink)}
@@ -206,7 +205,12 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 #players button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #plist{text-align:left;padding-left:32px}
 #plist li{padding:8px 0;border-bottom:1px solid var(--soft);line-height:1.6}
-#pick{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;background:var(--bg);color:var(--ink);text-align:center;font-weight:800}#pick[hidden]{display:none}#pick button{padding:18px}#gear .item{flex-wrap:wrap}
+#pick{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;background:var(--bg);color:var(--ink);text-align:center;font-weight:800}#pick[hidden]{display:none}#pick button{padding:18px}
+.gtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#inv .gtabs button{padding:10px 0}#inv .gtabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ghint{margin:12px 0;text-align:center;color:var(--soft)}
+#gear .item{border:2px solid var(--soft);border-radius:14px;padding:14px;margin:0 0 12px;line-height:1.5}#gear .item.on{border-color:var(--ink)}#gear .item.none{border-style:dashed}
+.ghead{display:flex;align-items:center;gap:8px;font-size:17px}.ghead span{margin-left:auto;color:var(--soft);font-size:14px}.gstat{margin-top:6px}
+.gbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}#inv .gbtns button{padding:10px 4px;font-size:15px}
 </style>
 </head>
 <body>
@@ -416,6 +420,7 @@ const $ = id => document.getElementById(id);
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v3.1',['物品欄改成分頁卡片版面，不再擁擠']],
   ['v3.0',['打 BOSS 掉落強化石','裝備改用強化石強化，最高 +9，失敗不退級']],
   ['v2.9',['新增無限爬塔','裝備可強化 +1～+10','相冊寵物各有技能']],
   ['v2.8',['新增全服玩家榜：戰鬥力、血量、金幣']],
@@ -999,34 +1004,38 @@ async function showRank(){
   }catch(e){renderRank(ranks(),'連不到全服排行榜，先顯示本機紀錄');}
 }
 document.querySelectorAll('.odds').forEach(d=>{const G=GEAR[d.dataset.k]; d.innerHTML='通關必掉'+G.slot+'<br>'+G.odds.map((o,i)=>'<i class="r'+i+'">'+RAR[i].slice(2)+' '+o+'%</i>').join(' ');});
+let gtab='solo';
 function showGear(){
   const t=power();
-  $('invtotal').textContent='⚔️ 攻擊力 '+t.atk+'　❤️ 血量 '+t.hp+'　💎 強化石 '+(save.stone||0);
+  $('invtotal').textContent='⚔️ '+t.atk+'　❤️ '+t.hp+'　💎 '+(save.stone||0);
   const box=$('gear'); box.textContent='';
+  const el=(tag,cls,text)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(text)e.textContent=text; if(tag==='button')e.type='button'; return e;};
+  const tabs=el('div','gtabs');
   for(const k in GEAR){
-    const G=GEAR[k], title=document.createElement('p');
-    title.innerHTML='<b>'+G.slot+'（'+G.room+'掉落，彩色'+(k==='brick'?'第 10 關必出':'限究極 BOSS')+'）</b>'; box.appendChild(title);
-    G.items.forEach((name,i)=>{
-      const n=save.gear[k][i], on=n>0&&save.equip[k]===i, row=document.createElement('div'), b=document.createElement('button');
-      row.className='item';
-      row.innerHTML='<span><i class="r'+i+'">'+RAR[i]+'</i> '+name+(on?' ✅':'')+'<br>'+bonusText(G.bonus[i])+'　持有 '+(Number(n)||0)+'</span>';
-      b.type='button'; b.disabled=!n; b.textContent=!n?'未取得':on?'卸下':'裝備';
-      b.onclick=()=>{save.equip[k]=on?-1:i; showCoin(); showGear();};
-      row.appendChild(b);
-      if(n){
-        const lv=plusLv(k,i), price=lv+1, rate=100-lv*10, u=document.createElement('button');
-        u.type='button'; u.disabled=lv>=9||(save.stone||0)<price;
-        u.textContent=lv>=9?'+9 滿級':'+'+lv+' 強化 '+price+'💎 成功率 '+rate+'%';
-        u.onclick=()=>{
-          if((save.stone||0)<price)return; save.stone-=price;
-          const ok=Math.random()*100<rate; if(ok)(save.plus||(save.plus={}))[k+i]=lv+1;
-          showCoin(); showGear(); toast(ok?'✨ 強化成功 +'+(lv+1):'💥 強化失敗（等級不變）');
-        };
-        row.appendChild(u);
-      }
-      box.appendChild(row);
-    });
+    const b=el('button','',GEAR[k].slot); b.setAttribute('aria-pressed',k===gtab);
+    b.onclick=()=>{gtab=k; showGear();}; tabs.appendChild(b);
   }
+  const k=gtab, G=GEAR[k];
+  box.append(tabs,el('p','ghint',G.room+'掉落，彩色'+(k==='brick'?'第 10 關必出':'限究極 BOSS')));
+  G.items.forEach((name,i)=>{
+    const n=Number(save.gear[k][i])||0, lv=plusLv(k,i), on=n>0&&save.equip[k]===i, x=plusB(k,lv), card=el('div','item'+(on?' on':'')+(n?'':' none'));
+    const head=el('div','ghead');
+    head.append(el('i','r'+i,RAR[i].slice(2)),el('b','',name+(lv?' +'+lv:'')),el('span','',n?'×'+n:'未取得'));
+    card.append(head,el('div','gstat',bonusText([G.bonus[i][0]+x[0],G.bonus[i][1]+x[1]])+(on?'　✅ 裝備中':'')));
+    if(n){
+      const row=el('div','gbtns'), w=el('button','',on?'卸下':'裝備'), price=lv+1, rate=100-lv*10;
+      const u=el('button','',lv>=9?'已滿 +9':'強化 💎'+price+'（'+rate+'%）');
+      w.onclick=()=>{save.equip[k]=on?-1:i; showCoin(); showGear();};
+      u.disabled=lv>=9||(save.stone||0)<price;
+      u.onclick=()=>{
+        if((save.stone||0)<price)return; save.stone-=price;
+        const ok=Math.random()*100<rate; if(ok)(save.plus||(save.plus={}))[k+i]=lv+1;
+        showCoin(); showGear(); toast(ok?'✨ 強化成功 +'+(lv+1):'💥 強化失敗（等級不變）');
+      };
+      row.append(w,u); card.appendChild(row);
+    }
+    box.appendChild(card);
+  });
 }
 const openInv=()=>{$('inv').hidden=false; showGear();};
 $('gearbtn').onclick=openInv; $('invbtn').onclick=openInv;
