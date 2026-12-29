@@ -11,7 +11,7 @@
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v9.2（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -114,7 +114,13 @@ function fb(d){
         store.setProperty('fbu|'+d.id,JSON.stringify(me)); msg='已送出，等待審核';
       }
     }
-    if(d.act==='admin'){
+    const board=function(){const a=store.getProperties(), ok={};
+Object.keys(a).forEach(function(k){
+if(k.indexOf('fbu|')===0)JSON.parse(a[k]).items.forEach(function(x){if(x.s===1&&!ok[x.f])ok[x.f]={n:'玩家',t:x.t};});
+if(k.indexOf('fbok|')===0){const p=JSON.parse(a[k]); ok[k.slice(5)]={n:p.n,t:p.t};}
+});
+return Object.keys(ok).sort().reverse().slice(0,30).map(function(k){return ok[k];});};
+if(d.act==='admin'){
       const cache=CacheService.getScriptCache(), bad=Number(cache.get('fbbad'))||0, key=store.getProperty('ADMIN_KEY');
       if(!key)return out({ok:false,fb:1,msg:'後端還沒設定 ADMIN_KEY'});
       if(bad>=10)return out({ok:false,fb:1,msg:'錯太多次，10 分鐘後再試'});
@@ -122,14 +128,14 @@ function fb(d){
       const raw=d.f&&store.getProperty('fb|'+d.f);
       if(raw){
         const p=JSON.parse(raw), u=user(p.u);
-        if(d.yes)u.c++;
+        if(d.yes){u.c++; store.setProperty('fbok|'+d.f,JSON.stringify({n:p.n,t:p.t}));}
         u.items.forEach(function(x){if(x.f===d.f)x.s=d.yes?1:2;});
         store.setProperty('fbu|'+p.u,JSON.stringify(u)); store.deleteProperty('fb|'+d.f);
         me=user(d.id);
       }
-      return out({ok:true,fb:1,count:me.c,items:me.items,pending:pending().slice(0,30)});
+      return out({ok:true,fb:1,count:me.c,items:me.items,pending:pending().slice(0,30),board:board()});
     }
-    return out({ok:true,fb:1,msg:msg,count:me.c,items:me.items});
+    return out({ok:true,fb:1,msg:msg,count:me.c,items:me.items,board:board()});
   }finally{lock.releaseLock();}
 }
 function doPost(e){
@@ -482,7 +488,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <section data-p="r3" hidden><div class="odds" data-k="r3"></div><button id="host" type="button">建立房間（最多 3 人）</button></section>
 <section data-p="r10" hidden><p>BOSS 4000 血</p><div class="odds" data-k="r10"></div><button id="host10" type="button">建立十人房</button></section>
 <section data-p="u" hidden><div class="uinfo">血量 10000，通關必掉一件<br><i class="r3">彩色神話</i> 武器／護甲／戒指各 1/3</div><button id="solou" type="button">單人挑戰</button><button id="hostu" type="button">建立究極房（十人）</button></section>
-<section data-p="t" hidden><p>無限樓層，每過一層選一個增益，倒下就從第 1 層重來</p><div id="best"></div><button id="tower" type="button">開始爬塔</button> <button id="towernew" type="button" hidden>從第 1 層重來</button></section>
+<section data-p="t" hidden><p>無限樓層：一般層打小怪拿小增益，每 10 層打 BOSS 拿傳說增益，倒下從第 1 層重來</p><div id="best"></div><button id="tower" type="button">開始爬塔</button> <button id="towernew" type="button" hidden>從第 1 層重來</button></section>
 <section data-p="ny" hidden><div class="uinfo">🎆 跨年煙火 BOSS（限時到 1/1）🏮<br>只能多人，2～10 人<br>通關：2027 金幣、10 強化石、彩色裝備 1 件、限定稱號</div><button id="hostny" type="button">建立跨年房</button></section>
 <div id="linfo" role="status"></div>
 <button id="bstart" type="button" hidden>開始戰鬥</button>
@@ -502,7 +508,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <div id="fb" hidden><h1>💬 意見反饋</h1>
 <p>登記名字：<b id="fbname"></b><br>每採納 1 則送 10000 金幣<br>累計採納 1／10／100 次送稀有稱號</p>
 <textarea id="fbtext" maxlength="200" rows="4" placeholder="想要什麼功能？哪裡有問題？（200 字內）"></textarea>
-<button type="button" id="fbsend">送出意見</button><p id="fbstat" role="status"></p><ul id="fblist"></ul>
+<button type="button" id="fbsend">送出意見</button><p id="fbstat" role="status"></p><ul id="fblist"></ul><h2>✅ 已採納的意見</h2><ul id="fbboard"></ul>
 <button type="button" id="fbclose">返回</button>
 <details><summary>管理員審核</summary><input type="password" id="fbkey" placeholder="管理密碼" autocomplete="off"><button type="button" id="fbadmin">查看待審</button><ul id="fbpend"></ul></details></div>
 <div id="players" hidden><h1>全服玩家榜</h1><div class="sorts"><button type="button" data-s="atk">⚔️ 戰鬥力</button><button type="button" data-s="hp">❤️ 血量</button><button type="button" data-s="coins">🪙 金幣</button></div><p id="pstat" role="status"></p><ol id="plist"></ol><p><button type="button" id="playersreload">🔄 重新整理</button><button type="button" id="playersclose">返回</button></p></div>
@@ -888,6 +894,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+['v9.3',['爬塔新增小怪層，BOSS 改為每 10 層一次並有警示','BOSS 層新增護衛護盾、隕石和火柱','小怪層與 BOSS 層的增益和獎勵分開','意見反饋可看到大家被採納的意見']],
 ['v9.2',['血量改成數值顯示，基礎 20 血','裝備新增防禦效果，上限 50%','爬塔吸血削弱：最多 2 層，連續 12／9 秒沒被打到才回 1 顆心','子彈太多時改成光束：超過 10 發紅色、15 發金色、20 發以上彩色','新增意見反饋：採納送 10000 金幣','被採納 1／10／100 次解鎖稀有稱號']],
 ['v9.1',['新增每日任務：每天 4 個，完成領經驗和金幣','新增賽季通行證：20 級獎勵，含限定稱號「賽季王者」','廣場新增「任務通行證」攤位','全服排行榜、玩家榜、世界王傷害榜前三名加上金銀銅特效','裝備 +9 後可三階突破，需要稀有的突破石，附專屬特效與光環','血量超過 10 的部分換成暴擊率（每點 +2%，最高 80%），玩家榜顯示暴擊率','新增 7 個 BOSS 戰隱藏稱號','新增「頭冠」裝備部位，通行證裝備可和其他裝備同時穿']],
 ['v9.0',['賽車物理更真實：慣性側滑、抓地力、車身側傾與碰撞衝量','碰車和擦牆會噴火花，並有金屬碰撞聲','漂移、氮氣、小噴、引擎聲全面加入音效','「衝刺」改成「油門」：倒數按住油門燒胎起步，綠區鬆開完美起步，按太久胎溫過熱','方向控制改用方向鍵圖示，支援鍵盤方向鍵／WASD','賽車畫質全面升級：黃昏全景天空、PBR 路面、寫實樹木與輝光後製']],
@@ -5262,10 +5269,56 @@ function pets(p,dt){
   if((p.sk===1||p.sk===8)&&(p.ht+=dt)>=14/p.k){p.ht=0; p.l=Math.min(p.max,p.l+1);}
   if((p.sk===2||p.sk===8)&&!p.sh&&(p.st+=dt)>=18/p.k){p.st=0; p.sh=1;}
 }
-function ult(i){const p=S.p[i]; if(!p||p.l<=0||p.u<100||p.uc>0||S.over)return; damage(30,i); p.u=0; p.uc=5; S.f=[]; S.flash=.35;}
+function ult(i){const p=S.p[i]; if(!p||p.l<=0||p.u<100||p.uc>0||S.over)return; if(S.mob&&S.mob.length)S.mob.forEach(m=>mobHit(m,Math.max(30,Math.round(m.max*.6)),i)); else damage(30,i); p.u=0; p.uc=5; S.f=[]; S.flash=.35;}
 function shoot(a,v){S.f.push({x:S.b.x,y:140,vx:Math.cos(a)*v,vy:Math.sin(a)*v});}
 function moveBoss(dt){const b=S.b; b.x+=b.dir*(b.hp<S.max/2?110:60)*dt; const m=S.kind==='ny'?78:70; if(b.x<m||b.x>W-m){b.dir*=-1; b.x=clamp(b.x,m,W-m);}}
+// 爬塔：一般層打小怪，每 10 層是 BOSS
+const MOB={a:['👾',1],b:['🦇',.8],c:['👹',2]};
+const towerHp=f=>Math.round(200*Math.pow(1.3,Math.min(f,20)-1)*Math.pow(1.04,Math.max(0,f-20)));
+function makeMobs(f){
+return Array.from({length:Math.min(14,6+(f/4|0))},(_,i)=>{const k=f>=6&&i%5===4?'c':f>=3&&i%3===2?'b':'a', hp=Math.max(12,Math.round(towerHp(f)*.09*MOB[k][1]));
+return {k,hp,max:hp,x:40+(i%5)*70,y:65+(i/5|0)*48,vx:i%2?45:-45,vy:0,t:1+Math.random()*2,dive:0};});
+}
+function mobHit(m,n,i){if(m.hp<=0)return; const d=Math.min(n,m.hp); m.hp-=d; if(!m.g)damage(d,i);}
+function towerStep(dt,alive){
+S.mob=S.mob.filter(m=>m.hp>0);
+for(const m of S.mob){
+m.x+=m.vx*dt;
+if(m.dive){m.y+=m.vy*dt; if(m.y>H-20){m.y=70; m.dive=0; m.vx=m.vx<0?-45:45;}}
+if(m.x<22||m.x>W-22){m.vx*=-1; m.x=clamp(m.x,22,W-22);}
+if((m.t-=dt)<=0&&alive.length){
+const p=alive[0], a=Math.atan2(p.y-m.y,p.x-m.x);
+if(m.k==='b'){m.vx=Math.cos(a)*220; m.vy=Math.sin(a)*220; m.dive=1; m.t=4;}
+else{(m.k==='c'?[-.3,0,.3]:[0]).forEach(d=>S.f.push({x:m.x,y:m.y,vx:Math.cos(a+d)*150,vy:Math.sin(a+d)*150})); m.t=(m.k==='c'?2.6:3.4)*(.7+Math.random()*.6)/(1+.02*Math.min(S.floor,20));}
+}
+alive.forEach(p=>{if(p.inv<=0&&Math.hypot(p.x-m.x,p.y-m.y)<24)hurt(p);});
+}
+if(S.isMob){
+if((S.star=(S.star||0)+dt)>5){S.star=0; S.h.push({x:30+Math.random()*300,y:160});}
+if(!S.mob.some(m=>m.hp>0))S.b.hp=0;
+return;
+}
+// BOSS 層：血量 2/3、1/3 召喚護衛（護衛在時 BOSS 無敵），並持續落下隕石
+S.ph=S.ph||0;
+if(S.ph<2&&S.b.hp<S.max*(2-S.ph)/3){S.ph++; const hp=Math.round(towerHp(S.floor)*.06); for(let i=0;i<4;i++)S.mob.push({g:1,k:i%3?'a':'c',hp,max:hp,x:50+i*85,y:185,vx:i%2?50:-50,vy:0,t:1+i*.4,dive:0});}
+S.met=(S.met||0)+dt;
+if(S.met>3.5&&alive.length){S.met=0; S.meteor=alive.map(p=>({x:p.x,y:p.y,t:1}));}
+(S.meteor||[]).forEach(o=>{o.t-=dt; if(o.t<=0)alive.forEach(p=>{if(p.inv<=0&&Math.hypot(p.x-o.x,p.y-o.y)<45)hurt(p);});});
+S.meteor=(S.meteor||[]).filter(o=>o.t>0);
+}
+function drawTower(){
+(S.meteor||[]).forEach(o=>{g.fillStyle='rgba(255,80,0,'+(.55-o.t*.35)+')'; g.beginPath(); g.arc(o.x,o.y,45,0,7); g.fill(); txt('☄️',o.x,o.y-o.t*220+8,28);});
+(S.mob||[]).forEach(m=>{if(m.hp<=0)return; txt(MOB[m.k][0],m.x,m.y+10,m.k==='c'?34:28); g.fillStyle='#444'; g.fillRect(m.x-16,m.y+16,32,4); g.fillStyle='#ff5e57'; g.fillRect(m.x-16,m.y+16,32*m.hp/m.max,4);});
+if(!S.isMob&&S.mob&&S.mob.length){g.lineWidth=5; g.strokeStyle='#66d9ff'; g.beginPath(); g.arc(S.b.x,95,72,0,7); g.stroke(); txt('🛡️ 先打掉護衛',W/2,232,15,'#66d9ff');}
+}
+function drawWarn(){
+const on=Math.floor(performance.now()/220)%2;
+g.fillStyle=on?'rgba(150,0,0,.8)':'rgba(40,0,0,.8)'; g.fillRect(0,0,W,H);
+g.fillStyle='#ffd23f'; for(let x=-20;x<W;x+=40){g.fillRect(x+on*20,190,20,12); g.fillRect(x+(1-on)*20,345,20,12);}
+txt('⚠️ WARNING ⚠️',W/2,245,34,'#ffd23f'); txt('第 '+S.floor+' 層　BOSS 層',W/2,285,24); txt('護衛、隕石、火柱來襲',W/2,318,16);
+}
 function step(dt){
+if(S.warn>0){S.warn-=dt; return;}
   const b=S.b, rage=(S.kind==='t'&&S.floor>=10)||b.hp<S.max/2, alive=S.p.filter(p=>p.l>0);
   S.time+=dt;
   if(S.kind==='ny'){
@@ -5275,8 +5328,8 @@ function step(dt){
       S.fw=null; S.nf=S.time+(b.hp<S.max/2?1.5:2.5);
     }
   }
-  if(S.kind==='u'||S.kind==='ny'||S.kind==='wb'){
-    if(S.time>=(S.nb||10)){S.beam={ys:[224,288,352,416,480].sort(()=>Math.random()-.5).slice(0,3),t:4}; S.nb=(S.nb||10)+(S.kind==='ny'?6:10);}
+  if(S.kind==='u'||S.kind==='ny'||S.kind==='wb'||(S.kind==='t'&&!S.isMob)){
+    if(S.time>=(S.nb||10)){S.beam={ys:[224,288,352,416,480].sort(()=>Math.random()-.5).slice(0,S.kind==='t'?2:3),t:4}; S.nb=(S.nb||10)+(S.kind==='ny'?6:10);}
     if(S.beam){
       S.beam.t-=dt;
       if(S.beam.t<=0)S.beam=null;
@@ -5285,9 +5338,13 @@ function step(dt){
   }
   moveBoss(dt); S.flash=Math.max(0,S.flash-dt);
   S.p.forEach((p,i)=>{if(p.l<=0)return; p.inv-=dt; p.cd-=dt; p.hcd=(p.hcd||0)-dt; p.uc=Math.max(0,(p.uc||0)-dt); pets(p,dt); if(p.cd<=0){p.cd=.28/p.spd; const bw=beamW(p); if(bw)beamHit(p,i,bw); else{S.s.push({x:p.x,y:p.y-18,o:i}); for(let m=1;m<=p.multi;m++)S.s.push({x:p.x+(m%2?1:-1)*14*Math.ceil(m/2),y:p.y-12,o:i});} if(p.pet)S.s.push({x:petX(p),y:p.y-14,o:i,d:petDmg(p.pet[0],p.pet[1])});}});
-  S.s=S.s.filter(s=>{s.y-=480*dt; if(Math.hypot(s.x-b.x,s.y-95)<62){const q=S.p[s.o]; damage(Math.round((s.d||q.atk)*q.am*(Math.random()<q.cr?2:1)),s.o); return false;} return s.y>0;});
+  if(S.kind==='t'&&S.mob)towerStep(dt,alive);
+S.s=S.s.filter(s=>{s.y-=480*dt;
+if(S.mob&&S.mob.length){const m=S.mob.find(m=>m.hp>0&&Math.hypot(s.x-m.x,s.y-m.y)<20); if(m){const q=S.p[s.o]; mobHit(m,Math.round((s.d||q.atk)*q.am*(Math.random()<q.cr?2:1)),s.o); return false;} if(S.isMob||Math.hypot(s.x-b.x,s.y-95)<72)return s.y>0&&S.isMob;}
+if(S.isMob)return s.y>0;
+if(Math.hypot(s.x-b.x,s.y-95)<62){const q=S.p[s.o]; damage(Math.round((s.d||q.atk)*q.am*(Math.random()<q.cr?2:1)),s.o); return false;} return s.y>0;});
   b.t-=dt;
-  if(b.t<=0&&alive.length){
+  if(b.t<=0&&alive.length&&!S.isMob){
     b.t=(rage?.8:1.2)/(1+.3*(S.p.length-1))/(S.kind==='ny'?2.4:(S.kind==='u'||S.kind==='wb')?2:1)/(S.kind==='t'?1+.05*Math.min(S.floor,20):1); b.k++;
     const t=alive[b.k%alive.length], a=Math.atan2(t.y-140,t.x-b.x);
     (rage?[-.35,0,.35]:[0]).forEach(d=>shoot(a+d,rage?230:185));
@@ -5383,7 +5440,9 @@ function crackers(y,t){
 function beamW(p){const n=1+(p.multi||0); return n>=20?44:n>=15?32:n>10?22:0;}
 // 傷害和原本一樣：算出原本那些子彈有幾發打得到王（含各自暴擊），只是改成瞬間命中
 function beamHit(p,i,w){
-  const b=S.b; if(Math.abs(p.x-b.x)>=62+w)return;
+  const b=S.b;
+if(S.mob&&S.mob.length){S.mob.forEach(m=>{if(Math.abs(p.x-m.x)<22+w)for(let k=0;k<=p.multi;k++)mobHit(m,Math.round(p.atk*p.am*(Math.random()<p.cr?2:1)),i);}); return;}
+if(S.isMob||Math.abs(p.x-b.x)>=62+w)return;
   for(let m=0;m<=p.multi;m++){
     const x=p.x+(m%2?1:-1)*14*Math.ceil(m/2);
     if(Math.abs(x-b.x)<62)damage(Math.round(p.atk*p.am*(Math.random()<p.cr?2:1)),i);
@@ -5423,15 +5482,17 @@ function draw(){
     txt('🏮',24,80,30); txt('🏮',W-24,80,30); txt('新年快樂',W/2,H-10,18,'#ffd23f');
   }
   const R=S.kind==='ny'?74:62, by=S.kind==='ny'?101:95;
-  g.save(); g.beginPath(); g.arc(b.x,by,R,0,7); g.clip();
+  if(!S.isMob){
+g.save(); g.beginPath(); g.arc(b.x,by,R,0,7); g.clip();
   if(S.kind==='ny')g.drawImage(nyFace,b.x-R,by-R,R*2,R*2);
   else g.drawImage(face,face.naturalWidth*.43-side/2,face.naturalHeight*.42-side/2,side,side,b.x-62,33,124,124);
   g.restore();
   g.lineWidth=wild?8:4; g.strokeStyle=hot; g.beginPath(); g.arc(b.x,by,R,0,7); g.stroke();
+}
   if(wild){g.lineWidth=8; g.strokeRect(4,4,W-8,H-8); txt('🔥 狂暴模式',W/2,180,16,hot);}
   g.fillStyle='#444'; g.fillRect(20,8,320,16); g.fillStyle=hot; g.fillRect(20,8,320*b.hp/S.max,16);
   if(S.kind==='ny')txt('🎉',b.x-58,50,30);
-  txt((S.kind==='t'?'第 '+S.floor+' 層 ':'BOSS ')+b.hp+' / '+S.max,W/2,21,12); txt(S.time.toFixed(1)+' 秒',W-36,42,12);
+  txt((S.isMob?'第 '+S.floor+' 層 小怪×'+(S.mob||[]).length+'　':S.kind==='t'?'👑 第 '+S.floor+' 層 ':'BOSS ')+b.hp+' / '+S.max,W/2,21,12); txt(S.time.toFixed(1)+' 秒',W-36,42,12);
   if(!S.over)S.p.forEach(p=>{if(p.l>0&&beamW(p))drawBeam(p,beamW(p));});
   S.s.forEach(s=>dot(s.x,s.y,4,COL[s.o]));
   S.f.forEach(f=>{dot(f.x,f.y,10,f.h==null?'#ff4d00':'hsl('+f.h+',100%,55%)'); dot(f.x,f.y,5,'#ffd23f');});
@@ -5450,6 +5511,7 @@ function draw(){
   });
   S.p.forEach(cat);
   S.p.forEach(p=>{if(p.l>0&&p.pet)drawPet(p);});
+if(S.kind==='t'){drawTower(); if(S.warn>0&&!S.over)drawWarn();}
   if(S.flash>0){g.fillStyle='rgba(255,255,255,'+S.flash*2+')'; g.fillRect(0,0,W,H);}
   if(S.kind==='wb'&&!S.over)txt('⏱ '+Math.ceil(60-S.time)+' 秒　傷害 '+Math.floor(S.p[0].dmg||0),W/2,H-12,15,'#fff');
   if(S.over&&S.kind==='wb'){g.fillStyle='rgba(0,0,0,.7)'; g.fillRect(0,0,W,H); const n=Math.floor(S.p[0].dmg||0); txt(S.over===1?'🎉 世界王倒下了！':'⚔️ 出戰結束',W/2,H/2,22); txt('造成 '+n+' 傷害，獲得 '+Math.floor(n/10)+' 金幣',W/2,H/2+40,16); txt('點一下回大廳',W/2,H/2+76,16);}
@@ -5481,7 +5543,7 @@ function loop(t){
     else if(!S.over&&t-towerAt>500){towerAt=t; saveTower();}
   }
   if(S.over===2&&!paid){paid=true; bump('bdie'); showCoin();}
-  if(S.over===1&&!paid&&S.kind==='t'){paid=true; run=false; save.coins+=Math.round(10*S.floor*bonus); if(S.floor%25===0&&S.floor>(save.floor||0))gotBStone(1); save.floor=Math.max(save.floor||0,S.floor); if(S.floor%3===0)save.stone=(save.stone||0)+1; showCoin(); offer();}
+  if(S.over===1&&!paid&&S.kind==='t'){paid=true; run=false; save.coins+=Math.round((S.floor%10?5:30)*S.floor*bonus); if(S.floor%10===0)save.stone=(save.stone||0)+3; if(S.floor%25===0&&S.floor>(save.floor||0))gotBStone(1); save.floor=Math.max(save.floor||0,S.floor); if(S.floor%3===0)save.stone=(save.stone||0)+1; showCoin(); offer();}
   if(S.kind==='wb'&&S.over&&!paid){paid=true; wbEnd();}
   if(S.over===1&&!paid){paid=true; bump(S.kind);
     {const q=S.p[me]; if(!q.hit)bump('h_clean'); if(q.l>0&&q.l<=1)bump('h_last'); if(S.time<=20)bump('h_fast'); if(S.p.length>1&&q.l>0&&S.p.filter(x=>x.l>0).length===1)bump('h_alone');}
@@ -5600,12 +5662,14 @@ $('gearbtn').onclick=openInv; $('invbtn').onclick=openInv;
 $('invclose').onclick=()=>{$('inv').hidden=true;};
 $('rankbtn').onclick=()=>{const r=$('rank'); r.hidden=!r.hidden; if(!r.hidden)showRank();};
 const STONE={solo:1,r3:2,r10:3,u:6,ny:10};
+const MOB_BUFFS=[['🗡️ 傷害 +10%',p=>p.am+=.1],['💗 回復 30% 血量',p=>p.l=Math.min(p.max,p.l+Math.ceil(p.max*.3))],['🎯 暴擊率 +5%',p=>p.cr=Math.min(.8,p.cr+.05)],['⚡ 射速 +5%',p=>p.spd+=.05],['💥 大招集氣速度 +15%',p=>p.chg+=.15],['🛡️ 護盾一層',p=>p.sh=1],['❤️ 血量上限 +5',p=>{p.max=Math.min(HPMAX+1,p.max+1); p.l=Math.min(p.max,p.l+1);}],['✨ 立刻集氣 40%',p=>p.u=Math.min(100,(p.u||0)+40)]];
 const BUFFS=[['⚔️ 傷害 +30%',p=>p.am+=.3],['❤️ 血量上限 +10',p=>{p.cr=Math.min(.8,p.cr+critOf(p.max+2-HPMAX-1)/100); p.max=Math.min(HPMAX+1,p.max+2); p.l=Math.min(p.max,p.l+2);}],['💖 回滿血',p=>p.l=p.max],['🎯 暴擊率 +15%',p=>p.cr=Math.min(.8,p.cr+.15)],['🔱 多一發子彈',p=>p.multi++],['🩸 打傷害回血（沒被打到才回，最多 2 層）',p=>p.vamp++],['⚡ 射速 +15%',p=>p.spd+=.15],['💥 大招集氣 +50%',p=>p.chg+=.5]];
-function floor(f,old,hp){
+function floor(f,old,hp,mob){
   kind='t'; me=0; S=newState([myName()],'t',[power()]);
-  S.floor=f; S.rev=3; S.max=S.b.hp=Math.round(200*Math.pow(1.3,Math.min(f,20)-1)*Math.pow(1.04,Math.max(0,f-20)));
-  if(hp>0)S.b.hp=Math.min(hp,S.max);
-  if(old)Object.assign(S.p[0],old,{x:180,y:500,inv:2,cd:0});
+  S.floor=f; S.rev=3; S.isMob=f%10!==0;
+if(S.isMob){S.mob=mob&&mob.length?mob:makeMobs(f); S.max=S.mob.reduce((a,m)=>a+m.max,0); S.b.hp=S.mob.reduce((a,m)=>a+m.hp,0);}
+else{S.mob=[]; S.max=S.b.hp=Math.round(towerHp(f)*1.8); if(hp>0)S.b.hp=Math.min(hp,S.max); S.warn=2.8; SFX.power();}
+if(old)Object.assign(S.p[0],old,{x:180,y:500,inv:2,cd:0});
   begin(); saveTower();
 }
 let towerAt=0;
@@ -5613,15 +5677,16 @@ const writeSave=()=>{if(KEY)store.set(KEY,JSON.stringify(save));};
 // 打到一半：記下目前血量和 BOSS 血量
 function saveTower(){
   if(!run||!S||S.kind!=='t'||S.over)return;
-  save.tower={f:S.floor,p:{...S.p[0]},hp:S.b.hp}; writeSave();
+  save.tower={f:S.floor,p:{...S.p[0]},hp:S.b.hp,m:S.isMob?S.mob:null}; writeSave();
 }
 function offer(pick){
   const box=$('pick'), p=S.p[0], f=S.floor;
-  pick=pick||[...BUFFS.keys()].sort(()=>Math.random()-.5).slice(0,3);
+  const big=f%10===0, pool=big?BUFFS:MOB_BUFFS; if(big)p.l=p.max;
+pick=pick||[...pool.keys()].sort(()=>Math.random()-.5).slice(0,3);
   save.tower={f,p:{...p},pick}; writeSave(); // 三個選項也存起來，刷新不能重抽
-  box.textContent='第 '+f+' 層通過！選一個增益';
+  box.textContent=big?'👑 BOSS 擊破！血量全滿，選一個傳說增益':'第 '+f+' 層通過！選一個小增益'+((f+1)%10===0?'　⚠️ 下一層是 BOSS':'');
   pick.forEach(i=>{
-    const [name,fn]=BUFFS[i], b=document.createElement('button'); b.type='button'; b.textContent=name;
+    const [name,fn]=pool[i], b=document.createElement('button'); b.type='button'; b.textContent=name; if(big){b.style.background='#ffd23f'; b.style.color='#3a1600';}
     b.onclick=()=>{box.hidden=true; SFX.power(); fn(p); p.l=Math.min(p.max,p.l+1); p.uc=0; floor(f+1,p);};
     box.appendChild(b);
   });
@@ -5630,8 +5695,8 @@ function offer(pick){
 function resumeTower(){
   const t=save.tower; leave();
   if(!t)return floor(1);
-  if(!t.pick)return floor(t.f,t.p,t.hp);
-  kind='t'; me=0; S=newState([myName()],'t',[power()]); Object.assign(S.p[0],t.p); S.floor=t.f; S.over=1; S.b.hp=0; paid=true; my={x:180,y:500};
+  if(!t.pick)return floor(t.f,t.p,t.hp,t.m);
+  kind='t'; me=0; S=newState([myName()],'t',[power()]); Object.assign(S.p[0],t.p); S.floor=t.f; S.isMob=t.f%10!==0; S.mob=[]; S.over=1; S.b.hp=0; paid=true; my={x:180,y:500};
   $('lobby').hidden=true; c.hidden=false; $('bctl').hidden=false; draw(); offer(t.pick);
 }
 function towerButtons(){
@@ -5857,7 +5922,9 @@ function fbRender(d){
   if(!d){$('fbstat').textContent='連不到伺服器，或後端還沒更新'; return;}
   $('fbstat').textContent=d.msg||(d.ok?'已被採納 '+d.count+' 次':'');
   if(d.items)$('fblist').replaceChildren(...[...d.items].reverse().map(x=>{const li=document.createElement('li'); li.textContent=['⏳ 審核中','✅ 已採納','✖ 未採納'][x.s]+'　'+x.t; return li;}));
-  if(d.pending){
+  if(d.ok){const rows=d.board?d.board.map(x=>x.n+'：'+x.t):['後端更新後才看得到大家的意見'];
+$('fbboard').replaceChildren(...(rows.length?rows:['還沒有被採納的意見']).map(s=>{const li=document.createElement('li'); li.textContent=s; return li;}));}
+if(d.pending){
     $('fbpend').replaceChildren(...d.pending.map(p=>{
       const li=document.createElement('li'); li.textContent=p.n+'：'+p.t+' ';
       [['採納',true],['不採納',false]].forEach(([label,yes])=>{const b=document.createElement('button'); b.type='button'; b.textContent=label; b.onclick=async()=>{b.disabled=true; fbRender(await fbCall({act:'admin',key:$('fbkey').value,f:p.f,yes}));}; li.appendChild(b);});
