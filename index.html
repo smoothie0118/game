@@ -11,7 +11,7 @@
 溝通：使用者用繁體中文、多半用手機。給後端程式時要貼完整版（方便全選覆蓋）。
 專案：小遊戲網頁（首頁照片）。單一 HTML 檔（約 2.6MB，含 base64 圖片，讀檔時先把 data: 字串略掉），
   放 GitHub Pages，上傳 index.html 覆蓋 repo 裡的舊檔。
-目前版本：v9.4 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v9.5（window.LITE 流暢模式） 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -441,6 +441,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 #fb button{font:800 15px system-ui,sans-serif;padding:8px 16px;margin:3px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 #fb ul{list-style:none;padding:0;text-align:left}
 #fb li{padding:8px 0;border-bottom:1px solid var(--soft);overflow-wrap:anywhere}
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 </head>
 <body>
@@ -550,6 +551,9 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <div id="imbox" hidden><textarea id="imtext" rows="3" placeholder="貼上備份碼" aria-label="貼上備份碼"></textarea><button type="button" id="imgo">匯入</button></div>
 </div></div>
 <script>
+// 流暢模式：設定 '1' 強制開、'0' 強制關；沒設定時，記憶體或核心少的觸控裝置自動開
+window.LITE=(()=>{let v=null; try{v=localStorage.getItem('gfx');}catch(e){} if(v!==null)return v==='1';
+  return matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4);})();
 const API=''; // v9.0：帳號登入仍使用本機帳號；目前 Apps Script 後端沒有帳號註冊／驗證 API
 const mem={};
 const store={
@@ -1018,6 +1022,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v9.5',['大廳和賽車效能優化','服務台新增「流暢模式」開關']],
 ['v9.4',['全面視覺重製：暗夜仙俠 × 流光金玉主題，所有頁面重新配色、排版與卡片質感','登入頁全新品牌主視覺；按鈕漣漪、面板入場動畫與懸停回饋','音樂全面重編：主頁、金幣、磚塊、BOSS、爬塔、究極、跨年、世界王與賽車各有專屬編曲','音效重製：加入殘響與延遲，戰鬥、抽獎、賽車與介面音效全面升級','BOSS 結束介面新增「重新開始」：單人即時重開，多人召集全員準備後開戰，並處理離線與斷線','修正「宗鑫傳說」全收集成就：改為統計全部 26 個一般成就（含通行證與意見反饋成就）','還原「跨年煙火王」成就與稱號原本的流動煙火背景動態效果，成就頁同步恢復原版黑底卡片樣式','賽道全面升級：更多跳台與加速帶、氮氣補給環、隨機禮盒、泥濘減速區、霓虹拱門、起跑燈與圈數提示','賽車新增進場動畫：完全進入賽道後才開始倒數；多人新增賽前準備，全員準備好才開跑，並修復連線時其他車輛停在原地','介面文字與版本資訊更新為 v9.4']],
 ['v9.3',['爬塔新增小怪層，BOSS 改為每 10 層一次並有警示','BOSS 層新增護衛護盾、隕石和火柱','小怪層與 BOSS 層的增益和獎勵分開','意見反饋可看到大家被採納的意見']],
 ['v9.2',['血量改成數值顯示，基礎 20 血','裝備新增防禦效果，上限 50%','爬塔吸血削弱：最多 2 層，連續 12／9 秒沒被打到才回 1 顆心','子彈太多時改成光束：超過 10 發紅色、15 發金色、20 發以上彩色','新增意見反饋：採納送 10000 金幣','被採納 1／10／100 次解鎖稀有稱號']],
@@ -6308,7 +6313,7 @@ function fpsBattle(d){
   const st=window.testS={b:{hp:d.hp},max:d.max,over:0};
   root.innerHTML='<div class="bar"><i></i><span></span></div><div class="inf"></div><div class="x">+</div><div class="msg"></div><div class="hp"></div><div class="red"></div><div class="stick"><i></i></div><button class="fire">攻擊</button><button class="ult"></button><button class="jmp">跳</button><button class="out">離開</button><div class="end" hidden></div>';
   root.hidden=false; const q=s=>root.querySelector(s), V=(x,y,z)=>new T.Vector3(x,y,z), TAU=Math.PI*2, rnd=(a,b)=>a+Math.random()*(b-a);
-  const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); R.setPixelRatio(Math.min(2.25,devicePixelRatio)); R.toneMapping=T.ACESFilmicToneMapping; root.prepend(R.domElement);
+  const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); R.setPixelRatio(Math.min(LITE?1:1.5,devicePixelRatio)); R.toneMapping=T.ACESFilmicToneMapping; root.prepend(R.domElement);
   const sc=new T.Scene(); sc.fog=new T.Fog(0x2a0818,35,110);
   const cam=new T.PerspectiveCamera(75,1,.1,400); cam.rotation.order='YXZ'; sc.add(cam);
   const hemi=new T.HemisphereLight(0xa98bff,0x40100c,.9), sun=new T.DirectionalLight(0xffd0a8,1.2), heart=new T.PointLight(0xff3a2a,2,34); sun.position.set(10,24,14); sc.add(hemi,sun,heart);
@@ -6515,7 +6520,9 @@ css.textContent='main{display:none!important}#hub{position:fixed;inset:0;z-index
 document.head.appendChild(css);
 const el=(id,html)=>{const d=document.createElement('div'); d.id=id; d.hidden=true; d.innerHTML=html; document.body.appendChild(d); return d;};
 const hub=el('hub','<div id="hubtop"><div id="hubbar"><div id="hubwho"></div><button id="hubteambtn" aria-expanded="false">👥 隊伍</button><button id="hubmenu">🗺️ 功能</button></div><div id="hubteam" hidden><button id="hubmake">建立隊伍</button><input id="hubcode" inputmode="numeric" maxlength="4" placeholder="隊伍號碼"><button id="hubjoin">加入</button><button id="hubquit" hidden>離隊</button></div><div id="hubmsg" role="status"></div></div><div id="stick"><div id="knob"></div></div><div id="acts"><button id="hubuse">進入</button><button id="hubjump">跳</button></div>');
-const set=el('hset','<h1>服務台</h1><div id="golist" class="row"></div><button class="x">返回大廳</button>');
+const set=el('hset','<h1>服務台</h1><div id="golist" class="row"></div><button id="gfxbtn" type="button"></button><button class="x">返回大廳</button>');
+$('gfxbtn').textContent='流暢模式：'+(LITE?'開':'關')+'（點一下切換）';
+$('gfxbtn').onclick=()=>{try{localStorage.setItem('gfx',LITE?'0':'1');}catch(e){} location.reload();};
 const bomb=el('bomb','<button class="back">返回大廳</button>');
 const x=set.querySelector('.x');
 ['who','bk','stats'].forEach(id=>set.insertBefore($(id),x));
@@ -6819,8 +6826,8 @@ const makePost=(T,R)=>{
 const realism=(T,R,sc,sun,cars,road)=>{
   const RT=raceTex(T);
   const canvas=(w,h,draw)=>{const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); return new T.CanvasTexture(c);};
-  R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=.95; let ratio=Math.min(devicePixelRatio,2.25); R.setPixelRatio(ratio); R.domElement.style.filter='saturate(1.22) contrast(1.08)';
-  R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
+  R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=.95; let ratio=Math.min(devicePixelRatio,LITE?1:1.5); R.setPixelRatio(ratio); // 不用 CSS filter：手機每幀合成非常吃效能
+  R.shadowMap.enabled=!LITE; R.shadowMap.type=T.PCFShadowMap;
   const aniso=R.capabilities.getMaxAnisotropy(); for(const k in RT)RT[k].anisotropy=aniso;
   // 黃昏全景天空 + 環境反射
   RT.sky.wrapT=T.ClampToEdgeWrapping; RT.sky.mapping=T.EquirectangularReflectionMapping; RT.sky.needsUpdate=true;
@@ -6872,8 +6879,8 @@ const realism=(T,R,sc,sun,cars,road)=>{
     o.castShadow=solid&&!car&&!o.isInstancedMesh; o.receiveShadow=!car&&o.material!==old;
   });
   // 低角度夕陽與陰影
-  sun.intensity=.55; sun.color.set(0xffa060); sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0003; sun.shadow.normalBias=.04;
+  sun.intensity=.55; sun.color.set(0xffa060); sun.castShadow=!LITE;
+  sun.shadow.mapSize.set(1024,1024); sun.shadow.bias=-.0003; sun.shadow.normalBias=.04;
   const sca=sun.shadow.camera; sca.left=sca.bottom=-34; sca.right=sca.top=34; sca.near=1; sca.far=200; sca.updateProjectionMatrix(); sc.add(sun.target);
   const SUN=new T.Vector3(.31,.15,-.95).normalize();
   sc.traverse(o=>{
@@ -6915,26 +6922,26 @@ const realism=(T,R,sc,sun,cars,road)=>{
   }
   [poles,arms,hoods,bulbs,pools].forEach(m=>{m.instanceMatrix.needsUpdate=true; m.frustumCulled=false; sc.add(m);});
   const followLights=[];
-  for(let i=0;i<8;i++){
-    const p=new T.PointLight(i%2?0xffc890:0x9fc0ff, i<4?1.0:.6, i<4?26:16, 2);
+  const nL=LITE?2:4; for(let i=0;i<nL;i++){ // 點光源越多每個像素越慢
+    const p=new T.PointLight(i%2?0xffc890:0x9fc0ff, i<nL/2?1.3:.8, i<nL/2?28:18, 2);
     p.position.set(0,4,0); sc.add(p); followLights.push(p);
   }
   const headL=new T.SpotLight(0xdce9ff,3.2,62,Math.PI/5,.55,1.5);
-  const headR=headL.clone(); sc.add(headL,headR);
+  const headR=headL.clone(); sc.add(headL,headR); if(LITE){headR.visible=false; headL.visible=false;}
   const lampTargets=[headL.target,headR.target]; sc.add(...lampTargets);
-  const post=makePost(T,R); sc.userData.post=post;
+  const post=makePost(T,R); sc.userData.post=post; if(LITE)post.on=false;
   let t=0, f=0;
   return (me,dt)=>{
     sun.position.set(me.x+SUN.x*70,SUN.y*70,me.z+SUN.z*70); sun.target.position.set(me.x,0,me.z); sky.position.set(me.x,0,me.z);
     const fx=Math.sin(me.h), fz=Math.cos(me.h);
-    followLights.forEach((p,i)=>{const side=(i%2?1:-1), ahead=i<4?1:-1; p.position.set(me.x+fx*ahead*5+Math.cos(me.h)*side*2.8,2.2,me.z+fz*ahead*5-Math.sin(me.h)*side*2.8);});
+    followLights.forEach((p,i)=>{const side=(i%2?1:-1), ahead=i<nL/2?1:-1; p.position.set(me.x+fx*ahead*5+Math.cos(me.h)*side*2.8,2.2,me.z+fz*ahead*5-Math.sin(me.h)*side*2.8);});
     headL.position.set(me.x-fx*.5-.65,1.05,me.z-fz*.5+Math.sin(me.h)*.65);
     headR.position.set(me.x-fx*.5+.65,1.05,me.z-fz*.5-Math.sin(me.h)*.65);
     headL.target.position.set(me.x+fx*26,0,me.z+fz*26);
     headR.target.position.set(me.x+fx*26,0,me.z+fz*26);
     // 手機跑不動時先降解析度，再關陰影，最後關後製
-    t+=dt; if(++f<90)return; const slowFrame=t/f>1/40; t=0; f=0; if(!slowFrame)return;
-    if(ratio>1.3){ratio=Math.max(1.25,ratio-.5); R.setPixelRatio(ratio); R.setSize(innerWidth,innerHeight);}
+    t+=dt; if(++f<45)return; const slowFrame=t/f>1/45; t=0; f=0; if(!slowFrame)return;
+    if(ratio>.9){ratio=Math.max(.85,ratio-.25); R.setPixelRatio(ratio); R.setSize(innerWidth,innerHeight);}
     else if(sun.castShadow){sun.castShadow=false;}
     else if(post.on){post.on=false;}
   };
@@ -6943,7 +6950,7 @@ const rstart=(list,race)=>{
   const T=window.THREE; if(!T){q(rbox,'p').textContent='3D 元件還沒載入，請稍後再試'; return;}
   if(!CAR){rquit(); rbox.hidden=false; rbox.className=''; q(rbox,'p').textContent='賽車載入中…'; q(rbox,'.list').textContent=''; loadCar().then(()=>{if(!rbox.hidden&&!G)rstart(list,race);}).catch(e=>{console.error(e); q(rbox,'p').textContent='賽車模型載入失敗，請重新整理再試';}); return;}
   rquit(); rbox.hidden=false; rbox.className='run'; q(rbox,'p').textContent=''; q(rbox,'.list').textContent='';
-  const R=new T.WebGLRenderer({antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio,2.5));
+  const R=new T.WebGLRenderer({antialias:!LITE&&devicePixelRatio<2,powerPreference:'high-performance'}); R.setPixelRatio(Math.min(devicePixelRatio,LITE?1:1.5));
   const sc=new T.Scene(); sc.background=new T.Color(0x0a0e1c); const cam=new T.PerspectiveCamera(65,1,.1,600);
   sc.add(new T.HemisphereLight(0xffffff,0x557755,.85)); const sun=new T.DirectionalLight(0xfff2dd,.7); sun.position.set(40,70,20); sc.add(sun);
   const RT=raceTex(T);
@@ -7456,8 +7463,8 @@ addEventListener('keyup',e=>{keys[e.code]=0;});
 // ----- 3D 場景：仙俠浮島 -----
 const world=()=>{
   const SL=SPOT.length+1; // 多留一格給世界王道路
-  const T=THREE, R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  let ratio=Math.min(devicePixelRatio,2.5), fx=true; R.setPixelRatio(ratio); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap; R.shadowMap.autoUpdate=false;
+  const T=THREE, R=new T.WebGLRenderer({antialias:!LITE,powerPreference:'high-performance'});
+  let ratio=Math.min(devicePixelRatio,LITE?1:1.6), fx=!LITE, warm=false; R.setPixelRatio(ratio); R.shadowMap.enabled=!LITE; R.shadowMap.type=T.PCFSoftShadowMap; R.shadowMap.autoUpdate=false;
   hub.prepend(R.domElement);
   const sc=new T.Scene(); sc.fog=new T.Fog(0xc58fb4,55,190);
   const cam=new T.PerspectiveCamera(55,1,.1,600);
@@ -7485,7 +7492,7 @@ const world=()=>{
   const sky=new T.Mesh(new T.SphereGeometry(400,32,20),skyMat); sc.add(sky);
   sc.add(new T.HemisphereLight(0xc9c4ff,0x6a4a55,.52));
   const sun=new T.DirectionalLight(0xffd2a6,.62); sun.position.set(-22,30,-18); sun.castShadow=true;
-  const res=R.capabilities.maxTextureSize>=4096?4096:2048;
+  const res=2048;
   Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,far:110}); sun.shadow.mapSize.set(res,res); sun.shadow.bias=-.0004; sun.shadow.normalBias=.04; sc.add(sun); sc.add(sun.target);
   const back=new T.DirectionalLight(0x8fa8ff,.2); back.position.set(20,16,22); sc.add(back);
   // ----- 材質與造型工具 -----
@@ -7945,6 +7952,7 @@ const world=()=>{
   let prev=0, W0=0, H0=0, spent=0, count=0;
   const frame=t=>{
     requestAnimationFrame(frame);
+    if(t-prev<10)return; // 120Hz 螢幕只畫 60 幀，減少發熱降頻
     const dt=Math.min((t-prev)/1000,.05)||0; prev=t;
     hub.hidden=!$('gate').hidden||!bomb.hidden;
     if(hub.hidden||busy()){stop(); for(const c in keys)keys[c]=0; return;}
@@ -8003,7 +8011,7 @@ const world=()=>{
     if(gx!==shx||gz!==shz){shx=gx; shz=gz; sun.target.position.set(gx,0,gz); sun.position.set(gx-22,30,gz-18); R.shadowMap.needsUpdate=true;}
     const face8=(Math.round(yaw/(TAU/8))%8+8)%8; if(face8!==order){order=face8; fgeo.setIndex(orders[order]);}
     // 太卡就先降解析度，再關掉泛光
-    spent+=dt; if(++count===90){if(spent>90/34){if(ratio>1.25){ratio=Math.max(1.25,ratio-.5); R.setPixelRatio(ratio); R.setSize(W0,H0,false); sizeFx(W0,H0);} else fx=false;} spent=0; count=0;}
+    spent+=dt; if(++count===60){if(warm&&spent>60/45){if(ratio>1){ratio=Math.max(1,ratio-.25); R.setPixelRatio(ratio); R.setSize(W0,H0,false); sizeFx(W0,H0);} else if(fx)fx=false; else sun.castShadow=false;} warm=true; spent=0; count=0;}
     draw();
   };
   requestAnimationFrame(frame);
