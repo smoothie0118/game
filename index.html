@@ -6716,7 +6716,7 @@ const rquit=()=>{rrReset(); try{SFX.car.skid(false); SFX.car.engine(0,false,fals
 // 授權 CC BY-NC 4.0（限非商業使用），完整原始模型。資料在 <script id="cardata">
 // ══ 外部資源包：race_assets/（與 index.html 同層），一律走進度追蹤下載 ══
 const RACE_BASE='race_assets/', RACE_V='?v=98';
-const RACE_MANIFEST={"car.glb":8988996,"track.glb":1527852,"city.glb":257716,"tex/asphalt.webp":7928178,"tex/asphalt_n.webp":3169892,"tex/asphalt_r.webp":187372,"tex/barrier.webp":115186,"tex/sidewalk.webp":1334738,"tex/sidewalk_n.webp":1513168,"tex/tree_pine.webp":367646,"tex/tree_sakura.webp":774012,"tex/tree_autumn.webp":793226,"tex/bush.webp":195202,"tex/sky.jpg":734626,"hi/facade_1_4k.jpg":2531974,"hi/facade_2_4k.jpg":1688693,"hi/facade_3_4k.jpg":1231180,"hi/facade_4_4k.jpg":1713449,"hi/facade_5_4k.jpg":554093,"tex/grass.webp":1769016,"tex/grass_n.webp":2136024,"tex/rock.webp":605910,"tex/rock_n.webp":1031578,"tex/curb.webp":65846,"tex/guardrail.webp":13128,"tex/guardrail_r.webp":7600};
+const RACE_MANIFEST={"car.glb":8988996,"track.glb":1527852,"city.glb":257716,"tex/asphalt.webp":7928178,"tex/asphalt_n.webp":3169892,"tex/asphalt_r.webp":187372,"tex/barrier.webp":115186,"tex/sidewalk.webp":1334738,"tex/sidewalk_n.webp":1513168,"tex/tree_pine.webp":367646,"tex/tree_sakura.webp":774012,"tex/tree_autumn.webp":793226,"tex/bush.webp":195202,"tex/sky.jpg":734626,"tex/grass.webp":1769016,"tex/grass_n.webp":2136024,"tex/rock.webp":605910,"tex/rock_n.webp":1031578,"tex/curb.webp":65846,"tex/guardrail.webp":13128,"tex/guardrail_r.webp":7600,"tex/facade_1.webp":502652,"tex/facade_2.webp":289640,"tex/facade_3.webp":146400,"tex/facade_4.webp":320820,"tex/facade_5.webp":43648};
 const RACE_MANIFEST_LITE={"car.glb":8988996,"track.glb":1527852,"city.glb":257716,"tex/asphalt.webp":7928178,"tex/asphalt_n.webp":3169892,"tex/asphalt_r.webp":187372,"tex/barrier.webp":115186,"tex/sidewalk.webp":1334738,"tex/sidewalk_n.webp":1513168,"tex/tree_pine.webp":367646,"tex/tree_sakura.webp":774012,"tex/tree_autumn.webp":793226,"tex/bush.webp":195202,"tex/sky_2k.jpg":162615,"tex/facade_1_1k.webp":100294,"tex/facade_2_1k.webp":43602,"tex/facade_3_1k.webp":31092,"tex/facade_4_1k.webp":54702,"tex/facade_5_1k.webp":9930,"tex/grass.webp":1769016,"tex/grass_n.webp":2136024,"tex/rock.webp":605910,"tex/rock_n.webp":1031578,"tex/curb.webp":65846,"tex/guardrail.webp":13128,"tex/guardrail_r.webp":7600};
 const RACE_TEX_KEYS=['asphalt','asphalt_n','asphalt_r','barrier','sidewalk','sidewalk_n','sky','tree_pine','tree_sakura','tree_autumn','bush','grass','grass_n','rock','rock_n','curb','guardrail','guardrail_r'];
 let RTEX=null, CAR=null, TRACK=null, CITY=null, RACE_PACK=null, RACE_URLS=null, RACE_BIN=null;
@@ -6773,7 +6773,7 @@ function loadRacePack(onProg){
         const key=u.replace(RACE_BASE,'').split('?')[0];
         if(/^tex\/facade_([1-5])\.webp$/.test(key)){
           const id=RegExp.$1;
-          return urls[LITE?'tex/facade_'+id+'_1k.webp':'hi/facade_'+id+'_4k.jpg']||u;
+          return urls[LITE?'tex/facade_'+id+'_1k.webp':'tex/facade_'+id+'.webp']||u;
         }
         return urls[key]||u;
       });
