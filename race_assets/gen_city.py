@@ -88,6 +88,31 @@ def building(a, side, row, mat_id):
             quad(mat_id, B_, A_, D_, C_, -t, [(0, 0), (ud, 0), (ud, uh), (0, uh)])
     # 屋頂
     quad(0, P(-1, -1, y1), P(1, -1, y1), P(1, 1, y1), P(-1, 1, y1), (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    # 屋頂女兒牆（四邊矮牆）
+    ph = 0.85; pt_ = 0.35
+    for (a0, b0, nn) in (
+        ((-1, -1), (1, -1), -t),
+        ((1, 1), (-1, 1), t),
+        ((1, -1), (1, 1), rad),
+        ((-1, 1), (-1, -1), -rad),
+    ):
+        p0 = P(*a0, y1); p1 = P(*b0, y1); p2 = np.array([p1[0], y1 + ph, p1[2]]); p3 = np.array([p0[0], y1 + ph, p0[2]])
+        quad(0, p0, p1, p2, p3, (nn[0], 0, nn[2]), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    # 屋頂冷氣／機電箱
+    for k in range(int(rng.integers(1, 4))):
+        sx = float(rng.uniform(-.7, .7)) * width / 2; sz = float(rng.uniform(-.6, .6)) * depth / 2
+        uw = float(rng.uniform(1.6, 3.2)); ud = float(rng.uniform(1.4, 2.6)); uh = float(rng.uniform(.8, 1.7))
+        bx = cx + t[0] * sx + rad[0] * sz; bz = cz + t[2] * sx + rad[2] * sz
+        def Q(sx2, sz2, yy): return np.array([bx + t[0] * sx2 * uw / 2 + rad[0] * sz2 * ud / 2, yy, bz + t[2] * sx2 * uw / 2 + rad[2] * sz2 * ud / 2])
+        yb = y1; yt = y1 + uh
+        for (sa, sb, nn) in (((-1, -1), (1, -1), -t), ((1, 1), (-1, 1), t), ((1, -1), (1, 1), rad), ((-1, 1), (-1, -1), -rad)):
+            quad(0, Q(*sa, yb), Q(*sb, yb), Q(*sb, yt), Q(*sa, yt), (nn[0], 0, nn[2]), [(0, 0), (1, 0), (1, 1), (0, 1)])
+        quad(0, Q(-1, -1, yt), Q(1, -1, yt), Q(1, 1, yt), Q(-1, 1, yt), (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    # 一樓店面落地玻璃（面向賽道）
+    if width > 16 and h > 18:
+        gs = 4.2; sz = -1
+        A_ = corner(-.94, sz, y0 + .25); B_ = corner(.94, sz, y0 + .25); C_ = corner(.94, sz, y0 + gs); D_ = corner(-.94, sz, y0 + gs)
+        quad(6, B_, A_, D_, C_, -rad, [(0, 0), (uw, 0), (uw, 1), (0, 1)])
     return (width + rng.uniform(1.5, 4.0))
 
 
@@ -142,6 +167,8 @@ for mi in sorted(mats.keys()):
     prims_out.append({'attributes': {'POSITION': ap, 'NORMAL': an, 'TEXCOORD_0': au}, 'indices': ai, 'material': len(materials), 'mode': 4})
     if mi == 0:
         m = {'name': 'city_roof', 'pbrMetallicRoughness': {'baseColorFactor': [0.22, 0.23, 0.26, 1], 'metallicFactor': 0.0, 'roughnessFactor': 0.9}}
+    elif mi == 6:
+        m = {'name': 'city_shopfront', 'pbrMetallicRoughness': {'baseColorFactor': [0.10, 0.16, 0.24, 1], 'metallicFactor': 0.35, 'roughnessFactor': 0.16}}
     else:
         m = {'name': 'city_facade_%d' % mi, 'pbrMetallicRoughness': {'baseColorFactor': [1, 1, 1, 1], 'metallicFactor': 0.05, 'roughnessFactor': 0.62,
              'baseColorTexture': {'index': add_tex('tex/facade_%d.webp?v=97' % mi)}}}

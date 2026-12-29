@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>宗鑫傳說 v9.7｜正式伺服器版</title>
-<!-- v9.7 正式伺服器版：全服服務透過既有 Google Apps Script 部署連線 -->
+<title>宗鑫傳說 v9.8｜正式伺服器版</title>
+<!-- v9.8 正式伺服器版：全服服務透過既有 Google Apps Script 部署連線 -->
 <meta name="claude:search" content="一個小遊戲網頁，首頁是照片，可以玩炸彈貓模式、打磚塊關卡、金幣抽箱子與打 BOSS 多人房。">
 <!--
 ===== 接手筆記（換帳號續做：上傳這個 index.html，說「先看接手筆記」） =====
@@ -14,7 +14,7 @@
   ★ 賽車外部資源在 race_assets/ 資料夾（car.glb、track.glb、city.glb、tex/*.webp、tex/sky*.jpg；hi/ 為高解析母檔，可不上傳），必須和 index.html 一起上傳到 repo 根目錄，
     賽車才會有高畫質貼圖、車模與 3D 賽道；沒上傳或直接用 file:// 開啟時會自動退回程式備援貼圖／備援車／程式賽道（可玩但畫質較低）。
     track.glb／city.glb 由 race_assets/gen_track.py、gen_city.py 依 TR()/H() 曲線重新建模：改賽道形狀要重跑它們並重新上傳。
-目前版本：v9.7（白天城市街道賽道：晴天 HDRI＋city.glb 城市建築＋藍黃護欄、精簡元素只留加速帶與跳台、仿照片 HUD）｜v9.6（賽車外部資源 race_assets/、加大賽道＋小地圖、手感與後製重做）｜v9.5（window.LITE 流暢模式） 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v9.8（動態光影、建築與車輛細節、真實下載進度條、200MB 資源包）｜v9.7（白天城市街道賽道：晴天 HDRI＋city.glb 城市建築＋藍黃護欄、精簡元素只留加速帶與跳台、仿照片 HUD）｜v9.6（賽車外部資源 race_assets/、加大賽道＋小地圖、手感與後製重做）｜v9.5（window.LITE 流暢模式） 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -1025,6 +1025,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v9.8',['動態光影：柔和即時陰影、建築／護欄／車輛投影、隨時間緩慢變化的日照角度','模型精細度：城市建築加屋頂女兒牆／機電箱／店面玻璃，車輛換 clearcoat 烤漆並讓車輪隨速度轉動','載入畫面改顯示實際下載 MB 數、總大小、百分比與檔案數','移除跳台（太擋路），賽道只保留加速帶','資源包整合至 race_assets/（含 hi/ 高解析母檔，約 200MB；一般模式自動載入 4K 立面，流暢模式用 1K）']],
   ['v9.7',['賽車改成白天城市街道賽道：晴天 HDRI、城市建築 city.glb、藍黃水泥護欄、人行道與路燈','精簡賽道元素：只留加速帶與跳台（移除氮氣環、禮盒、泥濘、霓虹拱門、隧道、摩天輪、飛船等）','HUD 全面重做：左上時間與賽道名、直式進度條、上方完成度／檔位／時速／TCS／圈數、右上名次榜、雙箭頭玻璃按鍵','資源包升級：4K 柏油、2K 人行道、5 種建築立面、8K 晴天 HDRI 母檔（race_assets/）']],
   ['v9.6',['賽車全面進化：車模、3D 賽道模型（自製 track.glb）與高畫質貼圖改放外部 race_assets/ 資料夾（index.html 從 25.7MB 瘦身到 3.1MB）','賽道加大一倍（起跑直線 168、彎道半徑 86~115），新增小地圖與計時器','新增地標：霓虹光隧道、摩天輪、城市天際線、飛船、熱氣球、維修站大樓、贊助商天橋、球場照明塔','手感重做：低速靈活高速穩定、檔位加速曲線、漂移側滑與摩擦、追尾相機側傾／震動／速度感','後製升級：MSAA、三層輝光、邊緣色差、暗亮部調色、底片顆粒；改用 HDRI 黃昏天空與寫實 PBR 貼圖','修正起步系統首幀負時間造成誤判胎溫過熱的問題']],
   ['v9.5',['大廳和賽車效能優化','服務台新增「流暢模式」開關']],
@@ -6698,72 +6699,116 @@ const garage=L=>{line(L,'').innerHTML=radar(stats()); const p=save.car||{};
     if(up)c[i]=t; else save.coins+=100; store1(); showCoin(); rmenu(); q(rbox,'p').textContent='抽到'+RN[t-1]+PART[i][0]+(up?'，已裝上':'，沒有比較好，退 100 金幣');},!KEY||save.coins<500);};
 const rmenu=()=>{rquit(); rbox.hidden=false; rbox.className='';
   q(rbox,'p').textContent=role==='join'?'等隊長開賽，開始後會自動進場':mates.length?'隊友都回到大廳後按開賽':'沒有隊友時可以和 3 隻電腦靈寵練習';
-  const L=q(rbox,'.list'); L.textContent=''; line(L,'3 圈。按住「油門」加速、方向鍵轉向；倒數時按住油門，綠區鬆開＝完美起步。左上小地圖看路線，彎道外側有氮氣環，霓虹隧道在第三段。');
+  const L=q(rbox,'.list'); L.textContent=''; line(L,'3 圈。按住「油門」加速、方向鍵轉向；倒數時按住油門，綠區鬆開＝完美起步。左上小地圖看路線，藍色加速帶可提速，漂移集氣放氮氣。');
   loadCar().catch(()=>{}); loadTrack().catch(()=>{}); loadCity().catch(()=>{});
   garage(L); line(L,'賽車模型：Lamborghini Terzo Millennio by SDC PERFORMANCE（sketchfab.com/3Duae）・CC BY-NC 4.0');
   if(role!=='join')btn(L,'開賽',()=>{
     if(mates.length){rrStart(myName()); return;}
     const list=[{id:myId,n:myName(),p:myPet()}];
     Object.keys(ICON).slice(1,4).forEach((p,i)=>list.push({id:'bot'+i,n:'電腦'+(i+1),p:[p,1],bot:1}));
+    // 若 Unity WebGL 賽車模組存在，交由 Unity 負責賽車；載入失敗會自動退回原本的 JS 賽車
+    if(window.UnityRace){window.UnityRace.start(list,function(){rstart(list,Date.now());},{onExit:rmenu,player:{id:myId,name:myName(),pet:myPet()[0],level:myPet()[1]}});return;}
     rstart(list,Date.now());});
   else btn(L,'📣 提醒隊長開賽',()=>{const h=mates[0]&&mates[0].id; if(h){post(h,{k:'rrdy',a:'req',by:myName()}); rr={rid:'',by:'',host:h,list:[],ready:{},waitingHost:true}; rrRender();}});
 };
 const rquit=()=>{rrReset(); try{SFX.car.skid(false); SFX.car.engine(0,false,false);}catch(e){} if(G){cancelAnimationFrame(G.raf); G.R.dispose(); G.R.forceContextLoss(); G.ui.remove(); G=null;} rbox.hidden=true;};
 // 賽車模型：Lamborghini Terzo Millennio，作者 SDC PERFORMANCE（https://sketchfab.com/3Duae）
 // 授權 CC BY-NC 4.0（限非商業使用），完整原始模型。資料在 <script id="cardata">
-// 賽車外部資源：全部放在與 index.html 同層的 race_assets/ 資料夾（不佔用 HTML 體積，可自由擴充）
-const RACE_BASE='race_assets/', RACE_V='?v=96'; // 版本號用於更新後強制重抓外部資源
-let RTEX=null;
+// ══ 外部資源包：race_assets/（與 index.html 同層），一律走進度追蹤下載 ══
+const RACE_BASE='race_assets/', RACE_V='?v=98';
+const RACE_MANIFEST={"car.glb":8988996,"track.glb":1527852,"city.glb":257716,"tex/asphalt.webp":7928178,"tex/asphalt_n.webp":3169892,"tex/asphalt_r.webp":187372,"tex/barrier.webp":115186,"tex/sidewalk.webp":1334738,"tex/sidewalk_n.webp":1513168,"tex/tree_pine.webp":367646,"tex/tree_sakura.webp":774012,"tex/tree_autumn.webp":793226,"tex/bush.webp":195202,"tex/sky.jpg":734626,"hi/facade_1_4k.jpg":2531974,"hi/facade_2_4k.jpg":1688693,"hi/facade_3_4k.jpg":1231180,"hi/facade_4_4k.jpg":1713449,"hi/facade_5_4k.jpg":554093,"tex/grass.webp":1769016,"tex/grass_n.webp":2136024,"tex/rock.webp":605910,"tex/rock_n.webp":1031578,"tex/curb.webp":65846,"tex/guardrail.webp":13128,"tex/guardrail_r.webp":7600};
+const RACE_MANIFEST_LITE={"car.glb":8988996,"track.glb":1527852,"city.glb":257716,"tex/asphalt.webp":7928178,"tex/asphalt_n.webp":3169892,"tex/asphalt_r.webp":187372,"tex/barrier.webp":115186,"tex/sidewalk.webp":1334738,"tex/sidewalk_n.webp":1513168,"tex/tree_pine.webp":367646,"tex/tree_sakura.webp":774012,"tex/tree_autumn.webp":793226,"tex/bush.webp":195202,"tex/sky_2k.jpg":162615,"tex/facade_1_1k.webp":100294,"tex/facade_2_1k.webp":43602,"tex/facade_3_1k.webp":31092,"tex/facade_4_1k.webp":54702,"tex/facade_5_1k.webp":9930,"tex/grass.webp":1769016,"tex/grass_n.webp":2136024,"tex/rock.webp":605910,"tex/rock_n.webp":1031578,"tex/curb.webp":65846,"tex/guardrail.webp":13128,"tex/guardrail_r.webp":7600};
+const RACE_TEX_KEYS=['asphalt','asphalt_n','asphalt_r','barrier','sidewalk','sidewalk_n','sky','tree_pine','tree_sakura','tree_autumn','bush','grass','grass_n','rock','rock_n','curb','guardrail','guardrail_r'];
+let RTEX=null, CAR=null, TRACK=null, CITY=null, RACE_PACK=null, RACE_URLS=null, RACE_BIN=null;
+let RACE_PROG_CB=[];
+const fbTexCanvas=k=>{const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+  if(k==='sky'){const g=x.createLinearGradient(0,0,0,128); g.addColorStop(0,'#2a66c8'); g.addColorStop(.52,'#9cc8f2'); g.addColorStop(.6,'#f2dec2'); g.addColorStop(1,'#5c6472'); x.fillStyle=g;}
+  else if(k.indexOf('tree_')===0||k==='bush'){x.clearRect(0,0,128,128); x.fillStyle='#2f5a3a'; x.beginPath(); x.arc(64,54,42,0,7); x.fill(); x.fillStyle='#3a2a1a'; x.fillRect(58,86,12,42); return c;}
+  else if(k==='asphalt'||k.indexOf('asphalt_')===0)x.fillStyle=k.indexOf('_n')>0?'#8080ff':k.indexOf('_r')>0?'#b0b0b0':'#565c68';
+  else if(k==='sidewalk')x.fillStyle='#b8b8b2';
+  else if(k==='barrier')x.fillStyle='#2a5fb8';
+  else x.fillStyle='#888';
+  x.fillRect(0,0,128,128); return c;};
 function raceTex(T){
   if(RTEX)return RTEX;
   const L=new T.TextureLoader(), o={};
-  const keys=['asphalt','asphalt_n','asphalt_r','grass','grass_n','rock','rock_n','curb','guardrail','guardrail_r','sky','tree_pine','tree_sakura','tree_autumn','bush'];
-  // 外部檔案讀不到時（例如用 file:// 直接開啟）的程式備援貼圖，確保遊戲仍可玩
-  const fb=k=>{const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
-    if(k==='sky'){const g=x.createLinearGradient(0,0,0,128); g.addColorStop(0,'#141c46'); g.addColorStop(.46,'#6a4a7a'); g.addColorStop(.52,'#ff9a5a'); g.addColorStop(.62,'#2b2036'); g.addColorStop(1,'#15121c'); x.fillStyle=g;}
-    else if(k.indexOf('tree_')===0||k==='bush'){x.clearRect(0,0,128,128); x.fillStyle='#2f5a3a'; x.beginPath(); x.arc(64,54,42,0,7); x.fill(); x.fillStyle='#3a2a1a'; x.fillRect(58,86,12,42); return c;}
-    else if(k==='grass')x.fillStyle='#3c5a2e';
-    else if(k==='rock')x.fillStyle='#5b5f6e';
-    else if(k==='curb')x.fillStyle='#b9bcc4';
-    else if(k==='guardrail')x.fillStyle='#9aa3b5';
-    else if(k.indexOf('_n')>0)x.fillStyle='#8080ff';
-    else if(k.indexOf('_r')>0)x.fillStyle='#b0b0b0';
-    else x.fillStyle='#5a5e6a';
-    x.fillRect(0,0,128,128); return c;};
-  keys.forEach(k=>{
-    const url=RACE_BASE+'tex/'+(k==='sky'?(LITE?'sky_2k.jpg':'sky.jpg'):k+'.webp')+RACE_V;
-    const t=L.load(url,undefined,undefined,()=>{t.image=fb(k); t.needsUpdate=true;});
+  RACE_TEX_KEYS.forEach(k=>{
+    const t=L.load(RACE_URLS&&RACE_URLS['tex/'+k+'.'+(k==='sky'?'jpg':'webp')]||'',undefined,undefined,()=>{});
     t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=8;
     if(k==='sky')t.wrapT=T.ClampToEdgeWrapping;
-    if(k.indexOf('tree_')===0||k==='bush'){t.wrapS=t.wrapT=T.ClampToEdgeWrapping;}
+    if(k.indexOf('tree_')===0||k==='bush')t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
     o[k]=t;
   });
   RTEX=o; return o;
 }
-let CAR=null, carJob=null;
-const loadCar=()=>carJob||(carJob=new Promise((ok,no)=>{
-  const T=window.THREE; if(!T)return no(new Error('three.js 尚未載入'));
-  if(!T.GLTFLoader)initGLTF(T);
-  try{raceTex(T);}catch(e){}
-  fetch(RACE_BASE+'car.glb'+RACE_V).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status); return r.arrayBuffer();}).then(buf=>{
-    // 手機內建預覽常擋掉背景讀取，改用一般圖片方式載入貼圖
-    const cib=window.createImageBitmap; window.createImageBitmap=undefined;
-    try{new T.GLTFLoader().parse(buf,'',g=>{
-      const m=g.scene;
-      // 模型檔附的兩個「脫落零件」會飄在車外，拿掉
-      const loose=[]; m.traverse(o=>{if(/^detach_(wing_10|03_5)/.test(o.name))loose.push(o);}); loose.forEach(o=>o.removeFromParent?o.removeFromParent():o.parent.remove(o));
-      m.traverse(o=>{
-        if(!o.isMesh)return; const mt=o.material; if(mt.userData.done)return; mt.userData.done=1;
-        // 賽道場景沒做 gamma 校正，貼圖和顏色照原樣顯示
-        for(const k of ['map','emissiveMap'])if(mt[k]){mt[k].encoding=T.LinearEncoding; mt[k].needsUpdate=true;}
-        mt.color.convertLinearToSRGB();
+// 一次下載所有外部資源，逐 byte 回報「已下載 MB / 總 MB」與百分比
+function loadRacePack(onProg){
+  if(onProg)RACE_PROG_CB.push(onProg);
+  if(RACE_PACK)return RACE_PACK;
+  RACE_PACK=new Promise((ok,no)=>{
+    const T=window.THREE; if(!T)return no(new Error('three.js 尚未載入'));
+    if(!T.GLTFLoader)initGLTF(T);
+    const mf=LITE?RACE_MANIFEST_LITE:RACE_MANIFEST, files=Object.keys(mf);
+    const total=files.reduce((a,f)=>a+mf[f],0), urls={}, bins={};
+    let got=0, done=0;
+    const tick=()=>RACE_PROG_CB.forEach(cb=>{try{cb(Math.min(1,got/total),got,total,done,files.length);}catch(e){}});
+    tick();
+    const mime=f=>f.endsWith('.jpg')?'image/jpeg':f.endsWith('.webp')?'image/webp':'model/gltf-binary';
+    Promise.all(files.map(async f=>{
+      const r=await fetch(RACE_BASE+f+RACE_V);
+      if(!r.ok)throw new Error(f+' HTTP '+r.status);
+      const chunks=[]; let n=0;
+      if(r.body&&r.body.getReader){
+        const rd=r.body.getReader();
+        for(;;){const v=await rd.read(); if(v.done)break; chunks.push(v.value); n+=v.value.byteLength; got+=v.value.byteLength; tick();}
+      }else{const ab=await r.arrayBuffer(); chunks.push(new Uint8Array(ab)); n=ab.byteLength; got+=n; tick();}
+      if(f.endsWith('.glb')){const u=new Uint8Array(n); let o=0; for(const c of chunks){u.set(c,o); o+=c.length;} bins[f]=u.buffer;}
+      else urls[f]=URL.createObjectURL(new Blob(chunks,{type:mime(f)}));
+      done++; tick();
+    })).then(()=>{
+      RACE_URLS=urls; RACE_BIN=bins;
+      // GLB 內的外部貼圖 URI 也改用已下載的 blob，不再發第二次請求
+      const mgr=new T.LoadingManager();
+      mgr.setURLModifier(u=>{
+        const key=u.replace(RACE_BASE,'').split('?')[0];
+        if(/^tex\/facade_([1-5])\.webp$/.test(key)){
+          const id=RegExp.$1;
+          return urls[LITE?'tex/facade_'+id+'_1k.webp':'hi/facade_'+id+'_4k.jpg']||u;
+        }
+        return urls[key]||u;
       });
-      // 車頭朝 +z、車長 4.6、輪子貼地（尺寸事先照實際頂點量好）
-      const wrap=new T.Group(); wrap.add(m); wrap.scale.setScalar(1.29346); wrap.position.set(-0.0105,-0.0149,-0.0256);
-      CAR=new T.Group(); CAR.add(wrap); ok(CAR);
-    },no);}finally{window.createImageBitmap=cib;}
-  }).catch(e=>no(e));
-}).catch(e=>{carJob=null; throw e;}));
+      const parse=(buf,setup)=>new Promise((res,rej)=>{
+        new T.GLTFLoader(mgr).parse(buf,RACE_BASE,g=>{try{setup(g.scene); res(g.scene);}catch(e){rej(e);}},rej);
+      });
+      const prepTex=(sc)=>sc.traverse(o=>{if(!o.isMesh)return; o.frustumCulled=false; o.castShadow=false; o.receiveShadow=true;
+        const m=o.material; for(const k of ['map','normalMap','roughnessMap','metalnessMap'])if(m[k]){m[k].encoding=T.LinearEncoding; m[k].anisotropy=8; m[k].needsUpdate=true;}
+        m.needsUpdate=true;});
+      return parse(bins['car.glb'],m=>{
+        const loose=[]; m.traverse(o=>{if(/^detach_(wing_10|03_5)/.test(o.name))loose.push(o);}); loose.forEach(o=>o.removeFromParent?o.removeFromParent():o.parent.remove(o));
+        m.traverse(o=>{if(!o.isMesh)return; const mt=o.material; if(mt.userData.done)return; mt.userData.done=1;
+          for(const k of ['map','emissiveMap'])if(mt[k]){mt[k].encoding=T.LinearEncoding; mt[k].needsUpdate=true;}
+          mt.color.convertLinearToSRGB();});
+        const wrap=new T.Group(); wrap.add(m); wrap.scale.setScalar(1.29346); wrap.position.set(-.0105,-.0149,-.0256);
+        CAR=new T.Group(); CAR.add(wrap);
+      }).then(()=>parse(bins['track.glb'],prepTex)).then(g=>{TRACK=g;}).then(()=>parse(bins['city.glb'],prepTex)).then(g=>{CITY=g;});
+    }).then(()=>{
+      const T2=window.THREE, L2=new T2.TextureLoader(); RTEX={};
+      return Promise.all(RACE_TEX_KEYS.map(k=>new Promise(res=>{
+        const u=urls[k==='sky'?(LITE?'tex/sky_2k.jpg':'tex/sky.jpg'):'tex/'+k+'.webp'];
+        let t; if(u)t=L2.load(u,()=>res(),undefined,()=>res());
+        else{t=new T2.CanvasTexture(fbTexCanvas(k)); res();}
+        t.wrapS=t.wrapT=T2.RepeatWrapping; t.anisotropy=8;
+        if(k==='sky')t.wrapT=T2.ClampToEdgeWrapping;
+        if(k.indexOf('tree_')===0||k==='bush')t.wrapS=t.wrapT=T2.ClampToEdgeWrapping;
+        RTEX[k]=t;
+      })));
+    }).then(()=>ok()).catch(e=>{RACE_PACK=null; throw e;});
+  });
+  return RACE_PACK;
+}
+const loadCar=()=>loadRacePack().then(()=>CAR);
+const loadTrack=()=>loadRacePack().then(()=>TRACK);
+const loadCity=()=>loadRacePack().then(()=>CITY);
 // 外部模型讀不到時（例如用 file:// 直接開啟）的程式備援車：低多邊形超跑，仍可正常競速
 const fbCar=T=>{
   const g=new T.Group(), body=new T.MeshStandardMaterial({name:'Carosserie',color:0x101014,metalness:.78,roughness:.2});
@@ -6782,39 +6827,16 @@ const fbCar=T=>{
   [[.95,1.45],[-.95,1.45],[.95,-1.45],[-.95,-1.45]].forEach(([x,z])=>{add(new T.CylinderGeometry(.38,.38,.28,18),wm,x,.38,z,0,0,Math.PI/2); add(new T.CylinderGeometry(.24,.24,.3,14),rm,x,.38,z,0,0,Math.PI/2);});
   CAR=g; return g;
 };
-// 外部 3D 賽道模型（race_assets/track.glb，由 gen_track.py 自行建模輸出：路面／白線／虛線／路緣石／路肩／路堤／W 型護欄／護欄立柱）
-let TRACK=null, trackJob=null;
-const loadTrack=()=>trackJob||(trackJob=new Promise((ok,no)=>{
-  const T=window.THREE; if(!T)return no(new Error('three.js 尚未載入'));
-  if(!T.GLTFLoader)initGLTF(T);
-  new T.GLTFLoader().load(RACE_BASE+'track.glb'+RACE_V,g=>{
-    const sc3=g.scene;
-    sc3.traverse(o=>{ if(!o.isMesh)return; o.frustumCulled=false; o.castShadow=false; o.receiveShadow=true;
-      const m=o.material; for(const k of ['map','normalMap','roughnessMap','metalnessMap'])if(m[k]){m[k].encoding=T.LinearEncoding; m[k].anisotropy=8; m[k].needsUpdate=true;}
-      m.needsUpdate=true; });
-    TRACK=sc3; ok(sc3);
-  }, undefined, e=>no(e||new Error('track.glb 載入失敗')));
-}).catch(e=>{trackJob=null; throw e;}));
-// 外部城市街區模型（race_assets/city.glb，由 gen_city.py 產生：沿賽道兩側的建築）
-let CITY=null, cityJob=null;
-const loadCity=()=>cityJob||(cityJob=new Promise((ok,no)=>{
-  const T=window.THREE; if(!T)return no(new Error('three.js 尚未載入'));
-  if(!T.GLTFLoader)initGLTF(T);
-  new T.GLTFLoader().load(RACE_BASE+'city.glb'+RACE_V,g=>{
-    const sc4=g.scene;
-    sc4.traverse(o=>{ if(!o.isMesh)return; o.frustumCulled=false; o.castShadow=false; o.receiveShadow=true;
-      const m=o.material; if(m.map){m.map.encoding=T.LinearEncoding; m.map.anisotropy=8; m.map.needsUpdate=true;} m.needsUpdate=true; });
-    CITY=sc4; ok(sc4);
-  }, undefined, e=>no(e||new Error('city.glb 載入失敗')));
-}).catch(e=>{cityJob=null; throw e;}));
 // 車身烤漆換成靈寵的顏色，方便分辨誰是誰
 const useModel=(T,o,color)=>{
   const m=CAR.clone(true); let paint=null;
   m.traverse(e=>{
     if(!e.isMesh||e.material.name!=='Carosserie')return;
-    if(!paint){paint=e.material.clone(); paint.color.set(color==null?0x101014:color); paint.metalness=.7; paint.roughness=.24; paint.envMapIntensity=1.6;}
+    if(!paint){paint=new T.MeshPhysicalMaterial({color:color==null?0x16386e:color,metalness:.82,roughness:.16,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:2.4});}
     e.material=paint;
   });
+  const wheels=[]; m.traverse(e=>{if(/bone_wheel_FR_rotation/.test(e.name))wheels.push(e);});
+  o.userData.wheels=wheels;
   o.add(m);
 };
 const kart=T=>{const o=new T.Group();
@@ -6835,7 +6857,7 @@ const add=e=>{e.userData.outer=e.userData.outer!==false; f.add(e); return e;};
 });
 const fl=add(new T.Mesh(new T.PlaneGeometry(2.4,3.6),new T.MeshBasicMaterial(mat(0x2f8cff,.4,glow)))); fl.rotation.x=-Math.PI/2; fl.position.set(0,-.4,-1.2);}
 o.rotation.order='YXZ'; return o;};
-const H=a=>4.2*Math.pow(Math.max(0,Math.sin(2*a-1.5)),2)+1.0*Math.pow(Math.max(0,Math.sin(3*a+.7)),2), RAMPS=[1.15,2.55,3.95,5.35], wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const H=a=>4.2*Math.pow(Math.max(0,Math.sin(2*a-1.5)),2)+1.0*Math.pow(Math.max(0,Math.sin(3*a+.7)),2), RAMPS=[], wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)); // 跳台已移除，避免擋路
 const RL=4.5, lift=(x,z)=>{const a=Math.atan2(x,z), r=TR(a); if(Math.abs(Math.hypot(x,z)-r)>6.5)return 0; for(const p of RAMPS){const d=wrap(a-p)*r; if(d<0&&d>-RL)return 1.1*(1+d/RL);} return 0;};
 // 賽車畫面後製：MSAA、三層輝光（Bloom）、邊緣色差、暗部/亮部調色、底片顆粒、暗角、加速徑向模糊
 const makePost=(T,R)=>{
@@ -6893,7 +6915,7 @@ const realism=(T,R,sc,sun,cars,road)=>{
   const RT=raceTex(T);
   const canvas=(w,h,draw)=>{const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); return new T.CanvasTexture(c);};
   R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=.82; let ratio=Math.min(devicePixelRatio,LITE?1:1.5); R.setPixelRatio(ratio); // 不用 CSS filter：手機每幀合成非常吃效能
-  R.shadowMap.enabled=!LITE; R.shadowMap.type=T.PCFShadowMap;
+  R.shadowMap.enabled=!LITE; R.shadowMap.type=T.PCFSoftShadowMap;
   const aniso=R.capabilities.getMaxAnisotropy(); for(const k in RT)RT[k].anisotropy=aniso;
   // 黃昏全景天空 + 環境反射
   RT.sky.wrapT=T.ClampToEdgeWrapping; RT.sky.mapping=T.EquirectangularReflectionMapping; RT.sky.needsUpdate=true;
@@ -6942,11 +6964,12 @@ const realism=(T,R,sc,sun,cars,road)=>{
     if(!o.isMesh)return;
     const car=inCar.has(o), old=o.material; o.material=convert(old,car);
     const solid=!old.transparent&&(!old.isMeshBasicMaterial);
-    o.castShadow=solid&&!car&&!o.isInstancedMesh; o.receiveShadow=!car&&o.material!==old;
+    const blob=car&&o.geometry.type==='CircleGeometry';
+    o.castShadow=solid&&!o.isInstancedMesh&&!blob; o.receiveShadow=!blob&&o.material!==old;
   });
   // 低角度夕陽與陰影
   sun.intensity=1.7; sun.color.set(0xfff3e0); sun.castShadow=!LITE;
-  sun.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048); sun.shadow.bias=-.0004; sun.shadow.normalBias=.06;
+  sun.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048); sun.shadow.bias=-.00025; sun.shadow.normalBias=.035; sun.shadow.radius=2.2;
   const sca=sun.shadow.camera; sca.left=sca.bottom=-58; sca.right=sca.top=58; sca.near=1; sca.far=320; sca.updateProjectionMatrix(); sc.add(sun.target);
   const SUN=new T.Vector3(.555,.743,.374).normalize(); // 對齊晴天 HDRI 的太陽方位
   sc.traverse(o=>{
@@ -6980,7 +7003,10 @@ const realism=(T,R,sc,sun,cars,road)=>{
   let t=0, f=0;
   return (me,dt)=>{
     if(sc.userData.anim)for(const fn of sc.userData.anim)fn();
-    sun.position.set(me.x+SUN.x*96,SUN.y*96,me.z+SUN.z*96); sun.target.position.set(me.x,0,me.z); sky.position.set(me.x,0,me.z);
+    // 動態日照：太陽方位隨時間緩慢擺動，建築／車輛／護欄即時投射移動陰影
+    const aSun=Math.sin(performance.now()/1000*.022)*.18, cs=Math.cos(aSun), sn=Math.sin(aSun);
+    const sx=SUN.x*cs-SUN.z*sn, sz=SUN.x*sn+SUN.z*cs;
+    sun.position.set(me.x+sx*96,SUN.y*96,me.z+sz*96); sun.target.position.set(me.x,0,me.z); sun.target.updateMatrixWorld(); sky.position.set(me.x,0,me.z);
     // 手機跑不動時先降解析度，再關陰影，最後關後製
     t+=dt; if(++f<45)return; const slowFrame=t/f>1/45; t=0; f=0; if(!slowFrame)return;
     if(ratio>.9){ratio=Math.max(.85,ratio-.25); R.setPixelRatio(ratio); R.setSize(innerWidth,innerHeight);}
@@ -6990,7 +7016,10 @@ const realism=(T,R,sc,sun,cars,road)=>{
 };
 const rstart=(list,race)=>{
   const T=window.THREE; if(!T){q(rbox,'p').textContent='3D 元件還沒載入，請稍後再試'; return;}
-  if(!CAR||!TRACK||!CITY){rquit(); rbox.hidden=false; rbox.className=''; q(rbox,'p').textContent='賽道與賽車載入中…'; q(rbox,'.list').textContent='';
+  if(!CAR||!TRACK||!CITY){rquit(); rbox.hidden=false; rbox.className=''; q(rbox,'.list').textContent='';
+    const pEl=q(rbox,'p'); pEl.innerHTML='<div class="ldbox"><div class="ldtitle">載入城市賽道與車輛…</div><div class="ldbar"><i></i></div><div class="ldinfo">0.0 MB / 0.0 MB（0%）</div><div class="ldfile">準備下載…</div></div>';
+    const bar=pEl.querySelector('.ldbar i'), info=pEl.querySelector('.ldinfo'), file=pEl.querySelector('.ldfile');
+    loadRacePack((p,got,total,done,all)=>{bar.style.width=(p*100).toFixed(1)+'%'; info.textContent=(got/1048576).toFixed(1)+' MB / '+(total/1048576).toFixed(1)+' MB（'+Math.round(p*100)+'%）'; file.textContent='已完成 '+done+' / '+all+' 個檔案';});
     const jobs=[]; if(!CAR)jobs.push(loadCar()); if(!TRACK)jobs.push(loadTrack()); if(!CITY)jobs.push(loadCity());
     Promise.all(jobs).then(()=>{if(!rbox.hidden&&!G)rstart(list,race);}).catch(e=>{console.error(e); if(!CAR){try{fbCar(T);}catch(_){}} if(CAR&&!rbox.hidden&&!G)rstart(list,race); else q(rbox,'p').textContent='賽車模型載入失敗，請重新整理再試';});
     return;}
@@ -7289,7 +7318,8 @@ const gauge=document.createElement('div'); gauge.className='gauge'; gauge.hidden
     if(c.air){c.air+=c.vy*dt; c.vy-=22*dt; if(c.air<=0){c.air=0; c.vy=0;}}
     c.prog+=wrap(a-c.a); c.a=a;};
   let real=null; try{real=realism(T,R,sc,sun,cars,road);}catch(e){console.error(e);}
-  trackG.traverse(o=>{if(o.isMesh){o.castShadow=false; o.receiveShadow=true;}}); // 賽道只接收陰影，不投射
+  trackG.traverse(o=>{if(!o.isMesh)return; const nm=o.material.name||'';
+    o.receiveShadow=true; o.castShadow=(nm.indexOf('city_')===0||nm==='track_barrier'||nm==='track_walk');});
 const loop=now=>{
     const rawdt=Math.max(0,Math.min(.25,(now-last)/1000)), dt=Math.min(.05,rawdt); last=now; const on=now>=go; // 第一幀 rAF 時間戳可能早於 performance.now()，夾住避免負 dt
     // ── 起步系統：倒數與起步窗口內按住油門蓄轉速；綠區鬆開＝完美起步，按到滿＝胎溫過熱 ──
@@ -7317,7 +7347,7 @@ const loop=now=>{
       }
     }
     startBoost=Math.max(0,startBoost-dt); startOverheat=Math.max(0,startOverheat-dt);
-    const cdLeft=Math.max(0,Math.ceil((go-now)/1000)); gateLights.forEach((b,i)=>{b.material.color.setHex(now>=go?0x35b06a:i<3-cdLeft?0xd83a30:0x221015);});
+    const cdLeft=Math.max(0,Math.ceil((go-now)/1000)); gateLights.forEach((b,i)=>{b.material.color.setHex(now>=go+1200?0x1b1d24:now>=go?0x35b06a:i<3-cdLeft?0xd83a30:0x221015);}); // GO 後熄燈，避免綠光球干擾畫面
     const n=cdLeft, txt=now<introEnd?'🏁 進入賽道…':(noteT-=dt)>0?note:!on?String(Math.min(3,n)):now<go+1200?(startState==='perfect'?'完美起步！':startState==='overheat'?'胎溫過熱！':'GO！'):'';
     if(big.textContent!==txt){big.textContent=txt; if(!on||txt==='GO！')SFX.up();}
     cars.forEach((c,i)=>{ if(!on||c.t||(c!==me&&!c.bot))return;
@@ -7388,6 +7418,7 @@ miniTap=0; mini=Math.max(0,mini-dt); slow=Math.max(0,slow-dt);
     sparks.forEach(s=>{if(s.life<=0)return; s.life-=dt; if(s.life<=0){s.visible=false; return;} const u=s.userData; u.vy-=16*dt; s.position.x+=u.vx*dt; s.position.y+=u.vy*dt; s.position.z+=u.vz*dt; s.material.opacity=Math.min(1,s.life/.3); s.scale.multiplyScalar(1-dt*1.2);});
     if(now-sent>100){sent=now; list.forEach(o=>{if(o.id!==myId&&!o.bot)post(o.id,{k:'rpos',race,s:[me.x,me.z,me.h,me.prog,me.t,me.air,me.dr]});});}
     cars.forEach(c=>{if(c!==me&&!c.bot&&c.tx!=null){const kk=Math.min(1,dt*14); c.x+=(c.tx-c.x)*kk; c.z+=(c.tz-c.z)*kk; c.h+=Math.atan2(Math.sin(c.th-c.h),Math.cos(c.th-c.h))*kk;}});
+    cars.forEach(c=>{const ws=c.o.userData.wheels; if(ws&&c.v)for(const w of ws)w.rotation.x-=c.v*dt/.38;});
     cars.forEach(c=>{const a=Math.atan2(c.x,c.z); c.o.position.set(c.x,H(a)+(c.air||lift(c.x,c.z)),c.z); c.vis=(c.vis||0)+((c.dr||0)-(c.vis||0))*Math.min(1,dt*10); c.o.rotation.y=c.h-c.vis; c.o.rotation.x=-Math.atan((H(a+.03)-H(a-.03))/(.06*TR(a)))*Math.cos(c.h-a-Math.PI/2); if(!c.air&&lift(c.x,c.z))c.o.rotation.x-=.24*Math.cos(c.h-a-Math.PI/2); c.o.rotation.z=-(c.vis||0)*.10-(c.st||0)*.035;});
     ch=snap?me.h:ch+Math.atan2(Math.sin(me.h-ch),Math.cos(me.h-ch))*Math.min(1,dt*10);
     const fx=Math.sin(ch), fz=Math.cos(ch);
@@ -9031,7 +9062,14 @@ main .row.snd button[aria-pressed="false"]{opacity:.55}
 .rui .nfx .nbar{bottom:calc(210px + env(safe-area-inset-bottom,0px))!important;width:min(210px,52vw)!important}
 .rui .nfx .sbar{bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 .rui .nfx .speed{background:repeating-conic-gradient(from 0deg,transparent 0 5deg,rgba(255,255,255,.55) 5deg 5.5deg,transparent 5.5deg 11deg)!important}
+.ldbox{max-width:340px;margin:0 auto;padding:18px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(26,34,54,.82),rgba(10,14,26,.9));border:1px solid rgba(255,214,140,.35);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff;text-align:left;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+.ldbox .ldtitle{font:800 15px/1.3 system-ui;color:#ffe6b0;margin-bottom:10px}
+.ldbox .ldbar{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.ldbox .ldbar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffd27a,#4fe3c1);transition:width .15s linear}
+.ldbox .ldinfo{margin-top:8px;font:800 13px/1.2 ui-monospace,Menlo,monospace;color:#ffd27a}
+.ldbox .ldfile{margin-top:3px;font:600 11px/1.2 system-ui;opacity:.7}
 .rui .big{font-size:60px!important;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 24px rgba(0,0,0,.35)!important}
 </style>
+<script src="race_unity.js" defer></script>
 </body>
 </html>
