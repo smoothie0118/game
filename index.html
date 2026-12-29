@@ -587,8 +587,8 @@ const store={
     for(let i=0;i<9;i++)if(s.got&&s.got[i])clean.got[i]=num(s.got[i]);
     clean.up={}; for(let i=0;i<8;i++)if(s.up&&s.up[i])clean.up[i]=[num(s.up[i][0]),num(s.up[i][1])];
     clean.buddy=s.buddy?{i:num(s.buddy.i,0,8),lv:num(s.buddy.lv,0,2)}:null;
-    if(s.equip){clean.equip={}; for(const k of ['solo','r3','r10','brick','sign'])clean.equip[k]=num(s.equip[k],-1,3);}
-    for(const k of ['solo','r3','r10','brick','sign'])clean.gear[k]=[0,1,2,3].map(i=>num(s.gear&&s.gear[k]&&s.gear[k][i]));
+    if(s.equip){clean.equip={}; for(const k of ['solo','r3','r10','brick','sign','pass'])clean.equip[k]=num(s.equip[k],-1,3);}
+    for(const k of ['solo','r3','r10','brick','sign','pass'])clean.gear[k]=[0,1,2,3].map(i=>num(s.gear&&s.gear[k]&&s.gear[k][i]));
     const nums=o=>Object.fromEntries(Object.entries(o||{}).slice(0,60).map(([k,v])=>[k,num(v)]));
     Object.assign(clean,{stone:num(s.stone),floor:num(s.floor),title:String(s.title||'').slice(0,12),plus:nums(s.plus),ach:nums(s.ach),st:nums(s.st),gift:nums(s.gift),bstone:num(s.bstone),bt:nums(s.bt)});
     if(s.pass)clean.pass={s:String(s.pass.s).slice(0,7),xp:num(s.pass.xp),got:num(s.pass.got)};
@@ -834,7 +834,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
-['v9.1',['新增每日任務：每天 4 個，完成領經驗和金幣','新增賽季通行證：20 級獎勵，含限定稱號「賽季王者」','廣場新增「任務通行證」攤位','全服排行榜、玩家榜、世界王傷害榜前三名加上金銀銅特效','裝備 +9 後可三階突破，需要稀有的突破石，附專屬特效與光環','血量超過 10 的部分換成暴擊率（每點 +2%，最高 80%），玩家榜顯示暴擊率']],
+['v9.1',['新增每日任務：每天 4 個，完成領經驗和金幣','新增賽季通行證：20 級獎勵，含限定稱號「賽季王者」','廣場新增「任務通行證」攤位','全服排行榜、玩家榜、世界王傷害榜前三名加上金銀銅特效','裝備 +9 後可三階突破，需要稀有的突破石，附專屬特效與光環','血量超過 10 的部分換成暴擊率（每點 +2%，最高 80%），玩家榜顯示暴擊率','新增「頭冠」裝備部位，通行證裝備可和其他裝備同時穿']],
 ['v9.0',['賽車物理更真實：慣性側滑、抓地力、車身側傾與碰撞衝量','碰車和擦牆會噴火花，並有金屬碰撞聲','漂移、氮氣、小噴、引擎聲全面加入音效','「衝刺」改成「油門」：倒數按住油門燒胎起步，綠區鬆開完美起步，按太久胎溫過熱','方向控制改用方向鍵圖示，支援鍵盤方向鍵／WASD','賽車畫質全面升級：黃昏全景天空、PBR 路面、寫實樹木與輝光後製']],
 ['v8.9',['正式伺服器連線：恢復全服 BOSS 排行榜、全服玩家榜與世界王資料同步','多人房間重新啟用伺服器訊號交換（WebRTC 配對）','保留夜間賽道、路燈、車輛照明、濕地反光與強化漂移煙霧','修復 v8.8.1 賽道初始化問題；更新正式版公告']],
 ['v8.8',['恢復並強化漂移煙霧：後輪兩側可見，紅飄帶淡紅色煙霧','綠飄／紅飄指示改為跟隨玩家車輛，顯示在車身旁邊']],
@@ -1072,14 +1072,15 @@ const SKIN=['data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYF
 const SK=['招財：通關金幣 +50%','治療：定時回 1 血','護盾：定時擋 1 次傷害','暴擊：機率雙倍傷害','充能：大招集氣加快','迅捷：射速提升','堅韌：血量上限增加','殘影：受傷後無敵更久','全能：回血＋護盾'];
 const skS=(i,lv)=>i===8?2:1+lv*.5;
 const plusLv=(k,i)=>Math.min(9,save.plus?.[k+i]||0);
-const plusB=(k,n)=>k==='solo'?[n,0]:k==='r10'?[Math.ceil(n/2),Math.floor(n/2)]:[0,Math.ceil(n/2)];
-const save={coins:0,owned:false,xmas:false,got:{},up:{},buddy:null,atk:2,hp:3,lv:1,id:'',auto:0,gear:{solo:[0,0,0],r3:[0,0,0],r10:[0,0,0],brick:[0,0,0,0],sign:[0,0,0,0]}};
+const plusB=(k,n)=>k==='solo'?[n,0]:k==='r10'||k==='pass'?[Math.ceil(n/2),Math.floor(n/2)]:[0,Math.ceil(n/2)];
+const save={coins:0,owned:false,xmas:false,got:{},up:{},buddy:null,atk:2,hp:3,lv:1,id:'',auto:0,gear:{solo:[0,0,0],r3:[0,0,0],r10:[0,0,0],brick:[0,0,0,0],sign:[0,0,0,0],pass:[0,0,0,0]}};
 const RAR=['白色普通','紫色史詩','金色傳說','彩色神話'];
 const GEAR={
   solo:{room:'單人',slot:'🗡️ 武器',items:['鐵劍','紫晶劍','黃金聖劍','彩虹神劍'],bonus:[[1,0],[2,0],[3,0],[6,0]],odds:[80,17,3]},
   r3:{room:'三人房',slot:'🛡️ 護甲',items:['布甲','紫晶鎧甲','黃金龍鎧','彩虹神鎧'],bonus:[[0,1],[0,2],[0,3],[0,6]],odds:[70,25,5]},
   r10:{room:'十人房',slot:'💍 戒指',items:['銅戒指','紫晶戒指','王者之戒','彩虹神戒'],bonus:[[1,1],[2,2],[4,4],[6,6]],odds:[55,35,10]},
   sign:{room:'每日簽到',slot:'🎖️ 徽章',items:['簽到徽章','紫晶全勤章','黃金全勤章','彩虹全勤章'],bonus:[[1,0],[1,1],[2,2],[3,3]]},
+  pass:{room:'通行證',slot:'👑 頭冠',items:['見習頭冠','紫晶頭冠','王者頭冠','彩虹神冠'],bonus:[[1,1],[2,2],[4,4],[6,6]]},
   brick:{room:'打磚塊',slot:'👢 靴子',items:['布靴','紫晶戰靴','黃金飛靴','彩虹神靴'],bonus:[[0,1],[1,1],[2,2],[3,3]]}
 };
 const best=k=>save.gear[k][2]?2:save.gear[k][1]?1:save.gear[k][0]?0:-1;
@@ -1176,6 +1177,7 @@ function enterGame(name){
   try{Object.assign(save,JSON.parse(store.get(KEY))||{});}catch(e){}
   if(!save.gear.brick)save.gear.brick=[0,0,0,0]; // 舊存檔沒有靴子欄位
   if(!save.gear.sign)save.gear.sign=[0,0,0,0];
+  if(!save.gear.pass){const g=save.pass?.got||0; save.gear.pass=[0,0,g>=10?1:0,g>=20?1:0];}
   $('pname').value=save.nick||name;
   $('pname').oninput=()=>{save.nick=$('pname').value; store.set(KEY,JSON.stringify(save));};
   $('whoname').textContent='👤 '+name; $('who').hidden=false; $('invbtn').hidden=false; $('stats').hidden=false;
@@ -1283,7 +1285,7 @@ const POOL=[
 const LV=100, MAX=20;
 const season=()=>dayKey()<'2027-02'?'S1':dayKey().slice(0,7);
 const reward=n=>({coins:n%5?200+n*50:2000+n*100, stone:n%5===0?n/5*2:n%2?0:1, gear:n===10?2:n===20?3:null, bstone:n===20?1:0});
-const text=r=>'🪙'+r.coins+(r.stone?' 💎'+r.stone:'')+(r.bstone?' 🔶'+r.bstone:'')+(r.gear!=null?(r.gear===3?' 彩色裝備':' 傳說裝備'):'');
+const text=r=>'🪙'+r.coins+(r.stone?' 💎'+r.stone:'')+(r.bstone?' 🔶'+r.bstone:'')+(r.gear!=null?(r.gear===3?' 彩虹神冠':' 王者頭冠'):'');
 // 換日或換賽季時重設；任務進度＝目前累計值減掉今天開始時的值
 const sync=()=>{
   if(!KEY)return false; let changed=false; const d=dayKey();
@@ -1298,7 +1300,7 @@ const sync=()=>{
 const keep=()=>{store1(); showCoin();};
 const give=r=>{
   save.coins+=r.coins; if(r.stone)save.stone=(save.stone||0)+r.stone;
-  if(r.gear!=null){if(!save.gear.sign)save.gear.sign=[0,0,0,0]; dropGear('sign',r.gear);}
+  if(r.gear!=null){if(!save.gear.pass)save.gear.pass=[0,0,0,0]; dropGear('pass',r.gear);}
   if(r.bstone)save.bstone=(save.bstone||0)+r.bstone;
 };
 const draw=()=>{
@@ -1312,7 +1314,7 @@ const draw=()=>{
   row(P.got<lv?'有 '+(lv-P.got)+' 級獎勵可領':lv<MAX?'下一級獎勵：'+text(reward(lv+1)):'獎勵全部領完',"領取",P.got>=lv,()=>{
     while(P.got<lv){P.got++; give(reward(P.got)); if(P.got===MAX&&!stat('pass20'))bump('pass20');}
   });
-  add('p','每 5 級有大獎；10 級傳說裝備，20 級彩色裝備＋稱號「賽季王者」');
+  add('p','每 5 級有大獎；10 級王者頭冠，20 級彩虹神冠＋稱號「賽季王者」');
   add('h2','📋 今日任務');
   const T=save.task; let done=0;
   for(const id of T.ids){
@@ -5461,9 +5463,9 @@ function showGear(){
     b.onclick=()=>{gtab=k; showGear();}; tabs.appendChild(b);
   }
   const k=gtab, G=GEAR[k];
-  box.append(tabs,el('p','ghint',k==='sign'?'只能從每日簽到拿到（第 3、6、7 天）':G.room+'掉落，彩色'+(k==='brick'?'第 10 關必出':'限究極 BOSS')));
+  box.append(tabs,el('p','ghint',k==='sign'?'只能從每日簽到拿到（第 3、6、7 天）':k==='pass'?'只能從賽季通行證拿到（10 級、20 級），可和其他裝備同時穿':G.room+'掉落，彩色'+(k==='brick'?'第 10 關必出':'限究極 BOSS')));
   G.items.forEach((name,i)=>{
-    if(k==='sign'&&!i)return;
+    if((k==='sign'&&!i)||(k==='pass'&&i<2))return;
     const n=Number(save.gear[k][i])||0, lv=plusLv(k,i), on=n>0&&save.equip[k]===i, x=plusB(k,lv), bt=btLv(k,i), y=BT_ADD[bt], card=el('div','item'+(on?' on':'')+(n?'':' none')+(bt?' bt bt'+bt:''));
     const head=el('div','ghead');
     head.append(el('i','r'+i,RAR[i].slice(2)),el('b','',name+(lv?' +'+lv:'')+(bt?' '+'★'.repeat(bt):'')),el('span','',n?'×'+n:'未取得'));
