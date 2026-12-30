@@ -14,7 +14,7 @@
   ★ 賽車外部資源在 race_assets/ 資料夾（car.glb、track.glb、city.glb、tex/*.webp、tex/sky*.jpg；hi/ 為高解析母檔，可不上傳），必須和 index.html 一起上傳到 repo 根目錄，
     賽車才會有高畫質貼圖、車模與 3D 賽道；沒上傳或直接用 file:// 開啟時會自動退回程式備援貼圖／備援車／程式賽道（可玩但畫質較低）。
     track.glb／city.glb 由 race_assets/gen_track.py、gen_city.py 依 TR()/H() 曲線重新建模：改賽道形狀要重跑它們並重新上傳。
-目前版本：v9.9（宗鑫轉珠傳 window.PZ，id=pz）｜v9.8（動態光影、建築與車輛細節、真實下載進度條、200MB 資源包）｜v9.7（白天城市街道賽道：晴天 HDRI＋city.glb 城市建築＋藍黃護欄、精簡元素只留加速帶與跳台、仿照片 HUD）｜v9.6（賽車外部資源 race_assets/、加大賽道＋小地圖、手感與後製重做）｜v9.5（window.LITE 流暢模式） 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v9.9（轉珠排行榜 pzSync / board，後端 op:'pz'；宗鑫轉珠傳 window.PZ，id=pz）｜v9.8（動態光影、建築與車輛細節、真實下載進度條、200MB 資源包）｜v9.7（白天城市街道賽道：晴天 HDRI＋city.glb 城市建築＋藍黃護欄、精簡元素只留加速帶與跳台、仿照片 HUD）｜v9.6（賽車外部資源 race_assets/、加大賽道＋小地圖、手感與後製重做）｜v9.5（window.LITE 流暢模式） 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -124,10 +124,9 @@ if(k.indexOf('fbok|')===0){const p=JSON.parse(a[k]); ok[k.slice(5)]={n:p.n,t:p.t
 });
 return Object.keys(ok).sort().reverse().slice(0,30).map(function(k){return ok[k];});};
 if(d.act==='admin'){
-      const cache=CacheService.getScriptCache(), bad=Number(cache.get('fbbad'))||0, key=store.getProperty('ADMIN_KEY');
+      const key=String(store.getProperty('ADMIN_KEY')||'').trim();
       if(!key)return out({ok:false,fb:1,msg:'後端還沒設定 ADMIN_KEY'});
-      if(bad>=10)return out({ok:false,fb:1,msg:'錯太多次，10 分鐘後再試'});
-      if(d.key!==key){cache.put('fbbad',String(bad+1),600); return out({ok:false,fb:1,msg:'密碼錯誤'});}
+      if(String(d.key||'').trim()!==key)return out({ok:false,fb:1,msg:'密碼錯誤'});
       const raw=d.f&&store.getProperty('fb|'+d.f);
       if(raw){
         const p=JSON.parse(raw), u=user(p.u);
@@ -141,11 +140,31 @@ if(d.act==='admin'){
     return out({ok:true,fb:1,msg:msg,count:me.c,items:me.items,board:board()});
   }finally{lock.releaseLock();}
 }
+// 轉珠傳排行榜：先比過關數，都通關 20 關再比第 20 關最快秒數
+function pz(d){
+  if(!/^[a-z0-9]{6,20}$/.test(d.id))return out({ok:false,pz:1});
+  const lock=LockService.getScriptLock(); lock.waitLock(10000);
+  try{
+    const store=PropertiesService.getScriptProperties(), key='pz|'+d.id;
+    const top=Math.min(20,Math.max(0,Math.floor(Number(d.top))||0)), t=Number(d.time);
+    if(top){
+      const me=JSON.parse(store.getProperty(key))||{top:0,t:0};
+      me.n=String(d.name).slice(0,8); me.top=Math.max(me.top,top);
+      if(top===20&&t>=20&&t<=36000)me.t=me.t?Math.min(me.t,t):t;
+      store.setProperty(key,JSON.stringify(me));
+    }
+    const all=store.getProperties();
+    const list=Object.keys(all).filter(function(k){return k.indexOf('pz|')===0;}).map(function(k){const p=JSON.parse(all[k]); p.me=k===key; return p;})
+      .sort(function(a,b){return b.top-a.top||(a.t||1e9)-(b.t||1e9);});
+    return out({ok:true,pz:1,list:list.slice(0,100)});
+  }finally{lock.releaseLock();}
+}
 function doPost(e){
   const d=JSON.parse(e.postData.contents), time=Number(d.time);
   if(d.op==='sig')return sig(d);
   if(d.op==='fb')return fb(d);
   if(d.op==='wb')return wb(d);
+  if(d.op==='pz')return pz(d);
   if(d.op==='player'){
     if(!/^[a-z0-9]{6,20}$/.test(d.id)||!d.name)return out({ok:false});
     const num=function(v){return Math.min(1e12,Math.max(0,Math.floor(Number(v))||0));};
@@ -661,7 +680,7 @@ const store={
     }catch(e){return msg('備份碼不完整，請整段複製再貼一次');}
     const a=accounts();
     if(has(a,n)&&a[n].h!==d.a.h&&sure!==code){sure=code; return msg('已經有「'+n+'」，再按一次「匯入」會覆蓋它');}
-    const clean={coins:num(s.coins),owned:!!s.owned,xmas:!!s.xmas,brick:!!s.brick,lv:num(s.lv,1,10),wbClaim:!!s.wbClaim,fbn:num(s.fbn,0,1e6),fbGot:num(s.fbGot,0,1e6),fbSent:!!s.fbSent,wbHit:!!s.wbHit,wbt:s.wbt&&{...s.wbt},id:String(s.id||'').slice(0,20),auto:num(s.auto,0,3),atk:num(s.atk,2,5),hp:num(s.hp,3,5),nick:String(s.nick||n).slice(0,8),got:{},gear:{}};
+    const clean={coins:num(s.coins),owned:!!s.owned,xmas:!!s.xmas,brick:!!s.brick,lv:num(s.lv,1,10),wbClaim:!!s.wbClaim,fbn:num(s.fbn,0,1e6),fbGot:num(s.fbGot,0,1e6),fbSent:!!s.fbSent,pz:s.pz&&{...s.pz},wbHit:!!s.wbHit,wbt:s.wbt&&{...s.wbt},id:String(s.id||'').slice(0,20),auto:num(s.auto,0,3),atk:num(s.atk,2,5),hp:num(s.hp,3,5),nick:String(s.nick||n).slice(0,8),got:{},gear:{}};
     for(let i=0;i<9;i++)if(s.got&&s.got[i])clean.got[i]=num(s.got[i]);
     clean.up={}; for(let i=0;i<8;i++)if(s.up&&s.up[i])clean.up[i]=[num(s.up[i][0]),num(s.up[i][1])];
     clean.buddy=s.buddy?{i:num(s.buddy.i,0,8),lv:num(s.buddy.lv,0,2)}:null;
@@ -1034,7 +1053,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
-  ['v9.9',['新增「宗鑫轉珠傳」20 關：拖珠、連鎖、屬性剋制、角色技能、BOSS 機制','通關獎勵為強化石和通行證經驗，第 10、20 關送突破石']],
+  ['v9.9',['宗鑫轉珠傳新增 5、10、20 關成就','新增轉珠傳排行榜，全通關比第 20 關最快時間','新增「宗鑫轉珠傳」20 關：拖珠、連鎖、屬性剋制、角色技能、BOSS 機制','通關獎勵為強化石和通行證經驗，第 10、20 關送突破石']],
   ['v9.8',['動態光影：柔和即時陰影、建築／護欄／車輛投影、隨時間緩慢變化的日照角度','模型精細度：城市建築加屋頂女兒牆／機電箱／店面玻璃，車輛換 clearcoat 烤漆並讓車輪隨速度轉動','載入畫面改顯示實際下載 MB 數、總大小、百分比與檔案數','移除跳台（太擋路），賽道只保留加速帶','資源包整合至 race_assets/（含 hi/ 高解析母檔，約 200MB；一般模式自動載入 4K 立面，流暢模式用 1K）']],
   ['v9.7',['賽車改成白天城市街道賽道：晴天 HDRI、城市建築 city.glb、藍黃水泥護欄、人行道與路燈','精簡賽道元素：只留加速帶與跳台（移除氮氣環、禮盒、泥濘、霓虹拱門、隧道、摩天輪、飛船等）','HUD 全面重做：左上時間與賽道名、直式進度條、上方完成度／檔位／時速／TCS／圈數、右上名次榜、雙箭頭玻璃按鍵','資源包升級：4K 柏油、2K 人行道、5 種建築立面、8K 晴天 HDRI 母檔（race_assets/）']],
   ['v9.6',['賽車全面進化：車模、3D 賽道模型（自製 track.glb）與高畫質貼圖改放外部 race_assets/ 資料夾（index.html 從 25.7MB 瘦身到 3.1MB）','賽道加大一倍（起跑直線 168、彎道半徑 86~115），新增小地圖與計時器','新增地標：霓虹光隧道、摩天輪、城市天際線、飛船、熱氣球、維修站大樓、贊助商天橋、球場照明塔','手感重做：低速靈活高速穩定、檔位加速曲線、漂移側滑與摩擦、追尾相機側傾／震動／速度感','後製升級：MSAA、三層輝光、邊緣色差、暗亮部調色、底片顆粒；改用 HDRI 黃昏天空與寫實 PBR 貼圖','修正起步系統首幀負時間造成誤判胎溫過熱的問題']],
@@ -1446,7 +1465,10 @@ const ACH=[
 ['h_fast',2,'閃電戰','20 秒內打贏 BOSS',()=>stat('h_fast'),1],
 ['h_alone',2,'孤膽英雄','多人房只剩你活著時獲勝',()=>stat('h_alone'),1],
 ['h_die',1,'打不死的小強','在 BOSS 戰倒下 10 次',()=>stat('bdie'),10],
-['all3',3,'宗鑫傳說','完成其他全部 26 個成就',()=>ACH.filter(a=>a[1]<5&&!['all3','ny','ny27'].includes(a[0])&&!a[0].startsWith('h_')&&save.ach?.[a[0]]).length,26],
+['pz5',1,'轉珠學徒','宗鑫轉珠傳通過第 5 關',()=>save.pz?.top||0,5],
+['pz10',2,'轉珠宗師','宗鑫轉珠傳通過第 10 關',()=>save.pz?.top||0,10],
+['pz20',3,'墨淵終結者','宗鑫轉珠傳通過第 20 關',()=>save.pz?.top||0,20],
+['all3',3,'宗鑫傳說','完成其他全部 29 個成就',()=>ACH.filter(a=>a[1]<5&&!['all3','ny','ny27'].includes(a[0])&&!a[0].startsWith('h_')&&save.ach?.[a[0]]).length,29],
 // 世界王限定：擊倒後由 wbSync 寫入 save.wbt
 ...[['wbk','世界王討伐','限定：參與並成功討伐世界王'],['wb1','弒神之刃・終焉主宰','限定：討伐成功且傷害第 1 名'],['wb2','深淵崩壞的見證者','限定：討伐成功且傷害第 2 名'],['wb3','災厄餘燼的裁決官','限定：討伐成功且傷害第 3 名']].map(([id,n,d])=>[id,5,n,d,()=>save.wbt?.[id]||0,1]),
 // 意見反饋稱號：save.fbn 是被採納次數
@@ -5785,7 +5807,7 @@ function roBroadcast(){
   if(rs.list.every(pid=>rs.ready[pid])){roReset(); conns.forEach(k=>send(k,{t:'rgo'})); start();}
 }
 // 全服排行榜：貼上 Apps Script 的 /exec 網址（部署步驟見接手筆記）
-const RANK_API='https://script.google.com/macros/s/AKfycbwu8QQ1f5-LfgtqUOogVkesUoCUE5zEgGlSPhWKMSMz4m6RSu1uVuAHpGkjmByO42w/exec'; // v9.0 正式伺服器：全服排行榜、多人配對、玩家榜、世界王
+const RANK_API='https://script.google.com/macros/s/AKfycbyPF7PK9F3kfU8Y5FMrQcuTk7KVC1YyXybqwo4ueJqB9buTR4invV8ZqCmsPB8Xty0/exec'; // v9.0 正式伺服器：全服排行榜、多人配對、玩家榜、世界王
 let rankSending=Promise.resolve();
 const RK='boss-rank-v1', KINDS={solo:'單人',r3:'三人房',r10:'十人房',u:'究極'};
 function ranks(){try{return JSON.parse(localStorage.getItem(RK))||{};}catch(e){return {};}}
@@ -6135,6 +6157,16 @@ const fetchT=(url,opt,ms)=>{
   const timer=c?setTimeout(()=>c.abort(),ms):0;
   return fetch(url,c?{...opt,signal:c.signal}:opt).finally(()=>{if(timer)clearTimeout(timer);});
 };
+// 轉珠傳進度上傳（後端 op:'pz'）。最快時間存在 save.pz.t20，沒傳成功下次會再傳
+window.pzSync=async()=>{
+  if(!RANK_API||!KEY)return null;
+  if(!save.id){save.id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16); showCoin();}
+  try{
+    const d=await (await fetch(RANK_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({op:'pz',id:save.id,name:KEY.slice(8),top:save.pz?.top||0,time:save.pz?.t20||0}),keepalive:true})).json();
+    return d.pz&&d.ok?d:null;
+  }catch(e){return null;}
+};
+setTimeout(()=>{if(save.pz?.top)window.pzSync();},10000);
 // 意見反饋（後端 op:'fb'）。採納次數以伺服器為準，save.fbGot 記已領到第幾次
 async function fbCall(extra){
   if(!RANK_API||!KEY)return null;
@@ -9110,16 +9142,27 @@ function prep(want){
   cancelAnimationFrame(raf); let sel=[...team()], lv=want||Math.min(MAXLV,topOf()+1);
   const draw=()=>{
     const top=topOf(), r=reward(lv,lv>top), b=BOSS[lv];
-    root().innerHTML='<div class="pzp"><h1>宗鑫轉珠傳</h1><div class="pzl">'+[...Array(MAXLV)].map((_,i)=>'<button data-l="'+(i+1)+'" class="'+(i+1===lv?'on':'')+(BOSS[i+1]?' boss':'')+'"'+(i>top?' disabled':'')+'>'+(i<top?'✓':'')+(i+1)+'</button>').join('')+'</div><p><b>第 '+lv+' 關'+(b?'　BOSS '+b[0]:'')+'</b>'+(b?'<br>'+b[1].map(m=>MECH[m]).join('<br>'):'')+'<br>'+(lv>top?'首通：':'重打：')+rtxt(r)+'<br>第 10、20 關首通送突破石</p><button class="pzgo"'+(sel.length===5?'':' disabled')+'>出戰</button><button class="pzb">返回</button><p>隊伍 '+sel.length+' / 5（點角色換人）</p><div class="pzg">'+CAST.map((c,i)=>{const u=unit(i); return '<button data-i="'+i+'" class="'+(sel.includes(i)?'on':'')+(u.own?'':' no')+'" style="--c:'+COL[u.a]+'"><img src="'+LOOT[i][0]+'" alt=""><b>'+u.name+'</b><span>'+AN[u.a]+'・攻'+u.atk+' 血'+u.hp+'</span><span>'+SK[u.sk][0]+'：'+SK[u.sk][1]+'</span>'+(u.own?'':'<span>未收藏（支援能力）</span>')+'</button>';}).join('')+'</div></div>';
+    root().innerHTML='<div class="pzp"><h1>宗鑫轉珠傳</h1><div class="pzl">'+[...Array(MAXLV)].map((_,i)=>'<button data-l="'+(i+1)+'" class="'+(i+1===lv?'on':'')+(BOSS[i+1]?' boss':'')+'"'+(i>top?' disabled':'')+'>'+(i<top?'✓':'')+(i+1)+'</button>').join('')+'</div><p><b>第 '+lv+' 關'+(b?'　BOSS '+b[0]:'')+'</b>'+(b?'<br>'+b[1].map(m=>MECH[m]).join('<br>'):'')+'<br>'+(lv>top?'首通：':'重打：')+rtxt(r)+'<br>第 10、20 關首通送突破石</p><button class="pzgo"'+(sel.length===5?'':' disabled')+'>出戰</button><button class="pzb">返回</button><button class="pzb pzr">🏆 排行榜</button><p>隊伍 '+sel.length+' / 5（點角色換人）</p><div class="pzg">'+CAST.map((c,i)=>{const u=unit(i); return '<button data-i="'+i+'" class="'+(sel.includes(i)?'on':'')+(u.own?'':' no')+'" style="--c:'+COL[u.a]+'"><img src="'+LOOT[i][0]+'" alt=""><b>'+u.name+'</b><span>'+AN[u.a]+'・攻'+u.atk+' 血'+u.hp+'</span><span>'+SK[u.sk][0]+'：'+SK[u.sk][1]+'</span>'+(u.own?'':'<span>未收藏（支援能力）</span>')+'</button>';}).join('')+'</div></div>';
     const keep=fn=>{const y=root().firstChild.scrollTop; fn(); draw(); root().firstChild.scrollTop=y;};
     root().querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>keep(()=>{const i=+e.dataset.i; if(sel.includes(i))sel=sel.filter(x=>x!==i); else if(sel.length<5)sel.push(i);}));
     root().querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>keep(()=>lv=+e.dataset.l));
     root().querySelector('.pzgo').onclick=()=>{data().team=sel; persist(); play(sel,lv);};
     root().querySelector('.pzb').onclick=quit;
+    root().querySelector('.pzr').onclick=board;
   };
   draw();
 }
+// 轉珠傳排行榜
+async function board(){
+  root().innerHTML='<div class="pzp"><h1>轉珠傳排行榜</h1><p id="pzst" role="status">載入中…</p><ol id="pzlist" style="text-align:left;line-height:2;font-weight:800"></ol><button class="pzb">回選關</button></div>';
+  root().querySelector('.pzb').onclick=()=>prep();
+  const d=await window.pzSync?.(), st=$('pzst'), ol=$('pzlist'); if(!st)return;
+  if(!d){st.textContent='連不到伺服器，或後端還沒更新'; return;}
+  st.textContent=d.list.length?'20 關通關者按第 20 關最快時間排名':'還沒有紀錄';
+  d.list.forEach(p=>{const li=document.createElement('li'); li.textContent=p.n+(p.me?'（你）':'')+'　'+(p.top>=MAXLV?'全通關　'+(p.t?p.t.toFixed(1)+' 秒':'未計時'):'第 '+p.top+' 關'); ol.appendChild(li);});
+}
 function play(ids,n){
+  const t0=Date.now();
   const WAVES=waves(n), fx=[];
   const anim=(d,fn)=>new Promise(r=>fx.push({t:0,d,fn,r}));
   root().innerHTML='<canvas></canvas><button class="pzx">✕</button>';
@@ -9168,7 +9211,7 @@ function play(ids,n){
   }
   function result(win){
     phase='end'; const d=data(), first=win&&n>topOf(), r=reward(n,first);
-    if(win){save.stone=(save.stone||0)+r.stone; if(save.pass)save.pass.xp+=r.xp; if(r.bstone)save.bstone=(save.bstone||0)+r.bstone; d.top=Math.max(topOf(),n); persist(); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*120));} else beep(120,.6,'sawtooth');
+    if(win){save.stone=(save.stone||0)+r.stone; if(save.pass)save.pass.xp+=r.xp; if(r.bstone)save.bstone=(save.bstone||0)+r.bstone; d.top=Math.max(topOf(),n); if(n===MAXLV){const sec=Math.round((Date.now()-t0)/100)/10; d.t20=d.t20?Math.min(d.t20,sec):sec;} persist(); checkAch(); window.pzSync?.(); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*120));} else beep(120,.6,'sawtooth');
     const e=document.createElement('div'); e.className='pzend';
     e.innerHTML='<h2>'+(win?'第 '+n+' 關通關！':'隊伍倒下了')+'</h2><p>'+(win?rtxt(r).split('　').join('<br>'):'再試一次，多連幾串')+'</p><button class="pzgo">'+(win&&n<MAXLV?'下一關':'再打一次')+'</button><button class="pzb">回選關</button>';
     e.children[2].onclick=()=>play(ids,win&&n<MAXLV?n+1:n); e.children[3].onclick=()=>prep(); root().appendChild(e);
