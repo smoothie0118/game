@@ -42,13 +42,18 @@ def quad(mi, p0, p1, p2, p3, n, uv):
     b = M(mi); base = len(b['pos'])
     for p, t in zip((p0, p1, p2, p3), uv):
         b['pos'].append([float(p[0]), float(p[1]), float(p[2])]); b['nor'].append([float(n[0]), float(n[1]), float(n[2])]); b['uv'].append([float(t[0]), float(t[1])])
-    b['idx'] += [base, base + 1, base + 2, base, base + 2, base + 3]
+    # 依指定法線自動修正三角形纏繞方向：否則部分側牆／屋頂會背面朝外被剔除（看起來破面、閃爍）
+    g = np.cross(np.array(p1, dtype=float) - np.array(p0, dtype=float), np.array(p2, dtype=float) - np.array(p0, dtype=float))
+    if float(np.dot(g, np.array(n, dtype=float))) < 0:
+        b['idx'] += [base, base + 2, base + 1, base, base + 3, base + 2]
+    else:
+        b['idx'] += [base, base + 1, base + 2, base, base + 2, base + 3]
 
 
 def building(a, side, row, mat_id):
     """在角度 a、徑向側 side(+1 外/-1 內)、第 row 排放一棟樓"""
     depth = float(rng.uniform(15, 26)); width = float(rng.uniform(15, 30))
-    h = float(rng.uniform(15, 42) if row == 0 else rng.uniform(28, 86))
+    h = float(rng.uniform(14, 36) if row == 0 else rng.uniform(26, 76))
     r_in = 17.2 + row * 34.0
     r = TR1(a) + side * (r_in + depth / 2)
     if side < 0 and r < depth * 0.9 + 8:
@@ -60,11 +65,14 @@ def building(a, side, row, mat_id):
     t = p1 - p0; t[1] = 0; t /= (np.linalg.norm(t) + 1e-9)
     rad = np.array([math.sin(a), 0, math.cos(a)])
     cx, cz = math.sin(a) * r, math.cos(a) * r
-    base_y = H1(a) - 0.6
+    # 基地高度取建築角跨度內最低的 H，避免坡地上建築一端懸空
+    half_ang = (width / 2 + 0.6) / max(20.0, r)
+    hs = [H1(a + half_ang * k) for k in (-1.0, -0.5, 0.0, 0.5, 1.0)]
+    base_y = min(hs) - 0.6
     # 8 個角（底面/頂面）
     def corner(sx, sz, y):
         return np.array([cx + t[0] * sx * width / 2 + rad[0] * sz * depth / 2, y, cz + t[2] * sx * width / 2 + rad[2] * sz * depth / 2])
-    y0, y1 = base_y, H1(a) + h
+    y0, y1 = base_y, base_y + h + (max(hs) - min(hs)) + 1.2
     c = {(sx, sz): corner(sx, sz, 0) for sx in (-1, 1) for sz in (-1, 1)}
     def P(sx, sz, y):
         v = c[(sx, sz)].copy(); v[1] = y; return v
@@ -91,10 +99,10 @@ def building(a, side, row, mat_id):
     # 屋頂女兒牆（四邊矮牆）
     ph = 0.85; pt_ = 0.35
     for (a0, b0, nn) in (
-        ((-1, -1), (1, -1), -t),
-        ((1, 1), (-1, 1), t),
-        ((1, -1), (1, 1), rad),
-        ((-1, 1), (-1, -1), -rad),
+        ((-1, -1), (1, -1), -rad),
+        ((1, 1), (-1, 1), rad),
+        ((1, -1), (1, 1), t),
+        ((-1, 1), (-1, -1), -t),
     ):
         p0 = P(*a0, y1); p1 = P(*b0, y1); p2 = np.array([p1[0], y1 + ph, p1[2]]); p3 = np.array([p0[0], y1 + ph, p0[2]])
         quad(0, p0, p1, p2, p3, (nn[0], 0, nn[2]), [(0, 0), (1, 0), (1, 1), (0, 1)])
@@ -105,14 +113,20 @@ def building(a, side, row, mat_id):
         bx = cx + t[0] * sx + rad[0] * sz; bz = cz + t[2] * sx + rad[2] * sz
         def Q(sx2, sz2, yy): return np.array([bx + t[0] * sx2 * uw / 2 + rad[0] * sz2 * ud / 2, yy, bz + t[2] * sx2 * uw / 2 + rad[2] * sz2 * ud / 2])
         yb = y1; yt = y1 + uh
-        for (sa, sb, nn) in (((-1, -1), (1, -1), -t), ((1, 1), (-1, 1), t), ((1, -1), (1, 1), rad), ((-1, 1), (-1, -1), -rad)):
+        for (sa, sb, nn) in (((-1, -1), (1, -1), -rad), ((1, 1), (-1, 1), rad), ((1, -1), (1, 1), t), ((-1, 1), (-1, -1), -t)):
             quad(0, Q(*sa, yb), Q(*sb, yb), Q(*sb, yt), Q(*sa, yt), (nn[0], 0, nn[2]), [(0, 0), (1, 0), (1, 1), (0, 1)])
         quad(0, Q(-1, -1, yt), Q(1, -1, yt), Q(1, 1, yt), Q(-1, 1, yt), (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
-    # 一樓店面落地玻璃（面向賽道）
+    # 一樓店面落地玻璃（面向賽道；沿賽道方向外移 0.09，避免與牆面共面造成 z-fighting 閃爍）
     if width > 16 and h > 18:
-        gs = 4.2; sz = -1
-        A_ = corner(-.94, sz, y0 + .25); B_ = corner(.94, sz, y0 + .25); C_ = corner(.94, sz, y0 + gs); D_ = corner(-.94, sz, y0 + gs)
-        quad(6, B_, A_, D_, C_, -rad, [(0, 0), (uw, 0), (uw, 1), (0, 1)])
+        gs = 4.2; sz = -side
+        push = -side * 0.09
+        def G(sx, yy):
+            v = corner(sx, sz, yy); v[0] += rad[0] * push; v[2] += rad[2] * push; return v
+        A_ = G(-.92, y0 + .35); B_ = G(.92, y0 + .35); C_ = G(.92, y0 + gs); D_ = G(-.92, y0 + gs)
+        if sz > 0:
+            quad(6, A_, B_, C_, D_, rad, [(0, 0), (uw, 0), (uw, 1), (0, 1)])
+        else:
+            quad(6, B_, A_, D_, C_, -rad, [(0, 0), (uw, 0), (uw, 1), (0, 1)])
     return (width + rng.uniform(1.5, 4.0))
 
 
@@ -123,14 +137,13 @@ for side in (1, -1):
             continue
         a = 0.0
         while a < 2 * math.pi - 0.02:
-            rr = TR1(a) + side * (15.8 + row * 32.0 + 10)
-            rr = max(rr, 30)
-            step = 1.0 / rr
+            # 以面向賽道那面的半徑換算角距，避免相鄰建築在內側互相穿插
+            r_face = max(14.0, TR1(a) + side * (17.2 + row * 34.0))
             w = building(a, side, row, int(rng.integers(1, 6)))
             if w is None:
                 a += 0.03
             else:
-                a += (w + 2.0) / rr
+                a += (w + 2.5) / r_face
 
 print('buildings prims:', {k: len(v['pos']) // 4 for k, v in mats.items()})
 

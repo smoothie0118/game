@@ -101,8 +101,8 @@ B = Builder()
 # 1. 路面（d -8..8）
 B.add_strip('road', [(-8.0, 0.0), (0.0, 0.0), (8.0, 0.0)], uv_fn=lambda i, j, p: [j / (len(p) - 1) * 2.0, i / N * VREP])
 # 2. 白色邊線
-B.add_strip('line', [(-7.72, 0.012), (-7.45, 0.012)], uv_fn=lambda i, j, p: [0, 0])
-B.add_strip('line', [(7.45, 0.012), (7.72, 0.012)], uv_fn=lambda i, j, p: [0, 0])
+B.add_strip('line', [(-7.72, 0.022), (-7.45, 0.022)], uv_fn=lambda i, j, p: [0, 0])
+B.add_strip('line', [(7.45, 0.022), (7.72, 0.022)], uv_fn=lambda i, j, p: [0, 0])
 
 
 # 3. 車道虛線（d = ±2.65）
@@ -111,7 +111,7 @@ def dash_col(i, j):
 
 
 for d0 in (-2.65, 2.65):
-    B.add_strip('dash', [(d0 - 0.09, 0.014), (d0 + 0.09, 0.014)], color=dash_col, uv_fn=lambda i, j, p: [0, 0])
+    B.add_strip('dash', [(d0 - 0.09, 0.026), (d0 + 0.09, 0.026)], color=dash_col, uv_fn=lambda i, j, p: [0, 0])
 
 # 4. 路緣石
 for k in (-1, 1):
@@ -125,7 +125,7 @@ for k in (-1, 1):
     prof = [(k * 8.42, 0.16), (k * 15.6, 0.16)]
     if k < 0:
         prof = prof[::-1]
-    B.add_strip('walk', prof, uv_fn=lambda i, j, p: [j * 1.2, i / N * VREP * 1.5], flip=(k < 0))
+    B.add_strip('walk', prof, uv_fn=lambda i, j, p: [j * 1.2, i / N * VREP * 1.5])  # 纏繞由法線方向決定，不再 flip
     B.add_wall('wall', k * 15.6, 0.16, None, uv_fn=lambda i, j, S: [i / N * VREP * 1.2, j * 1.0])
 
 # 6. 藍黃水泥護欄（澤西護欄剖面）
@@ -133,7 +133,7 @@ for k in (-1, 1):
     prof = [(k * 8.55, 0.0), (k * 8.62, 0.28), (k * 8.82, 0.98), (k * 8.86, 1.08), (k * 9.06, 1.08), (k * 9.10, 0.98), (k * 9.30, 0.28), (k * 9.37, 0.0)]
     if k < 0:
         prof = prof[::-1]
-    B.add_strip('barrier', prof, uv_fn=lambda i, j, p: [i / N * (L / 4.0), p[j][1] / 1.08], flip=(k < 0))
+    B.add_strip('barrier', prof, uv_fn=lambda i, j, p: [i / N * (L / 4.0), p[j][1] / 1.08])
 
 MATS = {
     'road': {'name': 'track_road', 'base': 'tex/asphalt.webp?v=97', 'normal': 'tex/asphalt_n.webp?v=97', 'rough': 0.95, 'metal': 0.02},
