@@ -1100,6 +1100,7 @@ const CHANGELOG=[
  '加速帶移植舊版貼圖與彎曲貼地網格，貼合路面坡度、不再被地形吃掉',
  'HUD 一比一複製參考圖：時速表、檔位、完成度、圈數、圓形整圈小地圖（加速帶藍點＋玩家紅箭頭）、名次榜、玻璃方向鍵／油門踏板／煞車／手煞車／氮氣',
  '賽車自動橫向鎖定＋全螢幕、直向旋轉提示與手機多指觸控',
+ '新增按鍵自由調整：大廳「⚙ 自訂按鍵位置／大小」或賽車中齒輪進入，拖曳移動、右下角縮放所有按鍵，橫／直向分別儲存於本機並可恢復預設',
  '完賽結果畫面（名次／時間＋重新開始／退出賽車）與每日任務「賽車完賽」統計修復',
  '修復載入中退出誤入舊版 JS 賽車、左右方向反轉、上坡穿模、城市閃爍、車輛懸空與粒子白方塊'
 ]],
@@ -7532,6 +7533,7 @@ const rmenu=()=>{rquit(); rbox.hidden=false; rbox.className='race-garage';
   const attr=document.createElement('div'); attr.className='rg-attr';
   attr.textContent='賽車模型：Lamborghini Terzo Millennio by SDC PERFORMANCE（sketchfab.com/3Duae）・CC BY-NC 4.0';
   L.appendChild(attr);
+  btn(L,'⚙ 自訂按鍵位置／大小',()=>{try{UnityRace.editControls(true);}catch(e){}}).className='rg-edit';
   if(role!=='join')btn(L,'🏁 開賽',()=>{
     if(mates.length){rrStart(myName()); return;}
     const list=[{id:myId,n:myName(),p:myPet()}];
@@ -9681,6 +9683,7 @@ background:conic-gradient(from var(--va),transparent,#ffd23fcc 4%,transparent 9%
 .rg-budget{height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 0 9px}
 .rg-budget i{display:block;height:100%;background:linear-gradient(90deg,#4fe3c1,#ffd27a);border-radius:4px;transition:width .1s}
 @media(max-width:560px){.rg-specs{grid-template-columns:1fr}}
+#race.race-garage>.list>.rg-edit{margin:2px auto 0!important;padding:9px 16px!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.28)!important;background:rgba(18,26,44,.72)!important;color:#dbe6ff!important;font:800 12.5px/1.2 system-ui!important;max-width:280px;width:100%;box-shadow:0 6px 16px rgba(0,0,0,.3)!important}
 </style>
 </body>
 </html>

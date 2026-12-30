@@ -226,6 +226,22 @@
 
       '@media(max-width:430px){#unityrace .ur-ctl .city,#unityrace .ur-ctl .bd{display:none!important}#unityrace .ur-ctl .tc .c{min-width:26px;padding:3px 4px}#unityrace .ur-ctl .tc .c b{font-size:14px}#unityrace .ur-ctl .lapnow{font-size:20px}}';
     document.head.appendChild(st);
+    var est = document.createElement('style');
+    est.id = 'unityrace-edit-css';
+    est.textContent =
+      '#unityrace.ur-edit .tl,#unityrace.ur-edit .tc,#unityrace.ur-edit .tr,#unityrace.ur-edit .vmap,#unityrace.ur-edit .dbar,#unityrace.ur-edit .banner,#unityrace.ur-edit .dtime,#unityrace.ur-edit .start{opacity:.22!important}' +
+      '#unityrace.ur-custom .lc,#unityrace.ur-custom .rc,#unityrace.ur-edit .lc,#unityrace.ur-edit .rc{transform:none!important}' +
+      '#unityrace.ur-edit{background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 28px),#0a1020}' +
+      '#unityrace.ur-edit .ur-btn,#unityrace.ur-edit .ur-exit{outline:2px dashed rgba(255,210,122,.85)!important;outline-offset:2px;opacity:.92!important;cursor:move;touch-action:none!important;z-index:44}' +
+      '#unityrace.ur-edit .ur-btn .ur-rsz,#unityrace.ur-edit .ur-exit .ur-rsz{display:block;position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:6px 0 12px 0;background:linear-gradient(135deg,#ffd27a,#e09010);box-shadow:0 0 10px rgba(255,200,90,.7);cursor:nwse-resize;z-index:6}' +
+      '#unityrace.ur-edit .ur-exit{border-radius:14px!important;padding:0 12px!important;display:flex;align-items:center;justify-content:center}' +
+      '#unityrace.ur-edit .ur-gear{display:none!important}' +
+      '#unityrace .ur-gear{position:absolute;right:82px;top:calc(10px + env(safe-area-inset-top,0px));z-index:45;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,24,.55);color:#ffd27a;font:800 16px/1 system-ui;cursor:pointer;touch-action:manipulation}' +
+      '#unityrace .ur-editbar{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,210,122,.5);background:rgba(8,12,22,.92);color:#dbe6ff;font:700 11px/1.3 system-ui;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5)}' +
+      '#unityrace .ur-editbar button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,210,122,.55);background:rgba(255,210,122,.18);color:#ffe6b0;font:800 11px system-ui;cursor:pointer;touch-action:manipulation}' +
+      '#unityrace .ur-editbar button:active{transform:scale(.95)}';
+    document.head.appendChild(est);
+
   }
 
   function ensureContainer() {
@@ -248,6 +264,10 @@
     var btn = document.createElement('button');
     btn.className = 'ur-exit'; btn.type = 'button'; btn.textContent = '✕ 退出';
     btn.onclick = function () { exit(); };
+    var gear = document.createElement('button');
+    gear.className = 'ur-gear'; gear.type = 'button'; gear.textContent = '⚙';
+    gear.title = '自訂按鍵位置與大小'; gear.setAttribute('aria-label', '自訂按鍵');
+    gear.onclick = function () { editControls(true); };
 
     // 控制層（HTML/SVG 圖示按鈕 + 多指 Pointer Events）
     ctl = document.createElement('div');
@@ -289,6 +309,7 @@
     container.appendChild(result);
     container.appendChild(ui);
     container.appendChild(btn);
+    container.appendChild(gear);
     host.appendChild(container);
     return container;
   }
@@ -298,6 +319,7 @@
     var pid = null;
     function down(e) {
       e.preventDefault();
+      if (editing) return;
       if (pid !== null) return;
       pid = e.pointerId;
       try { btn.setPointerCapture(pid); } catch (_) { }
@@ -456,11 +478,140 @@
       }
     } catch (e) { }
   }
+  window.addEventListener('resize', function () { if (container && !editing) applyLayout(); });
   document.addEventListener('fullscreenchange', function () {
     if (document.fullscreenElement && (state === 'loading' || state === 'countdown' || state === 'racing' || state === 'intro' || state === 'ready')) {
       try { var o = screen.orientation; if (o && o.lock) { var q = o.lock('landscape'); if (q && q.catch) q.catch(function () { }); } } catch (e) { }
     }
   });
+
+  // ── 按鍵位置／大小自訂（拖曳移動、右下角縮放，依橫／直向分別存 localStorage）──
+  var editing = false, editBar = null, dragState = null, exitOnClickBackup = null;
+  function layoutKey() { return 'unityrace_layout_v1_' + (window.innerWidth >= window.innerHeight ? 'land' : 'port'); }
+  function loadLayout() {
+    try { return JSON.parse(localStorage.getItem(layoutKey()) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function editables() {
+    if (!container) return [];
+    var list = Array.prototype.slice.call(container.querySelectorAll('.ur-btn[data-k]'));
+    var ex = container.querySelector('.ur-exit');
+    if (ex) { ex.setAttribute('data-k', 'exit'); list.push(ex); }
+    return list;
+  }
+  function applyLayout() {
+    if (!container) return;
+    var lay = loadLayout(), W = container.clientWidth || window.innerWidth, H = container.clientHeight || window.innerHeight;
+    container.classList.toggle('ur-custom', Object.keys(lay).length > 0);
+    editables().forEach(function (b) {
+      var r = lay[b.getAttribute('data-k')];
+      if (!r) return;
+      var w = Math.max(40, Math.min(W, +r.w || b.offsetWidth));
+      var h = Math.max(40, Math.min(H, +r.h || b.offsetHeight));
+      var x = Math.max(0, Math.min(W - w, +r.x || 0));
+      var y = Math.max(0, Math.min(H - h, +r.y || 0));
+      b.style.position = 'fixed'; b.style.left = x + 'px'; b.style.top = y + 'px';
+      b.style.width = w + 'px'; b.style.height = h + 'px';
+      b.style.margin = '0'; b.style.transform = 'none'; b.style.boxSizing = 'border-box';
+    });
+  }
+  function saveLayout() {
+    if (!container) return;
+    var cr = container.getBoundingClientRect(), lay = {};
+    editables().forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      lay[b.getAttribute('data-k')] = { x: Math.round(r.left - cr.left), y: Math.round(r.top - cr.top), w: Math.round(r.width), h: Math.round(r.height) };
+    });
+    try { localStorage.setItem(layoutKey(), JSON.stringify(lay)); } catch (e) { }
+  }
+  function clearLayout() {
+    try { localStorage.removeItem(layoutKey()); } catch (e) { }
+    if (container) container.classList.remove('ur-custom');
+    editables().forEach(function (b) {
+      ['position', 'left', 'top', 'width', 'height', 'margin', 'transform', 'boxSizing'].forEach(function (p) { b.style[p] = ''; });
+    });
+  }
+  function setEditHandle(b, show) {
+    var h = b.querySelector('.ur-rsz');
+    if (show && !h) { h = document.createElement('i'); h.className = 'ur-rsz'; b.appendChild(h); }
+    if (!show && h) h.remove();
+  }
+  function onEditDown(e, b) {
+    if (!editing) return;
+    e.preventDefault(); e.stopPropagation();
+    var cr = container.getBoundingClientRect(), r = b.getBoundingClientRect();
+    var kind = e.target && e.target.classList && e.target.classList.contains('ur-rsz') ? 'resize' : 'move';
+    dragState = {
+      btn: b, kind: kind, pid: e.pointerId, sx: e.clientX, sy: e.clientY,
+      x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height
+    };
+    try { b.setPointerCapture(e.pointerId); } catch (_) { }
+  }
+  function onEditMove(e) {
+    if (!dragState || e.pointerId !== dragState.pid) return;
+    e.preventDefault();
+    var d = dragState, b = d.btn, W = container.clientWidth, H = container.clientHeight;
+    var dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    var x = d.x, y = d.y, w = d.w, h = d.h;
+    if (d.kind === 'move') {
+      x = Math.max(0, Math.min(W - w, d.x + dx));
+      y = Math.max(0, Math.min(H - h, d.y + dy));
+    } else {
+      w = Math.max(44, Math.min(W - x, d.w + dx));
+      h = Math.max(44, Math.min(H - y, d.h + dy));
+    }
+    b.style.position = 'fixed'; b.style.left = x + 'px'; b.style.top = y + 'px';
+    b.style.width = w + 'px'; b.style.height = h + 'px'; b.style.margin = '0';
+    b.style.transform = 'none'; b.style.boxSizing = 'border-box';
+  }
+  function onEditUp(e) {
+    if (!dragState || (e && e.pointerId !== dragState.pid)) return;
+    dragState = null; saveLayout();
+  }
+  function editControls(on) {
+    if (on === false) {
+      if (!editing) return;
+      editing = false;
+      if (container) {
+        container.classList.remove('ur-edit');
+        var ex2 = container.querySelector('.ur-exit');
+        if (ex2 && exitOnClickBackup) { ex2.onclick = exitOnClickBackup; exitOnClickBackup = null; }
+        if (ui) ui.classList.remove('hide');
+        if (ctl) ctl.classList.remove('on');
+        var rt = container.querySelector('.ur-rot'); if (rt) rt.style.display = '';
+        editables().forEach(function (b) { setEditHandle(b, false); });
+        if (editBar && editBar.parentNode) editBar.parentNode.removeChild(editBar);
+        editBar = null;
+        document.removeEventListener('pointermove', onEditMove);
+        document.removeEventListener('pointerup', onEditUp);
+      }
+      saveLayout();
+      if (!inst && !bootPromise) destroyContainer();
+      return;
+    }
+    editing = true;
+    ensureContainer();
+    applyLayout();
+    container.classList.add('ur-edit');
+    var exBtn = container.querySelector('.ur-exit');
+    if (exBtn && !exitOnClickBackup) { exitOnClickBackup = exBtn.onclick; exBtn.onclick = function () { }; }
+    if (ui) ui.classList.add('hide');
+    var rot = container.querySelector('.ur-rot'); if (rot) rot.style.display = 'none';
+    setControlsVisible(true);
+    editables().forEach(function (b) {
+      setEditHandle(b, true);
+      b.onpointerdown = function (e) { onEditDown(e, b); };
+    });
+    document.addEventListener('pointermove', onEditMove);
+    document.addEventListener('pointerup', onEditUp);
+    if (!editBar) {
+      editBar = document.createElement('div');
+      editBar.className = 'ur-editbar';
+      editBar.innerHTML = '<span>拖曳按鈕移動 · 右下角金色塊縮放</span><div><button type="button" class="ur-ed-reset">恢復預設</button><button type="button" class="ur-ed-done">完成</button></div>';
+      editBar.querySelector('.ur-ed-done').onclick = function () { editControls(false); };
+      editBar.querySelector('.ur-ed-reset').onclick = function () { clearLayout(); applyLayout(); };
+      container.appendChild(editBar);
+    }
+  }
 
   // ── JS → Unity ──
   function send(obj) {
@@ -770,6 +921,7 @@
     } else {
       ensureContainer();
     }
+    if (container) applyLayout();
     setControlsVisible(false);
     showLoading();
     setProgress(0, 0, dataTotal || 0, '準備下載 Unity WebGL 模組…');
@@ -792,6 +944,8 @@
     start: start,
     exit: exit,
     restart: restart,
+    editControls: editControls,
+    resetControls: function () { clearLayout(); applyLayout(); },
     send: send,
     selectCar: function (id) { return send({ type: 'SelectCar', id: id }); },
     applyCarTune: applyCarTune,
