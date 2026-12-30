@@ -566,7 +566,8 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 </div>
 <div id="inv" hidden><h1>物品欄</h1><p id="invtotal" role="status"></p><div id="gear"></div><p><button type="button" id="invclose">返回</button></p></div>
 <div id="daily" hidden><h1>每日簽到</h1><p id="dsum"></p><div id="dgrid"></div><p id="dny" hidden>🎆 12/31 或 1/1 簽到，再送 🪙2027＋💎10 和限定稱號</p><p>連續 7 天拿「風雨無阻」・累計 30 天拿「👑不滅傳說」</p><p><button type="button" id="dclaim">領取今天的獎勵</button> <button type="button" id="dclose">返回</button></p></div>
-<div id="ach" hidden><h1>成就</h1><p id="achsum"></p><div id="achlist"></div><p><input id="code" maxlength="20" placeholder="輸入兌換碼" autocomplete="off"> <button type="button" id="redeem">兌換</button></p><p id="codemsg" role="status"></p><p><button type="button" id="achclose">返回</button></p></div>
+<div id="ach" hidden><h1>成就</h1><p id="achsum"></p><div id="achlist"></div><p><button type="button" id="achclose">返回</button></p></div>
+<div id="codebox" hidden><input id="gcode" maxlength="20" placeholder="輸入兌換碼" autocomplete="off"><button type="button" id="gbtn">兌換</button></div><p id="gmsg" role="status"></p>
 <div id="fb" hidden><h1>💬 意見反饋</h1>
 <p>登記名字：<b id="fbname"></b><br>每採納 1 則送 10000 金幣<br>累計採納 1／10／100 次送稀有稱號</p>
 <textarea id="fbtext" maxlength="200" rows="4" placeholder="想要什麼功能？哪裡有問題？（200 字內）"></textarea>
@@ -1083,7 +1084,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
-['v9.92',['寂滅魔帝全新造型','終焉審判特效升級']],
+['v9.92',['寂滅魔帝全新造型','終焉審判特效升級','服務台新增兌換碼功能','新增專屬稱號「吃虧是福」：成功通關未削弱前的魔帝難度BOSS','「吃虧是福」黑金特效：金色光芒、皇冠、黃金羽翼']],
   ['v9.91',['寂滅魔帝綠圈內不再受火柱和火球傷害','寂滅魔帝削弱：10 萬血，每多 1 人 +20%，最高 20 萬','星星的「能量」改名為「回血」','新增新手引導，服務台可以隨時重看','新增寂滅魔帝和爬塔排行榜','BOSS 排行榜改成按鈕，點一下展開']],
   ['v9.9',['爬塔每 50 層改為特殊 BOSS：燭龍、饕餮、白虎、帝江各有專屬招式與終結技','特殊 BOSS 三段變身；打爆核心可讓它暈眩；擦過子彈累積「覺醒」，傷害與射速提升','通關依受擊次數給 S／A／B 評價，評價越高獎勵越多','爬塔小怪加強：更多、更耐打、攻擊更密','大招傷害設上限：小怪最多扣 30% 血，BOSS 最多 5%','更新紀錄改成一個版本一顆按鈕，點一下展開','新增特殊成就「星穹主宰」：集齊星穹武器、戒指、護甲、靴子，計入全成就','物品欄可預覽星穹裝備和進化條件','更新紀錄的返回鈕移到最上面','大招取消集氣，冷卻 5 秒就能再放，傷害隨攻擊力提升','原本的集氣效果改成大招威力，星星改成回血','新增極高難度 BOSS「寂滅魔帝・終焉」（不限時、通關給 100 強化石）','新品質「星穹究極」：彩色三階的武器、戒指、護甲、靴子可用究極進化石＋1000 強化石＋1000 萬金幣進化','修正打贏 BOSS 後重新開始視窗蓋住掉落提示','宗鑫轉珠傳新增 5、10、20 關成就','新增轉珠傳排行榜，全通關比第 20 關最快時間','新增「宗鑫轉珠傳」20 關：拖珠、連鎖、屬性剋制、角色技能、BOSS 機制','通關獎勵為強化石和通行證經驗，第 10、20 關送突破石']],
   ['v9.8',['動態光影：柔和即時陰影、建築／護欄／車輛投影、隨時間緩慢變化的日照角度','模型精細度：城市建築加屋頂女兒牆／機電箱／店面玻璃，車輛換 clearcoat 烤漆並讓車輪隨速度轉動','載入畫面改顯示實際下載 MB 數、總大小、百分比與檔案數','移除跳台（太擋路），賽道只保留加速帶','資源包整合至 race_assets/（含 hi/ 高解析母檔，約 200MB；一般模式自動載入 4K 立面，流暢模式用 1K）']],
@@ -1529,7 +1530,7 @@ const bricks_=()=>(save.gear.brick||[]).reduce((a,b)=>a+(b||0),0);
 const album=()=>LOOT.filter((l,i)=>topLv(i)>=0).length;
 const topPlus=()=>Math.max(0,...Object.values(save.plus||{}));
 // [代號, 稀有度 0~3, 稱號, 條件, 目前, 目標]
-document.head.insertAdjacentHTML('beforeend','<style>#code{padding:10px;border-radius:8px;border:1px solid #888}</style>');
+document.head.insertAdjacentHTML('beforeend','<style></style>');
 const ACH=[
 ['boom',0,'爆破新手','玩 1 次炸彈貓',()=>stat('boom'),1],
 ['brick',0,'敲磚學徒','打磚塊過 1 關',bricks_,1],
@@ -1610,14 +1611,14 @@ function showAch(){
   });
 }
 $('achbtn').onclick=()=>{$('ach').hidden=false; checkAch(); showAch();};
-$('redeem').onclick=async()=>{
-  const code=$('code').value.trim().toUpperCase(), msg=$('codemsg'), b=$('redeem');
+$('gbtn').onclick=async()=>{
+  const code=$('gcode').value.trim().toUpperCase(), msg=$('gmsg'), b=$('gbtn');
   if(!code||!KEY){msg.textContent=KEY?'請輸入兌換碼':'請先登入'; return;}
   if(!save.codeId){save.codeId=Math.random().toString(36).slice(2,12)+'cd'; store.set(KEY,JSON.stringify(save));}
   b.disabled=true; msg.textContent='兌換中…';
   try{
     const r=await (await fetch(window.RANK_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({op:'code',code,id:save.codeId})})).json();
-    if(r.ok&&r.title==='vip'){save.vip=1; save.title='vip'; checkAch(); store.set(KEY,JSON.stringify(save)); showCoin(); showAch(); $('code').value=''; msg.textContent='兌換成功，已佩戴專屬稱號！';}
+    if(r.ok&&r.title==='vip'){save.vip=1; save.title='vip'; checkAch(); store.set(KEY,JSON.stringify(save)); showCoin(); showAch(); $('gcode').value=''; msg.textContent='兌換成功，已佩戴專屬稱號！';}
     else msg.textContent=r.msg||'兌換失敗（後端可能還沒部署新版本）';
   }catch(e){msg.textContent='連線失敗，請再試一次';}
   b.disabled=false;
@@ -8249,7 +8250,7 @@ const SPOT=[
 SPOT.forEach(s=>{const b=document.createElement('button'); b.type='button'; b.textContent=s[1]+' '+s[0]; b.onclick=()=>{set.hidden=true; if(s[3]!==panel)s[3](); else panel();}; $('golist').appendChild(b);});
 {const b=document.createElement('button'); b.type='button'; b.textContent='📖 新手引導'; b.onclick=()=>{set.hidden=true; guide();}; $('golist').appendChild(b);}
 {const b=document.createElement('button'); b.type='button'; b.textContent='💬 意見反饋'; b.onclick=()=>{set.hidden=true; $('fbbtn').click();}; $('golist').appendChild(b);}
-{const box=$('redeem').parentNode; box.id='codebox'; set.insertBefore(box,$('gfxbtn')); set.insertBefore($('codemsg'),$('gfxbtn'));}
+set.insertBefore($('codebox'),$('gfxbtn')); set.insertBefore($('gmsg'),$('gfxbtn')); $('codebox').hidden=false;
 {const b=document.createElement('button'); b.type='button'; b.textContent='🔮 宗鑫轉珠傳'; b.onclick=()=>{set.hidden=true; PZ.open();}; $('golist').prepend(b);}
 $('hubmenu').onclick=panel;
 $('hubteambtn').onclick=()=>{const t=$('hubteam'); t.hidden=!t.hidden; $('hubteambtn').setAttribute('aria-expanded',!t.hidden);};
@@ -10053,8 +10054,8 @@ background:conic-gradient(from var(--va),transparent,#ffd23fcc 4%,transparent 9%
 @keyframes vipFire{from{text-shadow:0 0 6px #ffb300,0 -2px 8px #ff6a00,-18px 0 0 transparent}to{text-shadow:0 0 10px #fff3a0,0 -6px 14px #ff3d00,0 0 24px #ffb300}}
 @media (prefers-reduced-motion:reduce){.tt.r5.vip,.tt.r5.vip::before,.tt.r5.vip::after{animation:none!important}}
 #codebox{display:flex;gap:8px;justify-content:center;margin:14px auto 4px;max-width:420px}
-#codebox #code{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #ffd23f88;background:#0d1330;color:#ffe9a0;font-weight:700;text-align:center}
-#codebox #redeem{padding:12px 18px;border-radius:12px;border:1px solid #ffd23f;background:linear-gradient(180deg,#ffe27a,#c98a0a);color:#2a1700;font-weight:900}
+#codebox #gcode{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #ffd23f88;background:#0d1330;color:#ffe9a0;font-weight:700;text-align:center}
+#codebox #gbtn{padding:12px 18px;border-radius:12px;border:1px solid #ffd23f;background:linear-gradient(180deg,#ffe27a,#c98a0a);color:#2a1700;font-weight:900}
 </style>
 </body>
 </html>
