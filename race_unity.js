@@ -30,7 +30,7 @@
       productName: 'LingPetRace',
       productVersion: '1.0', autoSyncPersistentDataPath: true
     },
-    bootTimeoutMs: 120000
+    bootTimeoutMs: 240000
   };
 
   function applyLayout(l) {
