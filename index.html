@@ -1053,7 +1053,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
-  ['v9.9',['宗鑫轉珠傳新增 5、10、20 關成就','新增轉珠傳排行榜，全通關比第 20 關最快時間','新增「宗鑫轉珠傳」20 關：拖珠、連鎖、屬性剋制、角色技能、BOSS 機制','通關獎勵為強化石和通行證經驗，第 10、20 關送突破石']],
+  ['v9.9',['修正打贏 BOSS 後重新開始視窗蓋住掉落提示','宗鑫轉珠傳新增 5、10、20 關成就','新增轉珠傳排行榜，全通關比第 20 關最快時間','新增「宗鑫轉珠傳」20 關：拖珠、連鎖、屬性剋制、角色技能、BOSS 機制','通關獎勵為強化石和通行證經驗，第 10、20 關送突破石']],
   ['v9.8',['動態光影：柔和即時陰影、建築／護欄／車輛投影、隨時間緩慢變化的日照角度','模型精細度：城市建築加屋頂女兒牆／機電箱／店面玻璃，車輛換 clearcoat 烤漆並讓車輪隨速度轉動','載入畫面改顯示實際下載 MB 數、總大小、百分比與檔案數','移除跳台（太擋路），賽道只保留加速帶','資源包整合至 race_assets/（含 hi/ 高解析母檔，約 200MB；一般模式自動載入 4K 立面，流暢模式用 1K）']],
   ['v9.7',['賽車改成白天城市街道賽道：晴天 HDRI、城市建築 city.glb、藍黃水泥護欄、人行道與路燈','精簡賽道元素：只留加速帶與跳台（移除氮氣環、禮盒、泥濘、霓虹拱門、隧道、摩天輪、飛船等）','HUD 全面重做：左上時間與賽道名、直式進度條、上方完成度／檔位／時速／TCS／圈數、右上名次榜、雙箭頭玻璃按鍵','資源包升級：4K 柏油、2K 人行道、5 種建築立面、8K 晴天 HDRI 母檔（race_assets/）']],
   ['v9.6',['賽車全面進化：車模、3D 賽道模型（自製 track.glb）與高畫質貼圖改放外部 race_assets/ 資料夾（index.html 從 25.7MB 瘦身到 3.1MB）','賽道加大一倍（起跑直線 168、彎道半徑 86~115），新增小地圖與計時器','新增地標：霓虹光隧道、摩天輪、城市天際線、飛船、熱氣球、維修站大樓、贊助商天橋、球場照明塔','手感重做：低速靈活高速穩定、檔位加速曲線、漂移側滑與摩擦、追尾相機側傾／震動／速度感','後製升級：MSAA、三層輝光、邊緣色差、暗亮部調色、底片顆粒；改用 HDRI 黃昏天空與寫實 PBR 貼圖','修正起步系統首幀負時間造成誤判胎溫過熱的問題']],
@@ -5681,7 +5681,7 @@ if(S.kind==='t'){drawTower(); if(S.warn>0&&!S.over)drawWarn();}
   if(S.flash>0){g.fillStyle='rgba(255,255,255,'+S.flash*2+')'; g.fillRect(0,0,W,H);}
   if(S.kind==='wb'&&!S.over)txt('⏱ '+Math.ceil(60-S.time)+' 秒　傷害 '+Math.floor(S.p[0].dmg||0),W/2,H-12,15,'#fff');
   if(S.over&&S.kind==='wb'){g.fillStyle='rgba(0,0,0,.7)'; g.fillRect(0,0,W,H); const n=Math.floor(S.p[0].dmg||0); txt(S.over===1?'🎉 世界王倒下了！':'⚔️ 出戰結束',W/2,H/2,22); txt('造成 '+n+' 傷害，獲得 '+Math.floor(n/10)+' 金幣',W/2,H/2+40,16); txt('點一下回大廳',W/2,H/2+76,16);}
-  else if(S.over){g.fillStyle='rgba(0,0,0,.7)'; g.fillRect(0,0,W,H); txt(S.over===1?(S.kind==='t'?'🎉 通過第 '+S.floor+' 層':'🎉 打倒 BOSS！💎+'+STONE[S.kind]):(S.kind==='t'?'💀 倒在第 '+S.floor+' 層':'💀 全軍覆沒'),W/2,H/2,22); txt('點一下回大廳',W/2,H/2+40,16); if(S.over===1&&S.kind!=='t'){txt('通關時間 '+S.time.toFixed(1)+' 秒',W/2,H/2+70,16); txt('獲得 '+RAR[got]+'「'+GEAR[gotK].items[got]+'」',W/2,H/2+104,18,['#fff','#c77dff','#ffcc00','hsl('+(performance.now()/4%360)+',100%,65%)'][got]); txt(bonusText(GEAR[gotK].bonus[got]),W/2,H/2+130,15);}}
+  else if(S.over){g.fillStyle='rgba(0,0,0,.7)'; g.fillRect(0,0,W,H); if(S.kind!=='t'&&!roBox.hidden)return; txt(S.over===1?(S.kind==='t'?'🎉 通過第 '+S.floor+' 層':'🎉 打倒 BOSS！💎+'+STONE[S.kind]):(S.kind==='t'?'💀 倒在第 '+S.floor+' 層':'💀 全軍覆沒'),W/2,H/2,22); txt('點一下回大廳',W/2,H/2+40,16); if(S.over===1&&S.kind!=='t'){txt('通關時間 '+S.time.toFixed(1)+' 秒',W/2,H/2+70,16); txt('獲得 '+RAR[got]+'「'+GEAR[gotK].items[got]+'」',W/2,H/2+104,18,['#fff','#c77dff','#ffcc00','hsl('+(performance.now()/4%360)+',100%,65%)'][got]); txt(bonusText(GEAR[gotK].bonus[got]),W/2,H/2+130,15);}}
   if(S.over)damageBoard();
   S.p.forEach(bubble);
 }
@@ -5739,16 +5739,30 @@ function pay(){save.coins-=40; showCoin();}
 // ── BOSS 戰結束「重新開始」：單人即時重開；多人召集＋全員準備 ──
 let rs=null, roMsgT=0;
 const roBox=document.createElement('div'); roBox.id='rover'; roBox.hidden=true;
-roBox.innerHTML='<div class="ro-card"><div class="ro-title">🔄 重新開始</div><div class="ro-sub" role="status"></div><div class="ro-msg" hidden></div><div class="ro-list"></div><div class="ro-btns"><button type="button" id="roMain"></button><button type="button" id="roBack"></button></div></div>';
+roBox.innerHTML='<div class="ro-card"><div class="ro-loot"></div><div class="ro-title">🔄 重新開始</div><div class="ro-sub" role="status"></div><div class="ro-msg" hidden></div><div class="ro-list"></div><div class="ro-btns"><button type="button" id="roMain"></button><button type="button" id="roBack"></button></div></div>';
 $('boss').appendChild(roBox);
 const roT=roBox.querySelector('.ro-title'), roSub=roBox.querySelector('.ro-sub'), roMsgEl=roBox.querySelector('.ro-msg'), roList=roBox.querySelector('.ro-list'), roMain=$('roMain'), roBack=$('roBack');
 function roNotice(t){roMsgEl.textContent=t; roMsgEl.hidden=!t; clearTimeout(roMsgT); if(t)roMsgT=setTimeout(()=>{roMsgEl.hidden=true;},4500);}
 function roHide(){roBox.hidden=true; roMain.onclick=null; roBack.onclick=null;}
 function roReset(){rs=null; roNotice(''); roHide();}
 const roSelf=()=>mode==='host'?0:me;
+// 戰利品放進同一張卡片，避免重新開始視窗蓋住掉落提示
+function roLoot(){
+  const box=roBox.querySelector('.ro-loot'), win=S.over===1; box.textContent='';
+  const add=(cls,text,to=box)=>{const d=document.createElement('div'); d.className=cls; d.textContent=text; to.appendChild(d); return d;};
+  add('ro-title',win?'🎉 打倒 BOSS！':'💀 全軍覆沒');
+  if(win){
+    add('ro-sub','通關時間 '+S.time.toFixed(1)+' 秒　💎+'+STONE[S.kind]);
+    if(GEAR[gotK]?.items[got]){const d=add('ro-drop r'+got,''); add('ro-name','獲得 '+RAR[got]+'「'+GEAR[gotK].items[got]+'」',d); add('ro-bonus',bonusText(GEAR[gotK].bonus[got]),d);}
+  }
+  if(S.p.length>1&&!rs){
+    const total=S.p.reduce((n,p)=>n+(p.dmg||0),0)||1;
+    [...S.p].sort((a,b)=>(b.dmg||0)-(a.dmg||0)).forEach((p,n)=>{const row=add('ro-item',(['🥇','🥈','🥉'][n]||(n+1)+'.')+' '+p.n+(p.rv?'　💖×'+p.rv:'')); const em=document.createElement('em'); em.textContent=(p.dmg||0)+'（'+Math.round((p.dmg||0)*100/total)+'%）'; row.appendChild(em);});
+  }
+}
 function roShowEnd(){
   if(!S||!S.over||S.kind==='t'||S.kind==='wb'){roReset(); return;}
-  rs=null; roBox.hidden=false; roNotice('');
+  rs=null; roBox.hidden=false; roNotice(''); roLoot();
   roT.textContent='🔄 重新開始';
   roSub.textContent=mode==='solo'?'立即重新開一場 BOSS 戰':'向所有隊友發出召集，全員點擊「準備」後開戰';
   roList.textContent='';
@@ -5773,7 +5787,7 @@ function roInitiate(){
 }
 function roRender(){
   if(!rs){roShowEnd(); return;}
-  roBox.hidden=false;
+  roBox.hidden=false; roLoot();
   if(rs.waitingHost){
     roT.textContent='📣 召集隊友'; roSub.textContent='已向房主發出召集，等待房主回應…';
     roList.textContent=''; roMain.className=''; roMain.disabled=true; roMain.textContent='等待房主召集…';
@@ -8965,6 +8979,17 @@ main .row.snd button[aria-pressed="false"]{opacity:.55}
 #rover{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,7,16,.64);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #rover[hidden]{display:none}
 #rover .ro-card{width:100%;max-width:360px;padding:22px 18px 18px;border-radius:22px;text-align:center;background:linear-gradient(172deg,rgba(26,38,74,.95),rgba(8,12,28,.97));border:1px solid rgba(255,214,140,.34);box-shadow:0 28px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.09);animation:v10panel .28s cubic-bezier(.2,.8,.2,1) both}
+#rover .ro-card{max-height:100%;overflow-y:auto;box-sizing:border-box}
+#rover .ro-loot{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,214,140,.24)}
+#rover .ro-loot .ro-sub{margin:0}
+#rover .ro-drop{padding:11px 12px;border-radius:14px;background:var(--card-bg);border:1px solid currentColor;box-shadow:0 0 18px -4px currentColor;color:#fff}
+#rover .ro-drop.r1{color:#c77dff}
+#rover .ro-drop.r2{color:#ffcc00}
+#rover .ro-drop.r3{color:#ff5ca8;animation:rohue 3s linear infinite}
+#rover .ro-name{font-weight:900;font-size:15px}
+#rover .ro-bonus{font-size:12px;color:#eef3ff;margin-top:2px}
+@keyframes rohue{to{filter:hue-rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#rover .ro-drop.r3{animation:none}}
 #rover .ro-title{font:900 24px/1.3 var(--title-font);letter-spacing:.12em;color:#ffe9c0;text-shadow:0 3px 12px rgba(255,170,70,.35)}
 #rover .ro-sub{margin:8px 0 12px;font-size:12.5px;color:#a9b8d8;line-height:1.6}
 #rover .ro-msg{margin:0 0 10px;padding:8px 12px;border-radius:12px;font-size:12px;color:#ffd27a;background:rgba(255,200,110,.09);border:1px solid rgba(255,210,122,.25)}
