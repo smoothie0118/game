@@ -5807,7 +5807,7 @@ function roBroadcast(){
   if(rs.list.every(pid=>rs.ready[pid])){roReset(); conns.forEach(k=>send(k,{t:'rgo'})); start();}
 }
 // 全服排行榜：貼上 Apps Script 的 /exec 網址（部署步驟見接手筆記）
-const RANK_API='https://script.google.com/macros/s/AKfycbyPF7PK9F3kfU8Y5FMrQcuTk7KVC1YyXybqwo4ueJqB9buTR4invV8ZqCmsPB8Xty0/exec'; // v9.0 正式伺服器：全服排行榜、多人配對、玩家榜、世界王
+const RANK_API='https://script.google.com/macros/s/AKfycbx4kzSgQyb66hdu9A7xW62FMBya2AjnMxj9M835DkZJ1DEEeDL3MybsX5WBM0k739S7/exec'; // v9.0 正式伺服器：全服排行榜、多人配對、玩家榜、世界王
 let rankSending=Promise.resolve();
 const RK='boss-rank-v1', KINDS={solo:'單人',r3:'三人房',r10:'十人房',u:'究極'};
 function ranks(){try{return JSON.parse(localStorage.getItem(RK))||{};}catch(e){return {};}}
