@@ -161,11 +161,25 @@ function pz(d){
     return out({ok:true,pz:1,list:list.slice(0,100)});
   }finally{lock.releaseLock();}
 }
+// 兌換碼：在「專案設定＞指令碼屬性」新增 code|兌換碼 = vip，每組只能被一個人使用
+function redeem(d){
+  const code=String(d.code||'');
+  if(!/^[A-Z0-9]{6,20}$/.test(code)||!/^[a-z0-9]{6,20}$/.test(d.id))return out({ok:false,msg:'兌換碼格式不對'});
+  const lock=LockService.getScriptLock(); lock.waitLock(10000);
+  try{
+    const store=PropertiesService.getScriptProperties(), title=store.getProperty('code|'+code), used=store.getProperty('used|'+code);
+    if(!title)return out({ok:false,msg:'沒有這組兌換碼'});
+    if(used&&used!==d.id)return out({ok:false,msg:'這組兌換碼已經被用過了'});
+    store.setProperty('used|'+code,d.id);
+    return out({ok:true,title:title});
+  }finally{lock.releaseLock();}
+}
 function doPost(e){
   const d=JSON.parse(e.postData.contents), time=Number(d.time);
   if(d.op==='sig')return sig(d);
   if(d.op==='fb')return fb(d);
   if(d.op==='wb')return wb(d);
+  if(d.op==='code')return redeem(d);
   if(d.op==='pz')return pz(d);
   if(d.op==='tower'){
     const f=Math.floor(Number(d.floor));
@@ -552,7 +566,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 </div>
 <div id="inv" hidden><h1>物品欄</h1><p id="invtotal" role="status"></p><div id="gear"></div><p><button type="button" id="invclose">返回</button></p></div>
 <div id="daily" hidden><h1>每日簽到</h1><p id="dsum"></p><div id="dgrid"></div><p id="dny" hidden>🎆 12/31 或 1/1 簽到，再送 🪙2027＋💎10 和限定稱號</p><p>連續 7 天拿「風雨無阻」・累計 30 天拿「👑不滅傳說」</p><p><button type="button" id="dclaim">領取今天的獎勵</button> <button type="button" id="dclose">返回</button></p></div>
-<div id="ach" hidden><h1>成就</h1><p id="achsum"></p><div id="achlist"></div><p><button type="button" id="achclose">返回</button></p></div>
+<div id="ach" hidden><h1>成就</h1><p id="achsum"></p><div id="achlist"></div><p><input id="code" maxlength="20" placeholder="輸入兌換碼" autocomplete="off"> <button type="button" id="redeem">兌換</button></p><p id="codemsg" role="status"></p><p><button type="button" id="achclose">返回</button></p></div>
 <div id="fb" hidden><h1>💬 意見反饋</h1>
 <p>登記名字：<b id="fbname"></b><br>每採納 1 則送 10000 金幣<br>累計採納 1／10／100 次送稀有稱號</p>
 <textarea id="fbtext" maxlength="200" rows="4" placeholder="想要什麼功能？哪裡有問題？（200 字內）"></textarea>
@@ -1515,6 +1529,7 @@ const bricks_=()=>(save.gear.brick||[]).reduce((a,b)=>a+(b||0),0);
 const album=()=>LOOT.filter((l,i)=>topLv(i)>=0).length;
 const topPlus=()=>Math.max(0,...Object.values(save.plus||{}));
 // [代號, 稀有度 0~3, 稱號, 條件, 目前, 目標]
+document.head.insertAdjacentHTML('beforeend','<style>#code{padding:10px;border-radius:8px;border:1px solid #888}</style>');
 const ACH=[
 ['boom',0,'爆破新手','玩 1 次炸彈貓',()=>stat('boom'),1],
 ['brick',0,'敲磚學徒','打磚塊過 1 關',bricks_,1],
@@ -1552,6 +1567,7 @@ const ACH=[
 ['pz10',2,'轉珠宗師','宗鑫轉珠傳通過第 10 關',()=>save.pz?.top||0,10],
 ['pz20',3,'墨淵終結者','宗鑫轉珠傳通過第 20 關',()=>save.pz?.top||0,20],
 ['xq3',3,'星穹主宰','集齊星穹究極武器、戒指、護甲、靴子',()=>['solo','r10','r3','brick'].filter(k=>save.ev?.[k+3]).length,4],
+['vip',5,'吃虧是福','兌換碼專屬稱號',()=>save.vip?1:0,1],
 ['all3',3,'宗鑫傳說','完成其他全部 30 個成就',()=>ACH.filter(a=>a[1]<5&&!['all3','ny','ny27'].includes(a[0])&&!a[0].startsWith('h_')&&save.ach?.[a[0]]).length,30],
 // 世界王限定：擊倒後由 wbSync 寫入 save.wbt
 ...[['wbk','世界王討伐','限定：參與並成功討伐世界王'],['wb1','弒神之刃・終焉主宰','限定：討伐成功且傷害第 1 名'],['wb2','深淵崩壞的見證者','限定：討伐成功且傷害第 2 名'],['wb3','災厄餘燼的裁決官','限定：討伐成功且傷害第 3 名']].map(([id,n,d])=>[id,5,n,d,()=>save.wbt?.[id]||0,1]),
@@ -1573,11 +1589,11 @@ function checkAch(){
 }
 function showAch(){
   const box=$('achlist'); box.textContent='';
-  $('achsum').textContent='已完成 '+ACH.filter(a=>save.ach?.[a[0]]).length+' / '+ACH.length;
+  $('achsum').textContent='已完成 '+ACH.filter(a=>save.ach?.[a[0]]).length+' / '+ACH.filter(a=>a[0]!=='vip'||save.ach?.vip).length;
   // 依稀有度分組，限定稱號放最下面；宗鑫傳說排在神話最後
   const group=a=>a[0].startsWith('h_')?5:['ny','ny27'].includes(a[0])||a[1]===5?4:a[1], order=a=>group(a)*10+(a[0]==='all3'?1:0);
   let last=-1;
-  [...ACH].sort((a,b)=>order(a)-order(b)).forEach(a=>{
+  [...ACH].filter(a=>a[0]!=='vip'||save.ach?.vip).sort((a,b)=>order(a)-order(b)).forEach(a=>{
     const [id,r,name,desc,now,goal]=a;
     if(group(a)!==last){last=group(a); const h=document.createElement('h2'); h.textContent=['普通','史詩','傳說','神話','限定','隱藏'][last]; box.appendChild(h);}
     const done=!!save.ach?.[id], d=document.createElement('div');
@@ -1594,6 +1610,18 @@ function showAch(){
   });
 }
 $('achbtn').onclick=()=>{$('ach').hidden=false; checkAch(); showAch();};
+$('redeem').onclick=async()=>{
+  const code=$('code').value.trim().toUpperCase(), msg=$('codemsg'), b=$('redeem');
+  if(!code||!KEY){msg.textContent=KEY?'請輸入兌換碼':'請先登入'; return;}
+  if(!save.codeId){save.codeId=Math.random().toString(36).slice(2,12)+'cd'; store.set(KEY,JSON.stringify(save));}
+  b.disabled=true; msg.textContent='兌換中…';
+  try{
+    const r=await (await fetch(window.RANK_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({op:'code',code,id:save.codeId})})).json();
+    if(r.ok&&r.title==='vip'){save.vip=1; save.title='vip'; checkAch(); store.set(KEY,JSON.stringify(save)); showCoin(); showAch(); $('code').value=''; msg.textContent='兌換成功，已佩戴專屬稱號！';}
+    else msg.textContent=r.msg||'兌換失敗（後端可能還沒部署新版本）';
+  }catch(e){msg.textContent='連線失敗，請再試一次';}
+  b.disabled=false;
+};
 $('achclose').onclick=()=>{$('ach').hidden=true;};
 $('boom').addEventListener('click',()=>{if(KEY){bump('boom'); showCoin();}});
 // ===== 每日任務＋賽季通行證 =====
@@ -5660,6 +5688,20 @@ function judgeOver(){
   g.strokeStyle='#ffd23f'; for(let i=0;i<3;i++){g.lineWidth=10*(1-u); g.beginPath(); g.arc(W/2,370,u*(260+i*70),0,7); g.stroke();}
   g.restore();
 }
+function vipTitle(name,x,y){
+  const T=performance.now()/1000; g.save(); g.translate(x,y-4);
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<12;i++){const a=T*.6+i*.524; g.fillStyle='rgba(255,190,40,'+(.1+.08*Math.sin(T*4+i))+')'; g.beginPath(); g.moveTo(0,0); g.lineTo(Math.cos(a-.09)*70,Math.sin(a-.09)*30); g.lineTo(Math.cos(a+.09)*70,Math.sin(a+.09)*30); g.fill();}
+  g.globalCompositeOperation='source-over';
+  const gold=g.createLinearGradient(-55,-10,55,10), k=(T*.7)%1; [[0,'#a86b00'],[Math.max(0,k-.15),'#e8a317'],[k,'#fffbe0'],[Math.min(1,k+.15),'#e8a317'],[1,'#a86b00']].forEach(c=>gold.addColorStop(...c));
+  const plate=()=>{g.beginPath(); [[-58,0],[-48,-12],[48,-12],[58,0],[48,12],[-48,12]].forEach((p,i)=>g[i?'lineTo':'moveTo'](...p)); g.closePath();};
+  plate(); g.fillStyle='#170800'; g.shadowColor='#ffb300'; g.shadowBlur=14+6*Math.sin(T*3); g.fill(); g.lineWidth=2.5; g.strokeStyle=gold; g.stroke();
+  g.shadowBlur=8; g.fillStyle=gold; g.font='900 15px serif'; g.textAlign='center'; g.fillText(name,0,5);
+  g.shadowBlur=0; dot(0,-14,4,'#ff2a4d'); dot(-1,-15,1.3,'#fff');
+  for(let i=0;i<6;i++){const a=T*1.8+i*1.047, px=Math.cos(a)*68, py=Math.sin(a)*17; dot(px,py,3,'#ffd23f'); dot(px,py,1,'#7a4a00');}
+  for(let i=0;i<7;i++){const u=(T*.6+i/7)%1; dot(Math.sin(i*9)*50,10-u*34,1.8*(1-u),'#fff3a0');}
+  g.restore();
+}
 function drawEx(){
 const now=performance.now()/1000, b=S.b;
 judgeOver();
@@ -6137,7 +6179,8 @@ function cat(p,i){
   }
   if(p.sh&&p.l>0){g.lineWidth=3; g.strokeStyle='#4fc3f7'; g.beginPath(); g.arc(x,y,21,0,7); g.stroke();}
   const a=ACH.find(a=>a[0]===p.tt);
-  if(a&&a[0]==='xq3'){const T=performance.now()/1000; for(let n=0;n<8;n++){const q=T*2+n*.785; dot(x+Math.cos(q)*46,y-32+Math.sin(q)*11,2.4,'hsl('+(n*45+T*120)%360+',100%,70%)');} txt('✦ '+a[2]+' ✦',x,y-28,14,'hsl('+(T*200)%360+',100%,70%)');}
+  if(a&&a[0]==='vip')vipTitle(a[2],x,y-30);
+  else if(a&&a[0]==='xq3'){const T=performance.now()/1000; for(let n=0;n<8;n++){const q=T*2+n*.785; dot(x+Math.cos(q)*46,y-32+Math.sin(q)*11,2.4,'hsl('+(n*45+T*120)%360+',100%,70%)');} txt('✦ '+a[2]+' ✦',x,y-28,14,'hsl('+(T*200)%360+',100%,70%)');}
 else if(a&&a[1]===5)wbTitle(a,x,y-30);
   else if(a&&a[1]===4){
     const T=performance.now()/1000;
@@ -6405,7 +6448,7 @@ function roBroadcast(){
   if(rs.list.every(pid=>rs.ready[pid])){roReset(); conns.forEach(k=>send(k,{t:'rgo'})); start();}
 }
 // 全服排行榜：貼上 Apps Script 的 /exec 網址（部署步驟見接手筆記）
-const RANK_API='https://script.google.com/macros/s/AKfycbx4kzSgQyb66hdu9A7xW62FMBya2AjnMxj9M835DkZJ1DEEeDL3MybsX5WBM0k739S7/exec'; // v9.0 正式伺服器：全服排行榜、多人配對、玩家榜、世界王
+const RANK_API='https://script.google.com/macros/s/AKfycbx4kzSgQyb66hdu9A7xW62FMBya2AjnMxj9M835DkZJ1DEEeDL3MybsX5WBM0k739S7/exec'; window.RANK_API=RANK_API; // v9.0 正式伺服器：全服排行榜、多人配對、玩家榜、世界王
 let rankSending=Promise.resolve();
 const RK='boss-rank-v1', KINDS={solo:'單人',r3:'三人房',r10:'十人房',u:'究極',ex:'寂滅魔帝'};
 function ranks(){try{return JSON.parse(localStorage.getItem(RK))||{};}catch(e){return {};}}
@@ -9982,5 +10025,17 @@ function play(ids,n){
 return {open};
 })();
 </script>
+<style>
+.tt.r5.vip{display:inline-block;position:relative;margin:10px 20px;padding:4px 14px !important;font-size:16px;font-weight:900;letter-spacing:.2em;color:#ffe9a0;
+border:2px solid #ffd23f !important;border-radius:4px !important;text-shadow:0 1px 0 #7a4a00,0 0 8px #ffb300,0 0 18px #ff6a00;
+background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%) 0 0/250% 100%,radial-gradient(circle,#ffe27a 0 1.2px,transparent 2px) 0 0/19px 15px,linear-gradient(180deg,#3a1d00,#0d0500 55%,#2a1200);
+animation:vipSweep 2.2s linear infinite,vipGlow 1.4s ease-in-out infinite alternate}
+.tt.r5.vip::before,.tt.r5.vip::after{content:'\2756';position:absolute;top:50%;margin-top:-.8em;font-size:17px;line-height:1.6;color:#ffd23f;text-shadow:0 0 8px #ff8a00,0 0 16px #ffd23f;animation:vipStar 1.2s ease-in-out infinite alternate}
+.tt.r5.vip::before{left:-21px}.tt.r5.vip::after{right:-21px;animation-delay:.6s}
+@keyframes vipSweep{from{background-position:150% 0,0 30px,0 0}to{background-position:-100% 0,0 0,0 0}}
+@keyframes vipGlow{from{box-shadow:0 0 6px #ffb300,0 0 0 3px #1a0a00,0 0 0 4px #b8860b}to{box-shadow:0 0 22px #ffcf33,0 0 0 3px #1a0a00,0 0 0 4px #fff0a0}}
+@keyframes vipStar{from{transform:scale(.7) rotate(0)}to{transform:scale(1.25) rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.tt.r5.vip,.tt.r5.vip::before,.tt.r5.vip::after{animation:none!important}}
+</style>
 </body>
 </html>
