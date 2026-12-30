@@ -160,7 +160,7 @@
       '#unityrace .ur-ctl .vmap{position:absolute;left:10px;top:calc(110px + env(safe-area-inset-top,0px));width:104px;height:104px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:radial-gradient(circle at 50% 40%,rgba(28,34,48,.55),rgba(8,10,16,.72));box-shadow:0 6px 16px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}' +
       '#unityrace .ur-ctl .vmap{overflow:hidden!important;border-radius:50%!important;background:radial-gradient(circle at 50% 40%,rgba(28,34,48,.6),rgba(8,10,16,.78))!important}' +
       '#unityrace .ur-ctl .vmap canvas{width:100%;height:100%;display:block;border-radius:50%!important;background:transparent!important}' +
-      '#unityrace .ur-ctl .dtime{position:absolute;right:12px;top:calc(148px + env(safe-area-inset-top,0px));font:900 15px/1.2 system-ui;color:#7dffb2;text-shadow:0 0 8px rgba(50,255,130,.85),0 1px 3px #000;opacity:0;transition:opacity .15s;white-space:nowrap}' +
+      '#unityrace .ur-ctl .dtime{position:absolute;right:12px;top:calc(196px + env(safe-area-inset-top,0px));font:900 15px/1.2 system-ui;color:#7dffb2;text-shadow:0 0 8px rgba(50,255,130,.85),0 1px 3px #000;opacity:0;transition:opacity .15s;white-space:nowrap}' +
       '#unityrace .ur-ctl .dtime.on{opacity:1}' +
       '#unityrace .ur-ctl .dtime.red{color:#ff8a8a;text-shadow:0 0 8px rgba(255,80,80,.85),0 1px 3px #000}' +
       '#unityrace .ur-ctl .dang{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(44vw,330px);z-index:43;pointer-events:none;text-align:center;font-family:system-ui;opacity:.5;transition:opacity .2s}' +
@@ -232,7 +232,7 @@
       '#unityrace .ur-ctl .dbar{top:calc(42px + env(safe-area-inset-top,0px));width:150px}' +
       '#unityrace .ur-ctl .tr{top:calc(6px + env(safe-area-inset-top,0px));right:100px}' +
       '#unityrace .ur-ctl .banner{top:calc(56px + env(safe-area-inset-top,0px))}' +
-      '#unityrace .ur-ctl .dtime{top:calc(82px + env(safe-area-inset-top,0px))}' +
+      '#unityrace .ur-ctl .dtime{top:calc(150px + env(safe-area-inset-top,0px))}' +
       '#unityrace .ur-ctl .vmap{top:calc(70px + env(safe-area-inset-top,0px));width:92px;height:92px}' +
       '#unityrace .ur-ctl .start{top:calc(84px + env(safe-area-inset-top,0px));bottom:auto}' +
       '#unityrace .ur-ctl .lc,#unityrace .ur-ctl .rc{transform:scale(1.03);transform-origin:bottom left}' +
