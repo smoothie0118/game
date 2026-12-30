@@ -7498,6 +7498,7 @@ const stats=()=>{
 const radar=v=>{const P=(i,r)=>[100+Math.sin(i*Math.PI/3)*r,90-Math.cos(i*Math.PI/3)*r], poly=f=>STAT.map((n,i)=>P(i,f(i)).join()).join(' ');
   return '<svg viewBox="0 0 200 180" width="100%">'+[25,50,70,86].map(r=>'<polygon fill="none" stroke="#ffe6b022" stroke-width="1" points="'+poly(()=>r)+'"/>').join('')+'<polygon fill="url(#rgRadar)" stroke="#ffd27a" stroke-width="2" points="'+poly(i=>v[i]*.86)+'"/>'+'<defs><linearGradient id="rgRadar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".65"/><stop offset="1" stop-color="#4fe3c1" stop-opacity=".35"/></linearGradient></defs>'+STAT.map((n,i)=>{const [x,y]=P(i,84); return '<text x="'+x+'" y="'+(y+4)+'" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">'+n+' <tspan fill="#ffd27a">'+v[i]+'</tspan></text>';}).join('')+'</svg>';};
 const syncUnityTune=()=>{try{if(window.UnityRace&&UnityRace.applyCarTune){const c=save.car||{}; UnityRace.applyCarTune(c.paint||'default', stats());}}catch(e){}};
+const syncUnityGfx=()=>{try{if(window.UnityRace&&UnityRace.updateSettings){const g=(save.car&&save.car.gfx)||{}; UnityRace.updateSettings({quality:g.quality||'high',weather:g.weather||'clear',camera:g.camera||'chase',volume:1,shadows:true});}}catch(e){}};
 const detailSpecs=v=>[
   ['極速','<b>'+Math.round(180+v[0]*1.6)+'</b> km/h','直線尾速；越高轉向越沉'],
   ['0–100 加速','<b>'+(11.8-v[1]*.052).toFixed(1)+'</b> 秒','起步與出彎爆發力'],
@@ -7512,6 +7513,7 @@ const garage=L=>{
   const c=save.car||(save.car={}), model=CARS.find(x=>x[0]===(c.model||c.paint))||CARS[0];
   const color=COLORS.find(x=>x[0]===c.paint)||COLORS.find(x=>x[0]===model[0])||COLORS[0];
   const v=stats(), used=budgetSum(v);
+  const gfx=(c.gfx&&typeof c.gfx==='object')?c.gfx:{};
   const wrap=document.createElement('div'); wrap.className='rg3';
   wrap.innerHTML=
     '<div class="rg3-top"><div class="rg3-brand"><i class="rg-flag"></i><b>靈寵競速 · 車庫</b><small>v9.95 城市街道賽</small></div>'+
@@ -7543,6 +7545,11 @@ const garage=L=>{
         '<div class="rg-budget"><i style="width:'+(used/BUDGET*100).toFixed(1)+'%"></i></div>'+
         '<div class="rg-sliders">'+STAT.map((nm,i)=>'<label class="rg-sl"><span>'+nm+'</span><input type="range" min="'+MIN_STAT+'" max="'+MAX_STAT+'" step="1" value="'+v[i]+'" data-stat="'+i+'"><b class="rg-num" data-num="'+i+'">'+v[i]+'</b></label>').join('')+
       '</div></div>'+
+      '<div class="rg3-block rg3-gfx"><h3>🌤️ 畫面與環境</h3>'+
+        '<div class="rg-gfx-row"><span>畫質</span><div class="rg-pills" data-g="quality">'+[['low','流暢'],['medium','均衡'],['high','精緻']].map(x=>'<button type="button" class="rg-pill'+((gfx.quality||'high')===x[0]?' on':'')+'" data-g="quality" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>'+
+        '<div class="rg-gfx-row"><span>天氣</span><div class="rg-pills" data-g="weather">'+[['clear','晴天'],['cloudy','陰天'],['sunset','黃昏'],['night','夜晚'],['rain','雨天']].map(x=>'<button type="button" class="rg-pill'+((gfx.weather||'clear')===x[0]?' on':'')+'" data-g="weather" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>'+
+        '<div class="rg-gfx-row"><span>視角</span><div class="rg-pills" data-g="camera">'+[['chase','追尾'],['hood','引擎蓋'],['cockpit','駕駛艙']].map(x=>'<button type="button" class="rg-pill'+((gfx.camera||'chase')===x[0]?' on':'')+'" data-g="camera" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>'+
+      '</div>'+
       '<button type="button" class="rg3-go">🏁 開賽</button>'+
       '<div class="rg3-attr">賽車模型：Lamborghini Terzo Millennio by SDC PERFORMANCE（sketchfab.com/3Duae）・CC BY-NC 4.0</div>'+
     '</section></div></div>';
@@ -7560,6 +7567,7 @@ const garage=L=>{
   wrap.querySelectorAll('.rg3-car').forEach(b=>b.onclick=()=>{c.model=b.dataset.model; c.paint=b.dataset.model; store1(); syncUnityTune(); rerender();});
   wrap.querySelectorAll('.rg3-swatch').forEach(b=>b.onclick=()=>{c.paint=b.dataset.color; store1(); syncUnityTune(); rerender();});
   wrap.querySelectorAll('.rg3-preset').forEach(b=>b.onclick=()=>{const p=PRESETS.find(x=>x[0]===b.dataset.preset); if(!p)return; c.tune=clampTune(p[2].slice()); store1(); syncUnityTune(); rerender();});
+  wrap.querySelectorAll('.rg-pill').forEach(b=>b.onclick=()=>{c.gfx=c.gfx||{}; c.gfx[b.dataset.g]=b.dataset.v; store1(); syncUnityGfx(); rerender();});
   wrap.querySelectorAll('input[data-stat]').forEach(inp=>inp.oninput=()=>{
     let t=stats(), i=+inp.dataset.stat; t[i]=+inp.value; t=clampTune(t,i); c.tune=t; store1();
     wrap.querySelectorAll('input[data-stat]').forEach(el=>el.value=t[+el.dataset.stat]);
@@ -7582,7 +7590,7 @@ const rquit=()=>{rrReset();};
 const startUnityRace=(list)=>{
   // Unity 回傳 RaceFinished 時累計每日任務「賽車完賽」(rfin) 並立即存檔、刷新任務介面
   const onRaceFinished=()=>{try{if(KEY){bump('rfin'); keep(); if(typeof showDaily==='function')showDaily();}}catch(e){}};
-  if(window.UnityRace){syncUnityTune(); window.UnityRace.start(list,function(){q(rbox,'p').textContent='Unity 賽車模組載入失敗，請重新整理頁面再試';},{onExit:rmenu,onFinished:onRaceFinished,player:{id:myId,name:myName(),pet:myPet()[0],level:myPet()[1]}});}
+  if(window.UnityRace){syncUnityTune(); const gf=(save.car&&save.car.gfx)||{}; window.UnityRace.start(list,function(){q(rbox,'p').textContent='Unity 賽車模組載入失敗，請重新整理頁面再試';},{onExit:rmenu,onFinished:onRaceFinished,quality:gf.quality||'high',weather:gf.weather||'clear',camera:gf.camera||'chase',shadows:true,volume:1,player:{id:myId,name:myName(),pet:myPet()[0],level:myPet()[1]}});}
   else q(rbox,'p').textContent='Unity 賽車模組尚未載入，請確認 unity/Build/ 已正確部署';
 };
 const onRace=d=>{
@@ -9724,6 +9732,7 @@ background:conic-gradient(from var(--va),transparent,#ffd23fcc 4%,transparent 9%
 .rg-sl span{width:32px;flex-shrink:0}
 .rg-sl input[type=range]{flex:1;min-width:0;height:5px;accent-color:#ffd27a;cursor:pointer}
 .rg-sl b{width:26px;text-align:right;color:#ffd27a;font:800 11px/1.2 ui-monospace,Menlo,monospace}
+.rg3-gfx{padding-bottom:7px!important}.rg-gfx-row{display:flex;align-items:center;gap:6px;margin:4px 0}.rg-gfx-row>span{width:30px;flex:none;font:700 10px/1.2 system-ui;color:#9fb0cf}.rg-pills{display:flex;gap:3px;flex:1;min-width:0}.rg-pill{flex:1;min-width:0;padding:4px 0;border-radius:6px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cfe0ff;font:700 10px/1.2 system-ui;cursor:pointer;white-space:nowrap;transition:.15s}.rg-pill:hover{background:rgba(255,255,255,.12)}.rg-pill.on{background:linear-gradient(180deg,#ffd27a,#e0a030);color:#20180a;border-color:#ffd27a;box-shadow:0 2px 8px rgba(255,190,80,.35)}
 #race.race-garage .rg3-go{width:100%;padding:12px 10px!important;border-radius:13px!important;border:1px solid #ffe08a!important;background:linear-gradient(180deg,#ffe48c,#dfa020)!important;color:#2a1800!important;font:900 17px/1.2 system-ui!important;letter-spacing:2px;box-shadow:0 8px 24px rgba(255,180,50,.35),inset 0 1px 0 rgba(255,255,255,.7)!important;margin:0!important}
 .rg3-attr{font:600 9px/1.35 system-ui;color:#8596b8;text-align:center}
 @media(max-width:900px),(orientation:portrait){

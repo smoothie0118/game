@@ -58,6 +58,12 @@
   var lastTune = null;
   var resultBox = null;
   var opts = null;          // { onExit, player }
+  var CAM_LABELS = { chase: '追尾', hood: '引擎蓋', cockpit: '駕駛艙' };
+  var gfxSettings = { quality: 'high', weather: 'clear', volume: 1, shadows: true, camera: 'chase' };
+  function pushSettings() {
+    if (!inst) return false;
+    return send({ type: 'UpdateSettings', settings: { quality: gfxSettings.quality, weather: gfxSettings.weather, volume: gfxSettings.volume, shadows: gfxSettings.shadows !== false, camera: gfxSettings.camera || 'chase' } });
+  }
   var pendingStart = null;  // StartRace payload（等 Unity Ready 後送出）
   var fallbackFn = null;
   var dataTotal = 0;
@@ -157,6 +163,32 @@
       '#unityrace .ur-ctl .dtime{position:absolute;right:12px;top:calc(148px + env(safe-area-inset-top,0px));font:900 15px/1.2 system-ui;color:#7dffb2;text-shadow:0 0 8px rgba(50,255,130,.85),0 1px 3px #000;opacity:0;transition:opacity .15s;white-space:nowrap}' +
       '#unityrace .ur-ctl .dtime.on{opacity:1}' +
       '#unityrace .ur-ctl .dtime.red{color:#ff8a8a;text-shadow:0 0 8px rgba(255,80,80,.85),0 1px 3px #000}' +
+      '#unityrace .ur-ctl .dang{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(44vw,330px);z-index:43;pointer-events:none;text-align:center;font-family:system-ui;opacity:.5;transition:opacity .2s}' +
+      '#unityrace .ur-ctl .dang.on{opacity:1}' +
+      '#unityrace .ur-ctl .dang-track{position:relative;height:12px;border-radius:7px;background:linear-gradient(90deg,rgba(255,60,60,.3),rgba(255,210,120,.14) 30%,rgba(60,220,130,.2) 50%,rgba(255,210,120,.14) 70%,rgba(255,60,60,.3));border:1px solid rgba(255,255,255,.28);box-shadow:0 3px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15)}' +
+      '#unityrace .ur-ctl .dang .z{position:absolute;top:0;height:100%;border-radius:5px}' +
+      '#unityrace .ur-ctl .dang .z.gl{left:33.33%;width:12.22%;background:linear-gradient(180deg,#5cff9a,#1fbf62);box-shadow:0 0 8px rgba(60,255,140,.55)}' +
+      '#unityrace .ur-ctl .dang .z.gr{left:54.44%;width:12.22%;background:linear-gradient(180deg,#5cff9a,#1fbf62);box-shadow:0 0 8px rgba(60,255,140,.55)}' +
+      '#unityrace .ur-ctl .dang .z.rl{left:0;width:31.11%;background:linear-gradient(180deg,#ff6b5e,#c91f1f);box-shadow:0 0 8px rgba(255,70,60,.55)}' +
+      '#unityrace .ur-ctl .dang .z.rr{left:68.89%;width:31.11%;background:linear-gradient(180deg,#ff6b5e,#c91f1f);box-shadow:0 0 8px rgba(255,70,60,.55)}' +
+      '#unityrace .ur-ctl .dang .mk{position:absolute;top:-6px;left:50%;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff,0 0 14px rgba(255,255,255,.8);transition:left .07s linear,background .12s}' +
+      '#unityrace .ur-ctl .dang.green .mk{background:#8dffb8;box-shadow:0 0 10px #3dff8a,0 0 18px rgba(60,255,140,.6)}' +
+      '#unityrace .ur-ctl .dang.red .mk{background:#ff7a6e;box-shadow:0 0 12px #ff3b30,0 0 20px rgba(255,60,50,.7)}' +
+      '#unityrace .ur-ctl .dang.pen .mk{background:#ffd27a;box-shadow:0 0 14px #ff5a3c,0 0 22px rgba(255,90,60,.8)}' +
+      '#unityrace .ur-ctl .dang.red .dang-track{animation:dangPulse .42s infinite alternate}' +
+      '@keyframes dangPulse{from{box-shadow:0 0 8px rgba(255,60,50,.45)}to{box-shadow:0 0 20px rgba(255,60,50,.95)}}' +
+      '#unityrace .ur-ctl .dang-info{margin-top:4px;display:flex;justify-content:center;gap:8px;align-items:baseline;font:800 11px/1.2 system-ui;text-shadow:0 1px 3px #000}' +
+      '#unityrace .ur-ctl .dang-info .ds{color:#cfe0ff;letter-spacing:.5px}' +
+      '#unityrace .ur-ctl .dang.green .ds{color:#7dffb2}' +
+      '#unityrace .ur-ctl .dang.red .ds{color:#ff8a8a}' +
+      '#unityrace .ur-ctl .dang.pen .ds{color:#ffd27a}' +
+      '#unityrace .ur-ctl .dang-info .dg{font:800 12px ui-monospace,Menlo,monospace;color:#fff}' +
+      '#unityrace .ur-ctl .dang-info .dr{color:#ff9a90;font:800 11px ui-monospace,Menlo,monospace}' +
+      '#unityrace .ur-ctl .dang-pen{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:6px;display:none;align-items:center;gap:6px;padding:3px 10px;border-radius:8px;background:rgba(40,6,6,.92);border:1px solid #ff5a4a;color:#ffd6d0;font:800 12px/1.2 system-ui;white-space:nowrap;box-shadow:0 0 16px rgba(255,60,40,.6)}' +
+      '#unityrace .ur-ctl .dang.pen .dang-pen{display:flex}' +
+      '#unityrace .ur-ctl .dang-pen i{position:absolute;left:0;bottom:0;height:2px;background:#ff5a4a;width:100%;border-radius:0 0 8px 8px}' +
+      '#unityrace .ur-ctl .dang-pen span{font:800 11px ui-monospace,Menlo,monospace;color:#fff}' +
+      '@media (max-height:430px){#unityrace .ur-ctl .dang{bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(40vw,250px)}}' +
       '#unityrace .ur-ctl .banner{position:absolute;left:50%;top:calc(126px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:4px 14px;border-radius:6px;background:rgba(6,10,18,.88);border:1px solid rgba(255,255,255,.18);font:800 13px/1.3 system-ui;color:#fff;white-space:nowrap;opacity:0;transition:opacity .15s;box-shadow:0 3px 10px rgba(0,0,0,.4)}' +
       '#unityrace .ur-ctl .banner.on{opacity:1}' +
       '#unityrace .ur-ctl .start{position:absolute;left:50%;bottom:calc(266px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(250px,66vw);padding:7px 11px 8px;border-radius:12px;background:rgba(6,10,20,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);opacity:0;transition:opacity .15s}' +
@@ -229,14 +261,16 @@
     var est = document.createElement('style');
     est.id = 'unityrace-edit-css';
     est.textContent =
-      '#unityrace.ur-edit .tl,#unityrace.ur-edit .tc,#unityrace.ur-edit .tr,#unityrace.ur-edit .vmap,#unityrace.ur-edit .dbar,#unityrace.ur-edit .banner,#unityrace.ur-edit .dtime,#unityrace.ur-edit .start{opacity:.22!important}' +
+      '#unityrace.ur-edit .tl,#unityrace.ur-edit .tc,#unityrace.ur-edit .tr,#unityrace.ur-edit .vmap,#unityrace.ur-edit .dbar,#unityrace.ur-edit .banner,#unityrace.ur-edit .dtime,#unityrace.ur-edit .start,#unityrace.ur-edit .dang{opacity:.22!important}' +
       '#unityrace.ur-custom .lc,#unityrace.ur-custom .rc,#unityrace.ur-edit .lc,#unityrace.ur-edit .rc{transform:none!important}' +
       '#unityrace.ur-edit{background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 28px),#0a1020}' +
       '#unityrace.ur-edit .ur-btn,#unityrace.ur-edit .ur-exit{outline:2px dashed rgba(255,210,122,.85)!important;outline-offset:2px;opacity:.92!important;cursor:move;touch-action:none!important;z-index:44}' +
       '#unityrace.ur-edit .ur-btn .ur-rsz,#unityrace.ur-edit .ur-exit .ur-rsz{display:block;position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:6px 0 12px 0;background:linear-gradient(135deg,#ffd27a,#e09010);box-shadow:0 0 10px rgba(255,200,90,.7);cursor:nwse-resize;z-index:6}' +
       '#unityrace.ur-edit .ur-exit{border-radius:14px!important;padding:0 12px!important;display:flex;align-items:center;justify-content:center}' +
-      '#unityrace.ur-edit .ur-gear{display:none!important}' +
+      '#unityrace.ur-edit .ur-gear,#unityrace.ur-edit .ur-cam{display:none!important}' +
       '#unityrace .ur-gear{position:absolute;right:82px;top:calc(10px + env(safe-area-inset-top,0px));z-index:45;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,24,.55);color:#ffd27a;font:800 16px/1 system-ui;cursor:pointer;touch-action:manipulation}' +
+      '#unityrace .ur-cam{position:absolute;right:122px;top:calc(10px + env(safe-area-inset-top,0px));z-index:45;height:34px;padding:0 11px;border-radius:17px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,24,.55);color:#bfe9ff;font:800 12px/1 system-ui;cursor:pointer;touch-action:manipulation;white-space:nowrap}' +
+      '#unityrace .ur-cam:active{transform:scale(.95)}' +
       '#unityrace .ur-editbar{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,210,122,.5);background:rgba(8,12,22,.92);color:#dbe6ff;font:700 11px/1.3 system-ui;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5)}' +
       '#unityrace .ur-editbar button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,210,122,.55);background:rgba(255,210,122,.18);color:#ffe6b0;font:800 11px system-ui;cursor:pointer;touch-action:manipulation}' +
       '#unityrace .ur-editbar button:active{transform:scale(.95)}';
@@ -268,6 +302,17 @@
     gear.className = 'ur-gear'; gear.type = 'button'; gear.textContent = '⚙';
     gear.title = '自訂按鍵位置與大小'; gear.setAttribute('aria-label', '自訂按鍵');
     gear.onclick = function () { editControls(true); };
+    var camBtn = document.createElement('button');
+    camBtn.className = 'ur-cam'; camBtn.type = 'button';
+    camBtn.textContent = '🎥 ' + (CAM_LABELS[gfxSettings.camera] || '追尾');
+    camBtn.title = '切換視角（追尾／引擎蓋／駕駛艙，也可按 C 鍵）';
+    camBtn.onclick = function () {
+      var order = ['chase', 'hood', 'cockpit'];
+      var idx = order.indexOf(gfxSettings.camera || 'chase');
+      gfxSettings.camera = order[(idx + 1) % order.length];
+      camBtn.textContent = '🎥 ' + (CAM_LABELS[gfxSettings.camera] || '追尾');
+      pushSettings();
+    };
 
     // 控制層（HTML/SVG 圖示按鈕 + 多指 Pointer Events）
     ctl = document.createElement('div');
@@ -281,6 +326,7 @@
       '<div class="dtime"></div>' +
       '<div class="banner"></div>' +
       '<div class="start"><div class="bar"><i class="zone"></i><b class="fill"></b></div><div class="txt">按住油門蓄力，綠區鬆開＝完美起步</div></div>' +
+      '<div class="dang"><div class="dang-pen"><i></i><b>紅飄懲罰</b><span></span></div><div class="dang-track"><i class="z rl"></i><i class="z gl"></i><i class="z gr"></i><i class="z rr"></i><b class="mk"></b></div><div class="dang-info"><b class="ds">NORMAL</b><span class="dg">0°</span><span class="dr"></span></div></div>' +
       '<div class="lc">' +
       '<button type="button" class="ur-btn steer l" data-k="left" aria-label="左轉">' + ICON.left + '</button>' +
       '<button type="button" class="ur-btn steer r" data-k="right" aria-label="右轉">' + ICON.right + '</button>' +
@@ -310,6 +356,7 @@
     container.appendChild(ui);
     container.appendChild(btn);
     container.appendChild(gear);
+    container.appendChild(camBtn);
     host.appendChild(container);
     return container;
   }
@@ -656,7 +703,7 @@
         hideLoading();
         if (opts && opts.player) send({ type: 'SetPlayer', player: opts.player });
         if (lastTune) send(lastTune);
-        send({ type: 'UpdateSettings', settings: { quality: (opts && opts.quality) || 'high', weather: (opts && opts.weather) || 'clear', volume: 1, shadows: true } });
+        pushSettings();
         if (pendingStart) { var p = pendingStart; pendingStart = null; send(p); }
         break;
       case 'LoadingProgress':
@@ -765,19 +812,42 @@
     set('.tc-lap', lap + '/' + totalLaps);
     set('.rk-n', String(t.rank || 1)); set('.rk-t', '/' + (t.carCount || 4));
 
-    // 漂移集氣條＋維持漂移秒數（參考圖1／圖3）
-    var tier = t.driftTier || 0;
+    // 漂移角度條（綠飄／紅飄／紅飄懲罰）＋集氣條＋維持漂移秒數
+    var dst = t.driftState || 0; // 0 NORMAL 1 GREEN 2 RED 3 PENALTY 4 RECOVERY
+    var sa = Math.max(-90, Math.min(90, t.driftSigned || 0));
+    var dang = q('.dang');
+    if (dang) {
+      var mk = dang.querySelector('.mk'); if (mk) mk.style.left = (50 + sa / 90 * 50).toFixed(1) + '%';
+      dang.classList.toggle('on', dst !== 0 || Math.abs(sa) > 1.2);
+      dang.classList.toggle('green', dst === 1);
+      dang.classList.toggle('red', dst === 2);
+      dang.classList.toggle('pen', dst === 3);
+      var ds = dang.querySelector('.ds'), dg = dang.querySelector('.dg'), dr = dang.querySelector('.dr');
+      if (ds) ds.textContent = dst === 1 ? '綠飄' : dst === 2 ? '紅飄' : dst === 3 ? '紅飄懲罰' : dst === 4 ? '恢復中' : 'NORMAL';
+      if (dg) dg.textContent = Math.round(Math.abs(sa)) + '°';
+      if (dr) dr.textContent = dst === 2 ? ('紅飄 ' + (t.redTime || 0).toFixed(2) + ' / 2.00s') : '';
+      var pen = dang.querySelector('.dang-pen');
+      if (pen) {
+        var pi = pen.querySelector('i'), ps = pen.querySelector('span');
+        var ptotal = t.penaltyTotal || 2, premain = t.penaltyRemain || 0;
+        if (pi) pi.style.width = Math.max(0, Math.min(100, premain / ptotal * 100)) + '%';
+        if (ps) ps.textContent = premain > 0 ? premain.toFixed(1) + 's' : '';
+      }
+    }
+    var tier = dst === 1 ? 1 : (dst === 2 || dst === 3 ? 2 : (t.driftTier || 0));
     var dbar = q('.dbar');
     if (dbar) {
       dbar.classList.toggle('red', tier === 2);
       var df = dbar.querySelector('i'); if (df) df.style.width = Math.max(0, Math.min(100, t.gas || 0)) + '%';
-      var dl = dbar.querySelector('span'); if (dl) dl.textContent = tier === 2 ? '紅飄' : (tier === 1 ? '綠飄' : 'OFF');
+      var dl = dbar.querySelector('span'); if (dl) dl.textContent = dst === 3 ? '懲罰' : (tier === 2 ? '紅飄' : (tier === 1 ? '綠飄' : 'OFF'));
     }
     var dtEl = q('.dtime');
     if (dtEl) {
-      var dtOn = tier > 0 && (t.driftHeld || 0) > 0.1;
-      dtEl.classList.toggle('on', dtOn); dtEl.classList.toggle('red', tier === 2);
-      if (dtOn) dtEl.textContent = '維持漂移 ' + (t.driftHeld || 0).toFixed(2) + ' 秒';
+      var dtOn = dst === 1 || dst === 2 || dst === 3;
+      dtEl.classList.toggle('on', dtOn); dtEl.classList.toggle('red', dst === 2 || dst === 3);
+      if (dst === 3) dtEl.textContent = '紅飄懲罰 ' + (t.penaltyRemain || 0).toFixed(1) + ' 秒';
+      else if (dst === 2) dtEl.textContent = '紅飄 ' + (t.redTime || 0).toFixed(2) + ' / 2.00 秒';
+      else if (dst === 1) dtEl.textContent = '維持漂移 ' + (t.driftHeld || 0).toFixed(2) + ' 秒';
       else dtEl.textContent = '';
     }
     var bn = q('.banner');
@@ -898,6 +968,12 @@
 
   function start(list, fallback, options) {
     opts = options || {};
+    if (opts.quality) gfxSettings.quality = opts.quality;
+    if (opts.weather) gfxSettings.weather = opts.weather;
+    if (opts.camera) gfxSettings.camera = opts.camera;
+    if (opts.volume !== undefined) gfxSettings.volume = opts.volume;
+    if (opts.shadows !== undefined) gfxSettings.shadows = opts.shadows;
+    if (container) { var cb = container.querySelector('.ur-cam'); if (cb) cb.textContent = '🎥 ' + (CAM_LABELS[gfxSettings.camera] || '追尾'); }
     fallbackFn = fallback;
     var my = ++session;
     lastStart = {
@@ -952,7 +1028,18 @@
     selectCar: function (id) { return send({ type: 'SelectCar', id: id }); },
     applyCarTune: applyCarTune,
     selectTrack: function (track) { return send({ type: 'SelectTrack', track: track }); },
-    updateSettings: function (settings) { return send({ type: 'UpdateSettings', settings: settings || {} }); },
+    updateSettings: function (settings) {
+      if (settings) {
+        if (settings.quality) gfxSettings.quality = settings.quality;
+        if (settings.weather) gfxSettings.weather = settings.weather;
+        if (settings.camera) gfxSettings.camera = settings.camera;
+        if (settings.volume !== undefined) gfxSettings.volume = settings.volume;
+        if (settings.shadows !== undefined) gfxSettings.shadows = settings.shadows;
+        if (container) { var cb = container.querySelector('.ur-cam'); if (cb) cb.textContent = '🎥 ' + (CAM_LABELS[gfxSettings.camera] || '追尾'); }
+      }
+      return pushSettings();
+    },
+    getSettings: function () { return { quality: gfxSettings.quality, weather: gfxSettings.weather, camera: gfxSettings.camera, shadows: gfxSettings.shadows, volume: gfxSettings.volume }; },
     isLoaded: function () { return !!inst; },
     isReady: function () { return ready; },
     getState: function () { return state; },
