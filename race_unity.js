@@ -54,6 +54,9 @@
   var bootPromise = null;   // 進行中的載入
   var container = null, canvas = null, ui = null, ctl = null;
   var ready = false;
+  var lastStart = null;
+  var lastTune = null;
+  var resultBox = null;
   var opts = null;          // { onExit, player }
   var pendingStart = null;  // StartRace payload（等 Unity Ready 後送出）
   var fallbackFn = null;
@@ -64,15 +67,40 @@
   var parked = null;        // 載入中被取消的容器（先隱藏保留 canvas，等 Unity 初始化完成再 Quit 並移除，避免對已移除 canvas 操作造成錯誤）
   var keys = { left: false, right: false, gas: false, brake: false, drift: false, nitro: false };
 
+  // ── 按鍵回饋音（WebAudio 即時合成，pointerdown 為使用者手勢可直接播音）──
+  var actx = null;
+  function tick(kind) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime;
+      var f = kind === 'nitro' ? 560 : kind === 'drift' ? 330 : kind === 'gas' ? 250 : kind === 'brake' ? 170 : 430;
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * 1.45, t + 0.045);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.075, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + 0.08);
+    } catch (e) { }
+  }
+
   // ── 圖示（精細 SVG，不用文字按鈕）──
   var ICON = {
-    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 5.4 6.6 12l6.6 6.6"/><path d="M19.4 5.4 12.8 12l6.6 6.6" opacity=".5"/></svg>',
-    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 5.4 17.4 12l-6.6 6.6"/><path d="M4.6 5.4 11.2 12l-6.6 6.6" opacity=".5"/></svg>',
-    gas: '<svg viewBox="0 0 24 24"><path d="M9.3 3.1h5.4c1.15 0 2.05.85 2.15 1.95l1.1 12.75c.13 1.55-1.05 2.9-2.6 2.9H8.65c-1.55 0-2.73-1.35-2.6-2.9L7.15 5.05C7.25 3.95 8.15 3.1 9.3 3.1z" fill="currentColor"/><path d="M9.1 8.1h5.8M9.6 11.7h4.8M10.1 15.3h3.8" stroke="#231605" stroke-width="1.55" stroke-linecap="round"/><path d="M19.3 8.2l1.5-1.6M19.7 12h2M19.3 15.8l1.5 1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg>',
-    brake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2.9" opacity=".85"/><circle cx="12" cy="7.7" r=".95" fill="currentColor" stroke="none"/><circle cx="12" cy="16.3" r=".95" fill="currentColor" stroke="none"/><circle cx="7.7" cy="12" r=".95" fill="currentColor" stroke="none"/><circle cx="16.3" cy="12" r=".95" fill="currentColor" stroke="none"/><path d="M18.5 6.1a9.3 9.3 0 0 1 2 6.2" stroke-width="2.4" stroke-linecap="round"/></svg>',
-    drift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round"><path d="M4.4 18.2c4.3-.5 4.7-6.2 8.4-7.4 2.6-.85 4 .55 6.9-2.5"/><path d="M8.1 20.3c3.6-.9 4-5.6 7.2-6.8 2.2-.8 3.4.15 5.7-1.9" opacity=".55"/><circle cx="5.1" cy="13.3" r="1.05" fill="currentColor" stroke="none"/><circle cx="8.5" cy="10" r=".85" fill="currentColor" stroke="none" opacity=".7"/><circle cx="11.6" cy="7.4" r=".7" fill="currentColor" stroke="none" opacity=".5"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 5.4 6.6 12l6.6 6.6"/><path d="M19.4 5.4 12.8 12l6.6 6.6" opacity=".55"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 5.4 17.4 12l-6.6 6.6"/><path d="M4.6 5.4 11.2 12l-6.6 6.6" opacity=".55"/></svg>',
+    // 直立油門踏板（帶防滑點，與參考圖一致）
+    gas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6.5" y="2.8" width="11" height="18.4" rx="3.4" fill="currentColor" fill-opacity=".16"/><path d="M9 6.8h6M9 10.2h6M9 13.6h6M9 17h6" stroke-width="1.5"/><path d="M8.4 21.4h7.2" opacity=".6"/></svg>',
+    // 煞車碟
+    brake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2.8"/><circle cx="12" cy="7.7" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="16.3" r=".9" fill="currentColor" stroke="none"/><circle cx="7.7" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="16.3" cy="12" r=".9" fill="currentColor" stroke="none"/><path d="M18.5 6.1a9.3 9.3 0 0 1 2 6.2" stroke-width="2.3" stroke-linecap="round"/></svg>',
+    // 手煞車／漂移（拉桿＋胎痕）
+    drift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17.5c3.8-.6 4.4-5.6 7.6-6.8 2.2-.8 3.6.4 6.2-2.2"/><path d="M8 20c3.4-.8 4-5.2 6.8-6.4 2-.8 3.2.2 5.2-1.6" opacity=".55"/><path d="M4.5 4.5h9.5a2 2 0 0 1 2 2v2.2" stroke-width="2.2"/><circle cx="16" cy="9.6" r="1.3" fill="currentColor" stroke="none"/></svg>',
     nitro: '<svg viewBox="0 0 24 24"><path d="M12.5 2.4c3.8 3.8 6.5 6.7 6.5 10.9a6.9 6.9 0 0 1-13.8 0c0-2.1.9-3.8 2.3-5.3.4 1.5 1.1 2.4 2.2 2.9-.3-3.1.3-5.9 2.8-8.5z" fill="currentColor"/><path d="M12.2 11.1c1.8 1.9 2.8 3.2 2.8 5a2.9 2.9 0 0 1-5.8 0c0-1 .4-1.8 1-2.5.3.7.8 1.1 1.5 1.3-.2-1.4 0-2.5.5-3.8z" fill="#0a1730" opacity=".55"/></svg>'
-  };
+  };;
 
   // ── 樣式（自帶，不改動原網頁 CSS）──
   function injectStyle() {
@@ -80,7 +108,7 @@
     var st = document.createElement('style');
     st.id = 'unityrace-css';
     st.textContent =
-      '#unityrace{position:absolute;inset:0;z-index:40;background:#0b0f18;display:flex;align-items:center;justify-content:center;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}' +
+      '#unityrace{position:fixed;inset:0;z-index:9999;background:#0b0f18;display:flex;align-items:center;justify-content:center;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}' +
       '#unityrace canvas{width:100%;height:100%;display:block;background:#000;touch-action:none}' +
       '#unityrace .ur-load{position:absolute;inset:0;z-index:43;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,#16223c,#070a12 70%);color:#fff;padding:24px;text-align:center;transition:opacity .25s}' +
       '#unityrace .ur-load.hide{opacity:0;pointer-events:none}' +
@@ -90,55 +118,113 @@
       '#unityrace .ur-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffd27a,#4fe3c1);transition:width .15s linear}' +
       '#unityrace .ur-info{font:800 13px/1.2 ui-monospace,Menlo,monospace;color:#ffd27a}' +
       '#unityrace .ur-file{font:600 11px/1.2 system-ui;opacity:.65}' +
-      '#unityrace .ur-exit{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:45;padding:7px 13px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,24,.55);color:#fff;font:800 13px system-ui;cursor:pointer;touch-action:manipulation}' +
-      '#unityrace .ur-exit:active{background:rgba(255,255,255,.2)}' +
-      // 控制層
-      '#unityrace .ur-ctl{position:absolute;inset:0;z-index:42;pointer-events:none;opacity:0;transition:opacity .18s}' +
+      '#unityrace .ur-exit{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:45;padding:6px 11px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(10,14,24,.5);color:#fff;font:800 12px system-ui;cursor:pointer;touch-action:manipulation}' +
+      // 主控層（1:1 參考截圖 HUD）
+      '#unityrace .ur-ctl{position:absolute;inset:0;z-index:42;pointer-events:none;opacity:0;transition:opacity .18s;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;color:#fff}' +
       '#unityrace .ur-ctl.on{opacity:1}' +
-      '#unityrace .ur-ctl button{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none;font:inherit}' +
-      '#unityrace .ur-btn{position:relative;width:68px;height:68px;border-radius:50%;padding:0;margin:0;border:1.5px solid rgba(255,255,255,.34);background:radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.28),rgba(14,22,40,.68) 64%);box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e9f1ff;display:flex;align-items:center;justify-content:center;transition:transform .07s,box-shadow .12s,background .12s,border-color .12s}' +
-      '#unityrace .ur-btn svg{width:60%;height:60%;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));pointer-events:none}' +
-      '#unityrace .ur-btn.on{transform:scale(.93);border-color:rgba(255,255,255,.9);background:radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.45),rgba(18,28,48,.8) 66%);box-shadow:0 0 22px rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5)}' +
-      '#unityrace .ur-steer{width:70px;height:70px;border-radius:24px}' +
-      '#unityrace .ur-steer.on{border-color:#7fe9ff;box-shadow:0 0 22px rgba(90,210,255,.6),inset 0 1px 0 rgba(255,255,255,.5);background:radial-gradient(120% 120% at 30% 18%,rgba(120,225,255,.5),rgba(10,30,50,.78) 68%);color:#eaffff}' +
-      '#unityrace .ur-gas{width:96px;height:96px;border-color:rgba(255,210,122,.7);color:#ffe2a6;background:radial-gradient(120% 120% at 30% 18%,rgba(255,225,160,.38),rgba(34,24,8,.62) 64%);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.32),0 0 0 4px rgba(255,200,100,.12)}' +
-      '#unityrace .ur-gas svg{width:56%;height:56%}' +
-      '#unityrace .ur-gas.on{border-color:#ffd27a;background:radial-gradient(120% 120% at 30% 18%,rgba(255,230,160,.7),rgba(120,66,10,.82) 70%);box-shadow:0 0 30px rgba(255,190,80,.7),0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}' +
-      '#unityrace .ur-brake{color:#ff9d9d;border-color:rgba(255,125,125,.5)}' +
-      '#unityrace .ur-brake.on{border-color:#ff7a7a;color:#fff;background:radial-gradient(120% 120% at 30% 18%,rgba(255,140,140,.55),rgba(50,12,14,.8) 68%);box-shadow:0 0 22px rgba(255,80,80,.65),inset 0 1px 0 rgba(255,255,255,.45)}' +
-      '#unityrace .ur-drift{color:#ffd98a;border-color:rgba(255,200,100,.5)}' +
-      '#unityrace .ur-drift.on{border-color:#ffcf6a;box-shadow:0 0 22px rgba(255,190,80,.6),inset 0 1px 0 rgba(255,255,255,.45)}' +
-      '#unityrace .ur-drift.t1{border-color:#5dff9e;color:#c8ffe0;box-shadow:0 0 24px rgba(80,255,150,.65),inset 0 1px 0 rgba(255,255,255,.45)}' +
-      '#unityrace .ur-drift.t2{border-color:#ff5a5a;color:#ffc4c4;box-shadow:0 0 26px rgba(255,70,70,.8),inset 0 1px 0 rgba(255,255,255,.45)}' +
-      '#unityrace .ur-nitro{color:#a9d4ff;border-color:rgba(110,170,255,.55)}' +
-      '#unityrace .ur-nitro.on{border-color:#7fb6ff;background:radial-gradient(120% 120% at 30% 18%,rgba(120,180,255,.55),rgba(10,22,54,.82) 68%);box-shadow:0 0 24px rgba(90,160,255,.7),inset 0 1px 0 rgba(255,255,255,.45)}' +
-      '#unityrace .ur-nitro.mini{border-color:#ffd27a;color:#ffe6b0;animation:urPulse .75s ease-in-out infinite}' +
-      '@keyframes urPulse{0%,100%{box-shadow:0 0 16px rgba(255,200,90,.45),inset 0 1px 0 rgba(255,255,255,.4)}50%{box-shadow:0 0 30px rgba(255,205,95,.95),inset 0 1px 0 rgba(255,255,255,.6)}}' +
-      '#unityrace .ur-badge{position:absolute;right:-4px;top:-4px;min-width:24px;height:22px;padding:0 5px;border-radius:11px;background:#0c1424;border:1px solid rgba(255,255,255,.4);color:#ffe6b0;font:800 11px/20px system-ui;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}' +
-      '#unityrace .ur-left{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end}' +
-      '#unityrace .ur-right{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:68px 96px;grid-template-rows:68px 96px;gap:10px;align-items:end;justify-items:center}' +
-      '#unityrace .ur-right .ur-gas{grid-column:2;grid-row:2}' +
-      '#unityrace .ur-right .ur-brake{grid-column:1;grid-row:2;align-self:end}' +
-      '#unityrace .ur-right .ur-drift{grid-column:1;grid-row:1}' +
-      '#unityrace .ur-right .ur-nitro{grid-column:2;grid-row:1;justify-self:center;align-self:end}' +
-      // 起步蓄力條
-      '#unityrace .ur-start{position:absolute;left:50%;bottom:calc(206px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(250px,66vw);padding:8px 12px 9px;border-radius:14px;background:rgba(6,10,20,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .15s;pointer-events:none}' +
-      '#unityrace .ur-start.on{opacity:1}' +
-      '#unityrace .ur-start .bar{position:relative;height:12px;border-radius:7px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}' +
-      '#unityrace .ur-start .zone{position:absolute;top:0;bottom:0;left:62%;width:24%;background:linear-gradient(180deg,#5dffa0,#1e9c5c);opacity:.9}' +
-      '#unityrace .ur-start .fill{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,rgba(255,255,255,.65),rgba(255,255,255,.95));border-right:2px solid #fff}' +
-      '#unityrace .ur-start .txt{margin-top:5px;text-align:center;font:700 11px/1.3 system-ui;color:#e8f1ff;white-space:nowrap}' +
-      '#unityrace .ur-start.good .txt{color:#7dffb2}' +
-      '#unityrace .ur-start.hot .txt{color:#ff8a8a}' +
-      '#unityrace .ur-start.hot .bar{box-shadow:0 0 12px rgba(255,80,80,.7),inset 0 1px 3px rgba(0,0,0,.5)}' +
-      // 綠飄／紅飄集氣條
-      '#unityrace .ur-dg{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(104px + env(safe-area-inset-bottom,0px));width:132px;padding:6px 9px 7px;border-radius:12px;background:rgba(6,10,20,.5);border:1px solid rgba(255,255,255,.16);opacity:0;transition:opacity .15s;pointer-events:none}' +
-      '#unityrace .ur-dg.on{opacity:1}' +
-      '#unityrace .ur-dg .lbl{display:block;font:800 11px/1.2 system-ui;color:#8dffbe;letter-spacing:1px;margin-bottom:4px}' +
-      '#unityrace .ur-dg.red .lbl{color:#ff8a8a}' +
-      '#unityrace .ur-dg .bar{height:7px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}' +
-      '#unityrace .ur-dg .fill{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#3ddc84,#b6ffd6);transition:width .08s linear}' +
-      '#unityrace .ur-dg.red .fill{background:linear-gradient(90deg,#ff5a5a,#ffc2a8)}';
+      '#unityrace .ur-ctl button{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none;font:inherit;padding:0;margin:0;color:#fff;display:flex;align-items:center;justify-content:center}' +
+      '#unityrace .ur-ctl button svg{width:56%;height:56%;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));pointer-events:none}' +
+      '#unityrace .ur-ctl .tl{position:absolute;left:10px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;text-shadow:0 1px 3px rgba(0,0,0,.7)}' +
+      '#unityrace .ur-ctl .tl .r1{display:flex;align-items:center;gap:5px}' +
+      '#unityrace .ur-ctl .pct{font:900 13px/1 system-ui;background:#ffd84a;color:#17181c;padding:2px 5px;border-radius:4px;text-shadow:none;letter-spacing:.3px}' +
+      '#unityrace .ur-ctl .tot{font:800 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.2px}' +
+      '#unityrace .ur-ctl .lapnow{font:900 24px/1.05 ui-monospace,Menlo,monospace;margin-top:2px}' +
+      '#unityrace .ur-ctl .name{font:900 16px/1.15 system-ui;margin-top:1px}' +
+      '#unityrace .ur-ctl .city{font:600 10.5px/1.2 system-ui;opacity:.86}' +
+      '#unityrace .ur-ctl .tc{position:absolute;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;align-items:stretch;background:linear-gradient(180deg,rgba(20,24,32,.62),rgba(8,10,16,.72));border:1px solid rgba(255,255,255,.16);border-radius:9px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.35)}' +
+      '#unityrace .ur-ctl .tc .c{padding:3px 6px;text-align:center;min-width:31px}' +
+      '#unityrace .ur-ctl .tc .c b{display:block;font:900 16px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.2px}' +
+      '#unityrace .ur-ctl .tc .c i{display:block;font:600 8px/1.3 system-ui;opacity:.72;font-style:normal;letter-spacing:.4px}' +
+      '#unityrace .ur-ctl .tc .c.hi{background:linear-gradient(180deg,rgba(255,216,74,.22),rgba(255,216,74,.06))}' +
+      '#unityrace .ur-ctl .tc .c.hi b{color:#ffd84a}' +
+      '#unityrace .ur-ctl .dbar{position:absolute;left:50%;top:calc(112px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:176px;height:9px;border-radius:5px;background:rgba(10,12,18,.62);border:1px solid rgba(255,255,255,.2);overflow:hidden}' +
+      '#unityrace .ur-ctl .dbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ddc84,#b6ffd6);transition:width .08s linear}' +
+      '#unityrace .ur-ctl .dbar.red i{background:linear-gradient(90deg,#ff4d4d,#ffb0a0)}' +
+      '#unityrace .ur-ctl .dbar span{position:absolute;right:5px;top:-1px;font:800 8px/10px system-ui;color:#fff;text-shadow:0 1px 2px #000}' +
+      '#unityrace .ur-ctl .tr{position:absolute;right:10px;top:calc(54px + env(safe-area-inset-top,0px));width:100px;text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.7)}' +
+      '#unityrace .ur-ctl .tr .rk{display:flex;align-items:baseline;justify-content:flex-end;gap:3px}' +
+      '#unityrace .ur-ctl .tr .rk b{font:900 24px/1 system-ui}' +
+      '#unityrace .ur-ctl .tr .rk span{font:800 13px/1 system-ui;opacity:.9}' +
+      '#unityrace .ur-ctl .tr .rk i{font:700 10px/1 system-ui;opacity:.78;font-style:normal;margin-right:2px}' +
+      '#unityrace .ur-ctl .bd{margin-top:3px;display:flex;flex-direction:column;gap:1.5px;align-items:flex-end}' +
+      '#unityrace .ur-ctl .bd .row{display:flex;gap:5px;align-items:center;font:700 10px/1.4 ui-monospace,Menlo,monospace;padding:1px 6px;border-radius:5px;background:rgba(8,12,20,.46);backdrop-filter:blur(4px)}' +
+      '#unityrace .ur-ctl .bd .row.me{background:rgba(255,216,74,.32)}' +
+      '#unityrace .ur-ctl .bd .row .n{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:system-ui}' +
+      '#unityrace .ur-ctl .bd .row .g{opacity:.92;min-width:26px;text-align:right}' +
+      '#unityrace .ur-ctl .vmap{position:absolute;left:10px;top:calc(110px + env(safe-area-inset-top,0px));width:104px;height:104px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:radial-gradient(circle at 50% 40%,rgba(28,34,48,.55),rgba(8,10,16,.72));box-shadow:0 6px 16px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}' +
+      '#unityrace .ur-ctl .vmap{overflow:hidden!important;border-radius:50%!important;background:radial-gradient(circle at 50% 40%,rgba(28,34,48,.6),rgba(8,10,16,.78))!important}' +
+      '#unityrace .ur-ctl .vmap canvas{width:100%;height:100%;display:block;border-radius:50%!important;background:transparent!important}' +
+      '#unityrace .ur-ctl .dtime{position:absolute;right:12px;top:calc(148px + env(safe-area-inset-top,0px));font:900 15px/1.2 system-ui;color:#7dffb2;text-shadow:0 0 8px rgba(50,255,130,.85),0 1px 3px #000;opacity:0;transition:opacity .15s;white-space:nowrap}' +
+      '#unityrace .ur-ctl .dtime.on{opacity:1}' +
+      '#unityrace .ur-ctl .dtime.red{color:#ff8a8a;text-shadow:0 0 8px rgba(255,80,80,.85),0 1px 3px #000}' +
+      '#unityrace .ur-ctl .banner{position:absolute;left:50%;top:calc(126px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:4px 14px;border-radius:6px;background:rgba(6,10,18,.88);border:1px solid rgba(255,255,255,.18);font:800 13px/1.3 system-ui;color:#fff;white-space:nowrap;opacity:0;transition:opacity .15s;box-shadow:0 3px 10px rgba(0,0,0,.4)}' +
+      '#unityrace .ur-ctl .banner.on{opacity:1}' +
+      '#unityrace .ur-ctl .start{position:absolute;left:50%;bottom:calc(266px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(250px,66vw);padding:7px 11px 8px;border-radius:12px;background:rgba(6,10,20,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);opacity:0;transition:opacity .15s}' +
+      '#unityrace .ur-ctl .start.on{opacity:1}' +
+      '#unityrace .ur-ctl .start .bar{position:relative;height:12px;border-radius:7px;background:rgba(255,255,255,.14);overflow:hidden}' +
+      '#unityrace .ur-ctl .start .zone{position:absolute;top:0;bottom:0;left:62%;width:24%;background:linear-gradient(180deg,#5dffa0,#1e9c5c);opacity:.9}' +
+      '#unityrace .ur-ctl .start .fill{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,rgba(255,255,255,.65),rgba(255,255,255,.95));border-right:2px solid #fff}' +
+      '#unityrace .ur-ctl .start .txt{margin-top:5px;text-align:center;font:700 11px/1.3 system-ui;color:#e8f1ff;white-space:nowrap}' +
+      '#unityrace .ur-ctl .start.good .txt{color:#7dffb2}' +
+      '#unityrace .ur-ctl .start.hot .txt{color:#ff8a8a}' +
+      // 左下：玻璃斜角雙方向鍵（參考圖3）
+      '#unityrace .ur-ctl .lc{position:absolute;left:14px;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:flex-end}' +
+      '#unityrace .ur-ctl .steer{position:relative;width:78px;height:90px;border-radius:20px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(145deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 46%,rgba(10,18,32,.6));backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -3px 10px rgba(0,0,0,.28);overflow:hidden;transition:transform .07s,border-color .1s,box-shadow .1s}' +
+      '#unityrace .ur-ctl .steer::before{content:"";position:absolute;inset:3px 4px 52% 4px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0));pointer-events:none}' +
+      '#unityrace .ur-ctl .steer.l{clip-path:polygon(20% 0,100% 0,80% 100%,0 100%)}' +
+      '#unityrace .ur-ctl .steer.r{clip-path:polygon(0 0,80% 0,100% 100%,20% 100%)}' +
+      '#unityrace .ur-ctl .steer svg{width:60%;height:60%;position:relative;z-index:1}' +
+      '#unityrace .ur-ctl .steer.on{transform:scale(.94);border-color:#9ff0ff;box-shadow:0 0 26px rgba(90,210,255,.7),inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -3px 10px rgba(0,80,140,.35)}' +
+      // 右下：直立油門踏板＋煞車＋手煞車＋氮氣（參考圖3）
+      '#unityrace .ur-ctl .rc{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:202px;height:264px}' +
+      '#unityrace .ur-ctl .rc button{position:absolute;border:1.5px solid rgba(255,255,255,.5);background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 46%,rgba(10,18,32,.6));backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -3px 10px rgba(0,0,0,.28);overflow:hidden;transition:transform .07s,border-color .1s,background .1s,box-shadow .1s}' +
+      '#unityrace .ur-ctl .rc button::before{content:"";position:absolute;inset:3px 4px 52% 4px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));pointer-events:none}' +
+      '#unityrace .ur-ctl .rc button svg{width:60%;height:60%;position:relative;z-index:1}' +
+      '#unityrace .ur-ctl .rc button.on{transform:scale(.94);border-color:#fff;box-shadow:0 0 26px rgba(255,255,255,.45),inset 0 1.5px 0 rgba(255,255,255,.85)}' +
+      '#unityrace .ur-ctl .gas{right:0;bottom:0;width:72px;height:150px;border-radius:24px!important;border-color:rgba(255,216,120,.75)!important;color:#ffe4a8}' +
+      '#unityrace .ur-ctl .gas::after{content:"";position:absolute;inset:12px 10px 12px 10px;border-radius:14px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.22) 0 2px,transparent 2px 13px);opacity:.45;pointer-events:none}' +
+      '#unityrace .ur-ctl .gas svg{width:66%;height:66%}' +
+      '#unityrace .ur-ctl .gas.on{border-color:#ffd27a!important;background:radial-gradient(120% 120% at 30% 18%,rgba(255,232,165,.7),rgba(120,66,10,.85) 70%)!important;box-shadow:0 0 32px rgba(255,190,80,.75),inset 0 1.5px 0 rgba(255,255,255,.7)!important}' +
+      '#unityrace .ur-ctl .brk{right:80px;bottom:0;width:74px;height:82px;border-radius:18px!important;color:#ffb0b0;border-color:rgba(255,140,140,.55)!important}' +
+      '#unityrace .ur-ctl .brk.on{border-color:#ff8888!important;background:radial-gradient(120% 120% at 30% 18%,rgba(255,160,160,.6),rgba(70,12,18,.8) 70%)!important;box-shadow:0 0 26px rgba(255,90,90,.7),inset 0 1.5px 0 rgba(255,255,255,.6)!important}' +
+      '#unityrace .ur-ctl .drf{right:80px;bottom:90px;width:74px;height:82px;border-radius:18px!important;color:#ffe0a0;border-color:rgba(255,210,120,.55)!important}' +
+      '#unityrace .ur-ctl .drf.t1{border-color:#5dff9e!important;color:#c8ffe0;box-shadow:0 0 28px rgba(80,255,150,.7),inset 0 1.5px 0 rgba(255,255,255,.6)!important}' +
+      '#unityrace .ur-ctl .drf.t2{border-color:#ff5a5a!important;color:#ffc4c4;box-shadow:0 0 30px rgba(255,70,70,.8),inset 0 1.5px 0 rgba(255,255,255,.6)!important}' +
+      '#unityrace .ur-ctl .ntr{right:0;bottom:158px;width:72px;height:72px;border-radius:18px!important;color:#a9d4ff;border-color:rgba(120,180,255,.6)!important}' +
+      '#unityrace .ur-ctl .ntr.on{border-color:#8fc4ff!important;background:radial-gradient(120% 120% at 30% 18%,rgba(130,190,255,.6),rgba(10,22,54,.82) 70%)!important;box-shadow:0 0 28px rgba(90,160,255,.75),inset 0 1.5px 0 rgba(255,255,255,.6)!important}' +
+      '#unityrace .ur-ctl .ntr.mini{border-color:#ffd27a!important;color:#ffe6b0;animation:urPulse .75s ease-in-out infinite}' +
+      '@keyframes urPulse{0%,100%{box-shadow:0 0 16px rgba(255,200,90,.5),inset 0 1.5px 0 rgba(255,255,255,.6)}50%{box-shadow:0 0 34px rgba(255,205,95,1),inset 0 1.5px 0 rgba(255,255,255,.8)}}' +
+      '#unityrace .ur-ctl .badge{position:absolute;right:-4px;top:-4px;min-width:24px;height:21px;padding:0 5px;border-radius:11px;background:#0c1424;border:1px solid rgba(255,255,255,.55);color:#ffe6b0;font:800 11px/19px system-ui;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.55);z-index:2}' +
+      '@media(orientation:landscape){' +
+      '#unityrace .ur-ctl .tc{top:calc(6px + env(safe-area-inset-top,0px))}' +
+      '#unityrace .ur-ctl .dbar{top:calc(42px + env(safe-area-inset-top,0px));width:150px}' +
+      '#unityrace .ur-ctl .tr{top:calc(6px + env(safe-area-inset-top,0px));right:100px}' +
+      '#unityrace .ur-ctl .banner{top:calc(56px + env(safe-area-inset-top,0px))}' +
+      '#unityrace .ur-ctl .dtime{top:calc(82px + env(safe-area-inset-top,0px))}' +
+      '#unityrace .ur-ctl .vmap{top:calc(70px + env(safe-area-inset-top,0px));width:92px;height:92px}' +
+      '#unityrace .ur-ctl .start{top:calc(84px + env(safe-area-inset-top,0px));bottom:auto}' +
+      '#unityrace .ur-ctl .lc,#unityrace .ur-ctl .rc{transform:scale(1.03);transform-origin:bottom left}' +
+      '#unityrace .ur-ctl .rc{transform-origin:bottom right}' +
+      '}' +
+      '#unityrace .ur-rot{display:none;position:absolute;inset:0;z-index:60;background:rgba(6,10,20,.92);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font:800 18px/1.4 system-ui}' +
+      '#unityrace .ur-rot svg{width:64px;height:64px;animation:urRot 1.8s ease-in-out infinite}' +
+      '@keyframes urRot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}' +
+      '@media(orientation:portrait) and (max-width:600px){#unityrace .ur-rot{display:flex}}' +
+      '#unityrace .ur-result{display:none;position:absolute;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(6,10,20,.72);backdrop-filter:blur(6px);padding:16px}' +
+      '#unityrace .ur-result.on{display:flex!important;align-items:center!important;justify-content:center!important}' +
+      '#unityrace .ur-result .card{width:min(320px,86vw);height:auto!important;min-height:0!important;max-height:min(240px,calc(100% - 20px))!important;overflow:auto!important;align-self:center!important;box-sizing:border-box;padding:12px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.28);background:linear-gradient(160deg,rgba(24,32,48,.92),rgba(8,12,22,.96));box-shadow:0 16px 40px rgba(0,0,0,.5);text-align:center;color:#fff}' +
+      '#unityrace .ur-result h2{margin:0 0 8px;font:900 17px/1.3 system-ui;color:#ffd27a;letter-spacing:1px}' +
+      '#unityrace .ur-result .row{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;font:700 13px/1.3 system-ui;margin-bottom:3px;background:rgba(255,255,255,.06);text-align:left}' +
+      '#unityrace .ur-result .row.me{background:rgba(255,216,74,.28);border:1px solid rgba(255,216,74,.45)}' +
+      '#unityrace .ur-result .row b{width:22px;color:#ffd27a}' +
+      '#unityrace .ur-result .row span{position:static!important;display:inline-block!important}' +
+      '#unityrace .ur-result .row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}' +
+      '#unityrace .ur-result .row .tm{font-family:ui-monospace,Menlo,monospace;opacity:.9;flex-shrink:0;white-space:nowrap}' +
+      '#unityrace .ur-result .btns{display:flex;gap:10px;margin-top:10px}' +
+      '#unityrace .ur-result button{flex:1;padding:8px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(180deg,rgba(255,216,74,.35),rgba(255,216,74,.12));color:#fff;font:800 14px system-ui;cursor:pointer;touch-action:manipulation}' +
+      '#unityrace .ur-result button:active{transform:scale(.96)}' +
+
+      '@media(max-width:430px){#unityrace .ur-ctl .city,#unityrace .ur-ctl .bd{display:none!important}#unityrace .ur-ctl .tc .c{min-width:26px;padding:3px 4px}#unityrace .ur-ctl .tc .c b{font-size:14px}#unityrace .ur-ctl .lapnow{font-size:20px}}';
     document.head.appendChild(st);
   }
 
@@ -167,24 +253,40 @@
     ctl = document.createElement('div');
     ctl.className = 'ur-ctl';
     ctl.innerHTML =
-      '<div class="ur-start"><div class="bar"><i class="zone"></i><b class="fill"></b></div><div class="txt">按住油門蓄力，綠區鬆開＝完美起步</div></div>' +
-      '<div class="ur-dg"><span class="lbl">綠飄</span><div class="bar"><i class="fill"></i></div></div>' +
-      '<div class="ur-left">' +
-      '<button type="button" class="ur-btn ur-steer" data-k="left" aria-label="左轉">' + ICON.left + '</button>' +
-      '<button type="button" class="ur-btn ur-steer" data-k="right" aria-label="右轉">' + ICON.right + '</button>' +
+      '<div class="tl"><div class="r1"><b class="pct">0%</b><span class="tot">00:00.00 / 0:48.000</span></div><div class="lapnow">0.000</div><div class="name">靈寵大道</div><div class="city">宗鑫市 · 城市街道賽</div></div>' +
+      '<div class="tc"><div class="c"><b class="tc-pct">0%</b><i>完成</i></div><div class="c hi"><b class="tc-gear">1</b><i>檔位</i></div><div class="c hi"><b class="tc-spd">0</b><i>千米/時</i></div><div class="c"><b>TCS</b><i>ABS</i></div><div class="c"><b class="tc-lap">1/3</b><i>圈數</i></div></div>' +
+      '<div class="dbar"><i></i><span>OFF</span></div>' +
+      '<div class="tr"><div class="rk"><i>名次</i><b class="rk-n">1</b><span class="rk-t">/4</span></div><div class="bd"></div></div>' +
+      '<div class="vmap"><canvas width="208" height="208"></canvas></div>' +
+      '<div class="dtime"></div>' +
+      '<div class="banner"></div>' +
+      '<div class="start"><div class="bar"><i class="zone"></i><b class="fill"></b></div><div class="txt">按住油門蓄力，綠區鬆開＝完美起步</div></div>' +
+      '<div class="lc">' +
+      '<button type="button" class="ur-btn steer l" data-k="left" aria-label="左轉">' + ICON.left + '</button>' +
+      '<button type="button" class="ur-btn steer r" data-k="right" aria-label="右轉">' + ICON.right + '</button>' +
       '</div>' +
-      '<div class="ur-right">' +
-      '<button type="button" class="ur-btn ur-drift" data-k="drift" aria-label="漂移">' + ICON.drift + '</button>' +
-      '<button type="button" class="ur-btn ur-nitro" data-k="nitro" aria-label="氮氣">' + ICON.nitro + '<i class="ur-badge">×1</i></button>' +
-      '<button type="button" class="ur-btn ur-brake" data-k="brake" aria-label="煞車">' + ICON.brake + '</button>' +
-      '<button type="button" class="ur-btn ur-gas" data-k="gas" aria-label="油門">' + ICON.gas + '</button>' +
+      '<div class="rc">' +
+      '<button type="button" class="ur-btn drf" data-k="drift" aria-label="手煞車／漂移">' + ICON.drift + '</button>' +
+      '<button type="button" class="ur-btn ntr" data-k="nitro" aria-label="氮氣">' + ICON.nitro + '<i class="badge">×1</i></button>' +
+      '<button type="button" class="ur-btn brk" data-k="brake" aria-label="煞車">' + ICON.brake + '</button>' +
+      '<button type="button" class="ur-btn gas" data-k="gas" aria-label="油門">' + ICON.gas + '</button>' +
       '</div>';
-
     var btns = ctl.querySelectorAll('button[data-k]');
     for (var i = 0; i < btns.length; i++) bindBtn(btns[i], btns[i].getAttribute('data-k'));
 
+    var rot = document.createElement('div');
+    rot.className = 'ur-rot';
+    rot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd27a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M2 9a10 10 0 0 1 8-6.5M22 15a10 10 0 0 1-8 6.5"/><path d="M2 9h3.2M2 9V5.8M22 15h-3.2M22 15v3.2"/></svg><div>請將手機橫向旋轉<br><span style="font-size:13px;opacity:.75">賽車畫面已鎖定橫向全螢幕</span></div>';
+    var result = document.createElement('div');
+    result.className = 'ur-result';
+    result.innerHTML = '<div class="card"><h2>比賽結果</h2><div class="rows"></div><div class="btns"><button type="button" class="ur-restart">重新開始</button><button type="button" class="ur-res-exit">退出賽車</button></div></div>';
+    result.querySelector('.ur-restart').onclick = function () { restart(); };
+    result.querySelector('.ur-res-exit').onclick = function () { exit(); };
     container.appendChild(canvas);
     container.appendChild(ctl);
+    container.appendChild(rot);
+    resultBox = result;
+    container.appendChild(result);
     container.appendChild(ui);
     container.appendChild(btn);
     host.appendChild(container);
@@ -201,6 +303,7 @@
       try { btn.setPointerCapture(pid); } catch (_) { }
       keys[k] = true;
       btn.classList.add('on');
+      tick(k);
       pushInput();
     }
     function up(e) {
@@ -265,7 +368,7 @@
 
   function destroyContainer() {
     if (container && container.parentNode) container.parentNode.removeChild(container);
-    container = null; canvas = null; ui = null; ctl = null;
+    container = null; canvas = null; ui = null; ctl = null; resultBox = null;
   }
 
   function loadScript(src) {
@@ -323,6 +426,42 @@
     return p;
   }
 
+  // ── 橫向全螢幕（使用者點「開賽」的手勢內呼叫）──
+  function lockFullscreenLandscape() {
+    try {
+      var el = document.documentElement || document.body;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        var p = req.call(el); if (p && p.catch) p.catch(function () { });
+      }
+      var lockOrientation = function () {
+        try {
+          var o = screen.orientation || screen.mozOrientation || screen.msOrientation;
+          if (o && typeof o.lock === 'function') {
+            var q = o.lock('landscape'); if (q && q.catch) q.catch(function () { });
+          }
+        } catch (e) { }
+      };
+      lockOrientation();
+      setTimeout(lockOrientation, 250);
+      setTimeout(lockOrientation, 800);
+    } catch (e) { }
+  }
+  function unlockFullscreen() {
+    try { var o = screen.orientation; if (o && typeof o.unlock === 'function') o.unlock(); } catch (e) { }
+    try {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (ex && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        var p = ex.call(document); if (p && p.catch) p.catch(function () { });
+      }
+    } catch (e) { }
+  }
+  document.addEventListener('fullscreenchange', function () {
+    if (document.fullscreenElement && (state === 'loading' || state === 'countdown' || state === 'racing' || state === 'intro' || state === 'ready')) {
+      try { var o = screen.orientation; if (o && o.lock) { var q = o.lock('landscape'); if (q && q.catch) q.catch(function () { }); } } catch (e) { }
+    }
+  });
+
   // ── JS → Unity ──
   function send(obj) {
     if (!inst) return false;
@@ -331,6 +470,30 @@
   }
 
   // ── Unity → JS ──
+  function showResult(rows) {
+    if (!resultBox) return;
+    var box = resultBox.querySelector('.rows'); if (!box) return;
+    var html = '';
+    for (var i = 0; i < (rows || []).length; i++) {
+      var r = rows[i];
+      html += '<div class="row' + (i === 0 ? ' me' : '') + '"><b>' + (r.rank || (i + 1)) + '</b>' +
+        '<span class="nm">' + String(r.name || '車手').replace(/</g, '&lt;') + '</span>' +
+        '<span class="tm">' + (r.time || 0).toFixed(2) + ' 秒</span></div>';
+    }
+    box.innerHTML = html;
+    resultBox.classList.add('on');
+  }
+  function hideResult() { if (resultBox) resultBox.classList.remove('on'); }
+
+  function restart() {
+    if (!inst || !lastStart) { exit(); return; }
+    hideResult();
+    clearKeys();
+    state = 'intro';
+    send(lastStart);
+    if (lastTune) send(lastTune);
+  }
+
   function onUnityMessage(json) {
     if (!container) return; // 已退出：忽略殘留訊息
     var m;
@@ -341,6 +504,7 @@
         ready = true; state = 'ready';
         hideLoading();
         if (opts && opts.player) send({ type: 'SetPlayer', player: opts.player });
+        if (lastTune) send(lastTune);
         send({ type: 'UpdateSettings', settings: { quality: (opts && opts.quality) || 'high', weather: (opts && opts.weather) || 'clear', volume: 1, shadows: true } });
         if (pendingStart) { var p = pendingStart; pendingStart = null; send(p); }
         break;
@@ -362,6 +526,7 @@
       case 'RaceFinished':
         state = 'finished';
         setControlsVisible(false);
+        showResult(m.results || []);
         if (opts && typeof opts.onFinished === 'function') { try { opts.onFinished(m.results || []); } catch (e) { } }
         break;
       case 'ExitDone':
@@ -371,26 +536,129 @@
   }
 
   // 用遙測資料更新 HTML 儀表（起步蓄力、綠飄／紅飄、小噴提示、氮氣數量）
+  function trMath(a) {
+    var d = Math.atan2(Math.sin(a), Math.cos(a));
+    var bend = 96 - 14 * Math.cos(3 * d) - 5 * Math.cos(5 * d);
+    var t = Math.max(0, Math.min(1, (.78 - Math.abs(d)) / .26));
+    var s2 = t * t * (3 - 2 * t);
+    return t > 0 ? bend + (86 / Math.cos(d) - bend) * s2 : bend;
+  }
+
+  const PADS_ANG = [.30,.62,1.05,1.5,1.95,2.4,2.85,3.3,3.75,4.2,4.65,5.1,5.5,5.9];
+  let mmBaseCanvas = null, mmCfg = null;
+
+  // 完整賽道圓形小地圖（移植舊版 mmBase/mmDraw：整圈白線、加速帶藍點、起終點黃線、玩家紅箭頭）
+  function drawMinimap(angle, heading, lat) {
+    if (!ctl) return;
+    var cv = ctl.querySelector('.vmap canvas'); if (!cv) return;
+    var ctx = cv.getContext('2d'), S = cv.width, M = 104;
+    ctx.setTransform(S / M, 0, 0, S / M, 0, 0);
+    if (!mmBaseCanvas) {
+      mmBaseCanvas = document.createElement('canvas');
+      mmBaseCanvas.width = mmBaseCanvas.height = S;
+      var b = mmBaseCanvas.getContext('2d');
+      b.setTransform(S / M, 0, 0, S / M, 0, 0);
+      var pts = [], x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for (var i = 0; i <= 240; i++) {
+        var a = i / 240 * Math.PI * 2, r = trMath(a);
+        var px = Math.sin(a) * r, pz = Math.cos(a) * r;
+        pts.push([px, pz]);
+        if (px < x0) x0 = px; if (px > x1) x1 = px;
+        if (pz < z0) z0 = pz; if (pz > z1) z1 = pz;
+      }
+      var pad = 15, sc = Math.min((M - pad * 2) / (x1 - x0), (M - pad * 2) / (z1 - z0));
+      var ox = (M - (x1 - x0) * sc) / 2 - x0 * sc, oz = (M - (z1 - z0) * sc) / 2 - z0 * sc;
+      var P = function (px, pz) { return [ox + px * sc, oz + pz * sc]; };
+      mmCfg = P;
+      var path = function () { b.beginPath(); pts.forEach(function (p, k) { var q = P(p[0], p[1]); if (k) b.lineTo(q[0], q[1]); else b.moveTo(q[0], q[1]); }); b.closePath(); };
+      b.lineJoin = 'round'; b.lineCap = 'round';
+      path(); b.strokeStyle = 'rgba(0,0,0,.45)'; b.lineWidth = 11; b.stroke();
+      path(); b.strokeStyle = 'rgba(255,255,255,.92)'; b.lineWidth = 6.5; b.stroke();
+      path(); b.strokeStyle = 'rgba(40,44,54,.75)'; b.lineWidth = 1.1; b.setLineDash([3, 4]); b.stroke(); b.setLineDash([]);
+      PADS_ANG.forEach(function (a) {
+        var q = P(Math.sin(a) * trMath(a), Math.cos(a) * trMath(a));
+        b.fillStyle = 'rgba(70,160,255,.95)'; b.beginPath(); b.arc(q[0], q[1], 1.9, 0, 7); b.fill();
+      });
+      var s0 = P(0, trMath(0));
+      b.strokeStyle = '#ffd23f'; b.lineWidth = 2.6; b.beginPath(); b.moveTo(s0[0] - 7, s0[1]); b.lineTo(s0[0] + 7, s0[1]); b.stroke();
+    }
+    ctx.clearRect(0, 0, M, M);
+    ctx.drawImage(mmBaseCanvas, 0, 0, M, M);
+    var r = trMath(angle) + (lat || 0);
+    var q = mmCfg(Math.sin(angle) * r, Math.cos(angle) * r);
+    ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(Math.PI - (heading || 0));
+    ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, -6.2); ctx.lineTo(4.6, 4.8); ctx.lineTo(0, 2.4); ctx.lineTo(-4.6, 4.8); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+
+  function fmtTime(sec) {
+    sec = Math.max(0, sec || 0);
+    var m = Math.floor(sec / 60), s2 = sec - m * 60;
+    return (m ? m + ':' : '00:') + (s2 < 10 ? '0' : '') + s2.toFixed(2);
+  }
+
   function renderTelemetry() {
     if (!ctl) return;
     var t = telemetry || {};
-    var n2o = ctl.querySelector('.ur-nitro'), badge = n2o ? n2o.querySelector('.ur-badge') : null;
+    var q = function (sel) { return ctl.querySelector(sel); };
+    var pct = Math.max(0, Math.min(100, Math.round((t.trackProgress || 0) * 100)));
+    var gear = Math.max(1, Math.min(6, t.gear || 1));
+    var speed = Math.round(t.speed || 0);
+    var lap = Math.min(t.totalLaps || 3, t.lap || 1), totalLaps = t.totalLaps || 3;
+    var set = function (sel, v) { var e = q(sel); if (e && e.textContent !== v) e.textContent = v; };
+    set('.pct', pct + '%'); set('.tc-pct', pct + '%');
+    set('.tot', fmtTime(t.totalTime || 0) + ' / 0:48.000');
+    set('.lapnow', (t.lapTime || 0).toFixed(3));
+    set('.tc-gear', String(gear)); set('.tc-spd', String(speed));
+    set('.tc-lap', lap + '/' + totalLaps);
+    set('.rk-n', String(t.rank || 1)); set('.rk-t', '/' + (t.carCount || 4));
+
+    // 漂移集氣條＋維持漂移秒數（參考圖1／圖3）
+    var tier = t.driftTier || 0;
+    var dbar = q('.dbar');
+    if (dbar) {
+      dbar.classList.toggle('red', tier === 2);
+      var df = dbar.querySelector('i'); if (df) df.style.width = Math.max(0, Math.min(100, t.gas || 0)) + '%';
+      var dl = dbar.querySelector('span'); if (dl) dl.textContent = tier === 2 ? '紅飄' : (tier === 1 ? '綠飄' : 'OFF');
+    }
+    var dtEl = q('.dtime');
+    if (dtEl) {
+      var dtOn = tier > 0 && (t.driftHeld || 0) > 0.1;
+      dtEl.classList.toggle('on', dtOn); dtEl.classList.toggle('red', tier === 2);
+      if (dtOn) dtEl.textContent = '維持漂移 ' + (t.driftHeld || 0).toFixed(2) + ' 秒';
+      else dtEl.textContent = '';
+    }
+    var bn = q('.banner');
+    if (bn) {
+      var txt = t.banner || '';
+      bn.classList.toggle('on', !!txt);
+      if (txt) bn.textContent = txt;
+    }
+
+    // 名次差距榜
+    var bd = q('.bd');
+    if (bd && t.board) {
+      var rows = String(t.board).split('|'), html = '';
+      for (var i = 0; i < rows.length; i++) {
+        var p = rows[i].split(':');
+        html += '<div class="row' + (i === 0 ? ' me' : '') + '"><span class="n">' + (p[1] || '') + '</span><span class="g">' + (p[2] || '0') + 'm</span></div>';
+      }
+      if (bd.innerHTML !== html) bd.innerHTML = html;
+    }
+
+    // 氮氣／小噴角標與漂移鍵狀態
+    var n2o = q('.ntr'), badge = n2o ? n2o.querySelector('.badge') : null;
     if (n2o && badge) {
       var hasMini = (t.mini || 0) > 0;
       n2o.classList.toggle('mini', hasMini);
       badge.textContent = hasMini ? '小噴' : '×' + Math.floor(t.nitro || 0);
     }
-    var dr = ctl.querySelector('.ur-drift');
-    if (dr) { dr.classList.toggle('t1', t.driftTier === 1); dr.classList.toggle('t2', t.driftTier === 2); }
-    var dg = ctl.querySelector('.ur-dg');
-    if (dg) {
-      var showDrift = (t.driftTier || 0) > 0 || ((t.gas || 0) > 0.5 && state === 'racing');
-      dg.classList.toggle('on', !!showDrift);
-      dg.classList.toggle('red', t.driftTier === 2);
-      var df = dg.querySelector('.fill'); if (df) df.style.width = Math.max(0, Math.min(100, t.gas || 0)) + '%';
-      var dl = dg.querySelector('.lbl'); if (dl) dl.textContent = t.driftTier === 2 ? '紅飄' : '綠飄';
-    }
-    var sg = ctl.querySelector('.ur-start');
+    var dr = q('.drf');
+    if (dr) { dr.classList.toggle('t1', tier === 1); dr.classList.toggle('t2', tier === 2); }
+
+    // 起步蓄力條
+    var sg = q('.start');
     if (sg) {
       var showStart = state === 'countdown' || (state === 'racing' && (t.startPhase || 0) < 2);
       sg.classList.toggle('on', !!showStart);
@@ -408,9 +676,12 @@
         sg.classList.toggle('hot', hot);
       }
     }
+    drawMinimap(t.angle || 0, t.heading || 0, t.lat || 0);
   }
 
   function cleanupAfterExit() {
+    unlockFullscreen();
+    hideResult();
     var cb = opts && opts.onExit;
     var had = !!(inst || container || state !== 'idle');
     var u = inst;
@@ -418,7 +689,7 @@
     inst = null; bootPromise = null; ready = false; pendingStart = null; dataTotal = 0; telemetry = null;
     clearKeys();
     state = 'idle';
-    container = null; canvas = null; ui = null; ctl = null;
+    container = null; canvas = null; ui = null; ctl = null; resultBox = null;
     var removeOld = function () { if (oldC && oldC.parentNode) oldC.parentNode.removeChild(oldC); };
     if (u && typeof u.Quit === 'function') {
       // 等 Unity 真正結束後再移除容器（避免 Emscripten 清理事件監聽時對已移除的 canvas 報警告）
@@ -440,8 +711,10 @@
         var c = container;
         parked = { container: c, canvas: canvas, ui: ui, ctl: ctl };
         c.id = 'unityrace-old'; c.style.display = 'none';
-        container = null; canvas = null; ui = null; ctl = null;
+        container = null; canvas = null; ui = null; ctl = null; resultBox = null;
         clearKeys();
+        hideResult();
+        unlockFullscreen();
         var cb = opts && opts.onExit;
         pendingStart = null; telemetry = null; state = 'idle';
         if (typeof cb === 'function') { try { cb(); } catch (e) { console.error(e); } }
@@ -466,11 +739,17 @@
     setTimeout(function () { if (my === session && (inst || container)) { session++; cleanupAfterExit(); } }, 1200);
   }
 
+  // 車庫改裝即時同步至 Unity（烤漆＋六項性能）
+  function applyCarTune(paint, stats) {
+    lastTune = { type: 'CarTune', paint: paint || 'default', stats: stats || [50, 50, 50, 50, 50, 50] };
+    return send(lastTune);
+  }
+
   function start(list, fallback, options) {
     opts = options || {};
     fallbackFn = fallback;
     var my = ++session;
-    pendingStart = {
+    lastStart = {
       type: 'StartRace',
       config: {
         laps: 3, track: 'street',
@@ -479,7 +758,10 @@
         })
       }
     };
+    pendingStart = lastStart;
     clearKeys();
+    hideResult();
+    lockFullscreenLandscape();
     if (parked) {
       // 重新採用剛才取消、但 Unity 仍在載入中的容器（同一個 canvas，不重建實例）
       container = parked.container; canvas = parked.canvas; ui = parked.ui; ctl = parked.ctl;
@@ -506,11 +788,13 @@
   }
 
   window.UnityRace = {
-    version: '1.1',
+    version: '1.2',
     start: start,
     exit: exit,
+    restart: restart,
     send: send,
     selectCar: function (id) { return send({ type: 'SelectCar', id: id }); },
+    applyCarTune: applyCarTune,
     selectTrack: function (track) { return send({ type: 'SelectTrack', track: track }); },
     updateSettings: function (settings) { return send({ type: 'UpdateSettings', settings: settings || {} }); },
     isLoaded: function () { return !!inst; },
