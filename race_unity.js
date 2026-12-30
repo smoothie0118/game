@@ -944,6 +944,8 @@
     start: start,
     exit: exit,
     restart: restart,
+    enterGarageMode: function () { lockFullscreenLandscape(); },
+    exitGarageMode: function () { unlockFullscreen(); },
     editControls: editControls,
     resetControls: function () { clearLayout(); applyLayout(); },
     send: send,
