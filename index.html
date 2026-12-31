@@ -1063,7 +1063,52 @@ const SFX=(()=>{
     skid(on,amt=1){ if(!ctx)return; ensureSkid(); const t=ctx.currentTime; skidG.gain.setTargetAtTime(on?.15*Math.min(1.4,amt):0,t,.06); skidF.frequency.setTargetAtTime(1200+650*Math.min(1,amt),t,.1); },
     engine(spd,on,boost){ if(!ctx)return; ensureEng(); const t=ctx.currentTime, v=Math.max(0,Math.min(1,spd/50)); const f=52+v*140+(boost?38:0); engOsc.frequency.setTargetAtTime(f,t,.08); engSub.frequency.setTargetAtTime(f*.5,t,.08); engF.frequency.setTargetAtTime(260+v*950+(boost?300:0),t,.1); engG.gain.setTargetAtTime(on?(.03+v*.03+(boost?.025:0)):0,t,.12); }
   };
-  const api={...fx,battle, car:carFx,
+  // 迷宮黑暗：低鳴、心跳、身後腳步、耳語、呼吸、刮牆
+const horror=(()=>{
+let bus=null, drone=[], df=null, dg=null, nStep=0, nEvt=0, hush=0, side=1;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const out=(pan,rev)=>{const g=ctx.createGain(); let tail=g; if(ctx.createStereoPanner){const p=ctx.createStereoPanner(); p.pan.value=pan; g.connect(p); tail=p;} tail.connect(bus); if(rev){const r=ctx.createGain(); r.gain.value=rev; tail.connect(r); r.connect(revSend);} return g;};
+const env=(g,t,dur,vol,att)=>{g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+att); g.gain.exponentialRampToValueAtTime(.0001,t+dur);};
+const noise=(t,dur,type,f0,f1,q,vol,pan=0,rev=0,att=.01)=>{const s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=out(pan,rev); s.buffer=nbuf; s.loop=true; f.type=type; f.Q.value=q; f.frequency.setValueAtTime(f0,t); f.frequency.exponentialRampToValueAtTime(f1,t+dur); env(g,t,dur,vol,att); s.connect(f); f.connect(g); s.start(t,Math.random()); s.stop(t+dur+.05);};
+const tone=(t,dur,type,f0,f1,vol,pan=0,rev=0,att=.01)=>{const o=ctx.createOscillator(), g=out(pan,rev); o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur); env(g,t,dur,vol,att); o.connect(g); o.start(t); o.stop(t+dur+.05);};
+const whisper=(t,pan,vol)=>{for(let i=0;i<7;i++)noise(t+i*rnd(.1,.16),rnd(.08,.2),'bandpass',rnd(900,3200),rnd(700,2400),11,vol,pan,.5,.04);};
+function stop(){
+if(!bus)return; const b=bus, t=ctx.currentTime; bus=null;
+b.gain.setTargetAtTime(0,t,.12); drone.forEach(o=>o.stop(t+.8)); drone=[]; setTimeout(()=>b.disconnect(),1200);
+mbus.gain.setTargetAtTime(pref.m?.62:0,t,1.2);
+}
+return {
+start(){
+unlock(); if(!ctx||!pref.s)return; stop();
+const t=ctx.currentTime; bus=ctx.createGain(); bus.connect(sbus); mbus.gain.setTargetAtTime(0,t,.25);
+noise(t,1.6,'lowpass',2000,60,1,.5,0,.8,.02); tone(t,2,'sine',180,28,.5,0,.6);
+df=ctx.createBiquadFilter(); df.type='lowpass'; df.frequency.value=140; dg=ctx.createGain(); dg.gain.setValueAtTime(.0001,t); dg.gain.exponentialRampToValueAtTime(.09,t+3); df.connect(dg); dg.connect(bus);
+drone=[41,43.3,61.7].map(f=>{const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=f; o.connect(df); o.start(t); return o;});
+nStep=t+1.4; nEvt=t+2.4; hush=0;
+},
+tick(k,moving,beat){
+if(!bus)return; const t=ctx.currentTime;
+df.frequency.setTargetAtTime(140+k*430,t,.3); if(t<hush)return;
+dg.gain.setTargetAtTime(.08+k*.1,t,.3);
+if(beat){const v=.4+k*.45; tone(t,.16,'sine',70,38,v); tone(t+.18,.14,'sine',58,34,v*.7);}
+if(t>=nStep){const v=.07+k*.45; side*=-1; noise(t,.18,'lowpass',240+k*1100,80,1,v,side*.3,.4-.3*k); tone(t,.13,'sine',95,40,v*.8,side*.3); nStep=t+(moving?.52-.22*k:rnd(.95,1.5));}
+if(t>=nEvt){
+const r=Math.random(), pan=Math.random()<.5?-.9:.9;
+if(r<.3)whisper(t,pan,.1+k*.14);
+else if(r<.55){noise(t,.9,'bandpass',450,950,1.5,.14+k*.22,pan*.5,.2,.4); noise(t+1,1.2,'bandpass',850,320,1.5,.12+k*.2,pan*.5,.2,.2);}
+else if(r<.8){for(let i=0;i<8;i++)noise(t+i*.08,.07,'bandpass',rnd(2600,4800),1800,5,.08+k*.1,pan,.6);}
+else [523,554,588].forEach((f,i)=>tone(t,1.8,'sawtooth',f,f*(1.12+i*.03),.014+k*.028,pan*.3,.9,1.2));
+nEvt=t+rnd(1.8,3)-k*1.1;
+}
+},
+turn(){ // 玩家回頭：瞬間死寂，然後耳邊低語
+if(!bus)return; const t=ctx.currentTime; hush=t+1.7; dg.gain.setTargetAtTime(.0001,t,.03);
+whisper(t+1.7,Math.random()<.5?-1:1,.3); nStep=t+2.4; nEvt=t+3.6;
+},
+stop
+};
+})();
+const api={...fx,battle, car:carFx, horror,
     reset:()=>{B=null; battleOver=0;},
     leaveBattle:()=>{B=null; battleKind=null;},
     pref, toggle:k=>{pref[k]=pref[k]?0:1; try{localStorage.setItem('snd-v1',JSON.stringify(pref));}catch(e){} unlock(); vol();},
@@ -7797,11 +7842,56 @@ const open=()=>{const T=window.THREE; if(!T){toast('3D 元件還沒載入，請�
   const halo=new T.Sprite(new T.SpriteMaterial({map:dot,color:ICOL[it.t],transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending})); halo.scale.setScalar(key1?2.6:1.4); gr.add(halo);
   if(key1)add(cyl(.12,14),glow(ICOL.key,{transparent:true,opacity:.25,depthWrite:false,blending:T.AdditiveBlending}),0,8,0,gr);
   Object.assign(it,{px,pz,gr}); em.push(it.light={x:px,y:1.6,z:pz,c:ICOL[it.t],i:key1?1.8:.9});});
- const EV={dark:['🌑 黑暗降臨','只剩手邊的微光'],fog:['🌫 濃霧瀰漫','看不清遠方'],quake:['🌋 地震','腳步不穩'],rev:['🌀 混亂結界','方向操控顛倒'],moon:['🪐 低重力','跳得又高又遠'],blood:['🩸 血月','滾球加速']};
+ const EV={dark:['🌑 黑暗降臨','不要停下來⋯⋯'],fog:['🌫 濃霧瀰漫','看不清遠方'],quake:['🌋 地震','腳步不穩'],rev:['🌀 混亂結界','方向操控顛倒'],moon:['🪐 低重力','跳得又高又遠'],blood:['🩸 血月','滾球加速']};
  let got=0, falls=0, evs=0, ev=null, evT=0, evNext=15, warn=null, reveal=0, immune=0, ballT=0;
  const fxl=document.createElement('div'); fxl.className='fxl'; const ban=document.createElement('div'); ban.className='ban'; ui.append(fxl,ban);
  const banner=(a,b)=>{ban.innerHTML=''; const t=document.createElement('b'), s=document.createElement('small'); t.textContent=a; s.textContent=b||''; ban.append(t,s); ban.classList.remove('on'); void ban.offsetWidth; ban.classList.add('on');};
- const ember=points(new Float32Array(lavas.length*36),0xffa030,.16), dust=points(Array.from({length:360},(_,i)=>U(-9,9)*(i%3===1?.25:1)),0xbcd0ff,.06,{opacity:.55});
+ // 黑暗降臨的恐怖效果：只用光影和文字，不出現任何鬼
+const hzs=document.createElement('style'); hzs.textContent=`#maze .hz{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .5s;overflow:hidden}#maze .hz.on{opacity:1}
+#maze .hz>*{position:absolute}#maze .hv,#maze .hr,#maze .hn{inset:0;width:100%;height:100%}#maze .hn{opacity:.16;image-rendering:pixelated;mix-blend-mode:screen}
+#maze .hb{left:-20%;right:-20%;bottom:0;height:46%;background:radial-gradient(ellipse 55% 100% at 50% 100%,#000 35%,#000c 55%,#0000 75%);transform-origin:bottom}
+#maze .ht{left:0;right:0;top:34%;text-align:center;font:900 26px serif;letter-spacing:8px;color:#c4121f;text-shadow:0 0 14px #000,0 0 6px #600;opacity:0;transition:opacity .35s}
+#maze .hs{width:42%;height:34%;opacity:0;stroke:#7a0610;stroke-width:2.2;fill:none;filter:drop-shadow(0 0 4px #300)}`; ui.appendChild(hzs);
+const scare=document.createElement('div'); scare.className='hz';
+scare.innerHTML='<canvas class="hn" width="90" height="160"></canvas><div class="hv"></div><div class="hb"></div><div class="hr"></div><svg class="hs" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 5Q30 45 46 96M28 2Q50 40 66 90M48 6Q68 38 86 80"/></svg><div class="ht"></div>';
+ui.appendChild(scare);
+const [hn,hv,hb,hr,hs,ht]=['.hn','.hv','.hb','.hr','.hs','.ht'].map(s=>scare.querySelector(s)), hg=hn.getContext('2d'), grain=hg.createImageData(90,160);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, baseFov=cam.fov, WORDS=['不要回頭','那不是你的腳步聲','快走','有東西在後面','別停下來','你聽到了嗎'];
+let hOn=false, hT=0, beatT=0, beatP=0, blk=0, nBlk=0, nTxt=0, txtT=0, scrT=0, nScr=0, yawRef=0, yawAt=0, turnCd=0, lx=0, lz=0, frame=0;
+const say=(t,d)=>{ht.textContent=t; ht.style.opacity=1; txtT=d;};
+ac.signal.addEventListener('abort',()=>SFX.horror.stop());
+const horrorFx=(dt,sec)=>{
+const dk=ev==='dark'&&!done;
+if(dk!==hOn){
+hOn=dk; scare.classList.toggle('on',dk);
+if(dk){hT=beatT=beatP=blk=0; nBlk=sec+2.6; nTxt=sec+1.6; nScr=sec+4; yawRef=yaw; yawAt=sec; turnCd=sec+2; lx=x; lz=z; SFX.horror.start();}
+else{SFX.horror.stop(); cam.fov=baseFov; cam.updateProjectionMatrix(); ht.style.opacity=hs.style.opacity=0;}
+}
+if(!dk)return;
+hT+=dt; const k=Math.min(1,hT/9), moving=Math.hypot(x-lx,z-lz)>dt*2; lx=x; lz=z;
+let beat=false; if((beatT-=dt)<=0){beat=true; beatT=60/(68+k*85); beatP=1; if(k>.6)navigator.vibrate?.(30);}
+beatP=Math.max(0,beatP-dt*3.5);
+SFX.horror.tick(k,moving,beat);
+// 猛回頭：什麼都沒有
+if(sec-yawAt>.7){yawRef=yaw; yawAt=sec;}
+if(sec>turnCd&&Math.abs(Math.atan2(Math.sin(yaw-yawRef),Math.cos(yaw-yawRef)))>2.3){turnCd=sec+5; SFX.horror.turn(); say('⋯⋯什麼都沒有',1.6); blk=.3; nTxt=sec+3.5;}
+if(sec>nTxt){say(WORDS[Math.random()*WORDS.length|0],1.1); nTxt=sec+2.6+Math.random()*1.6;}
+if((txtT-=dt)<=0)ht.style.opacity=0;
+// 火光忽明忽滅
+if(!calm&&sec>nBlk){blk=.12+Math.random()*.18; nBlk=sec+2+Math.random()*2.4-k;}
+if(blk>0){blk-=dt; lamp.intensity=.03;} else lamp.intensity*=1-.25*k+beatP*.15;
+const r=34-k*16-beatP*4;
+hv.style.background='radial-gradient(ellipse at 50% 48%,#0000 '+r+'%,#000d '+(r+26)+'%,#000 '+(r+48)+'%)';
+hr.style.boxShadow='inset 0 0 130px 34px rgba(130,0,8,'+(beatP*(.2+k*.55)).toFixed(3)+')';
+hb.style.transform='translateX('+Math.sin(sec*1.3)*7+'%) scaleY('+(.25+k*.85+beatP*.05)+')';
+if(k>.45&&sec>nScr){scrT=.5; nScr=sec+2.2+Math.random()*2; hs.style.left=Math.random()<.5?'0':'58%'; hs.style.top=(8+Math.random()*50)+'%';}
+scrT-=dt; hs.style.opacity=scrT>0?Math.min(.85,scrT*3):0;
+if(++frame%3===0){const d=grain.data; for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=Math.random()*255; d[i+3]=Math.random()<.35?110:0;} hg.putImageData(grain,0,0);}
+// 視野收窄、呼吸般晃動
+cam.fov=baseFov-10*k+beatP*2; cam.updateProjectionMatrix();
+if(!calm){cam.rotation.z+=Math.sin(sec*2.1)*.014*k+beatP*.006*(frame%2?1:-1); cam.position.y+=Math.sin(sec*(moving?11:2.4))*(moving?.05:.025);}
+};
+const ember=points(new Float32Array(lavas.length*36),0xffa030,.16), dust=points(Array.from({length:360},(_,i)=>U(-9,9)*(i%3===1?.25:1)),0xbcd0ff,.06,{opacity:.55});
  const fogT=new T.Color(), bg0=new T.Color(0x141a3c);
  const fx=(dt,sec)=>{
   lavaU.time.value=sec;
@@ -7817,7 +7907,7 @@ const open=()=>{const T=window.THREE; if(!T){toast('3D 元件還沒載入，請�
   if(!done){
    if(ev){evT-=dt; if(evT<=0){ev=null; evNext=sec+U(16,28);}}
    else if(sec>=evNext-2&&!warn){const ks=Object.keys(EV).filter(k=>immune<=0||(k!=='dark'&&k!=='fog')); warn=Math.random()<.35&&immune<=0?'dark':ks[Math.random()*ks.length|0]; banner('⚠️ 異變即將發生','');}
-   else if(warn&&sec>=evNext){ev=warn; warn=null; evT=ev==='rev'?7:11; evs++; banner(...EV[ev]); SFX.join?.();}
+   else if(warn&&sec>=evNext){ev=warn; warn=null; evT=ev==='rev'?7:11; evs++; banner(...EV[ev]); if(ev!=='dark')SFX.join?.();}
   }else ev=null;
   reveal-=dt; immune-=dt;
   const k=Math.min(1,dt*3), dk=ev==='dark', fg=ev==='fog', bl=ev==='blood';
@@ -7857,7 +7947,8 @@ const open=()=>{const T=window.THREE; if(!T){toast('3D 元件還沒載入，請�
    if(Math.hypot(x-G,z-G)<1.6){if(got>=3)finish(sec); else if(msgT<=0){msg='🔒 還缺 '+(3-got)+' 顆能量水晶'; msgT=2;}}
   }
   if(!fpsDone&&sec>3)fpsN++; if(!fpsDone&&sec>9){fpsDone=true; if(!save.mzLow&&fpsN<6*24){save.mzLow=true; writeSave(); gfx(); banner('⚙️ 已切換流暢畫質','想要精緻畫面可按上方按鈕');}} fx(dt,sec); anim.forEach(a=>a(sec)); lamp.position.set(x,y+2.6,z); sky.position.set(x,0,z); dome.position.set(x,0,z); moon.position.set(x,0,z); cam.position.set(x,y+1.6,z); cam.rotation.set(pit,yaw,0); if(ev==='quake'){cam.position.x+=Math.sin(sec*47)*.08; cam.position.y+=Math.sin(sec*61)*.07; cam.rotation.z=Math.sin(sec*31)*.025;} sun.position.set(x+7,17,z+4); sun.target.position.set(x,0,z);
-  // 只點亮最近的 5 個光源，快換掉的先淡出
+  horrorFx(dt,sec);
+// 只點亮最近的 5 個光源，快換掉的先淡出
   const far=e=>Math.hypot(e.x-x,e.z-z); em.sort((a,b)=>far(a)-far(b)); const edge=em[5]?far(em[5]):99;
   pool.forEach((l,i)=>{const e=em[i]; if(!e)return; l.position.set(e.x,e.y,e.z); l.color.setHex(e.c); l.intensity=e.i*Math.min(1,(edge-far(e))/4)*(1+Math.sin(sec*13+e.x)*.1);});
   begin(); R.clear(); if(!save.mzLow){floor.visible=false; sc.scale.y=-1; R.shadowMap.autoUpdate=false; R.render(sc,cam); sc.scale.y=1; floor.visible=true; R.shadowMap.autoUpdate=true; sc.background=null; R.clearDepth();}
