@@ -540,7 +540,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <div id="coin" hidden>
 <div id="coins" role="status"></div>
 <button id="tap" type="button" aria-label="點照片拿金幣"><img id="tapimg" alt=""></button>
-<div class="row"><button id="redeem" type="button"></button><button id="draw" type="button">🎁 抽箱子（20 金幣）</button><button id="draw10" type="button">🎁 十連抽（150 金幣）</button><button id="autobtn" type="button"></button><button id="albumbtn" type="button">📖 相冊</button><button id="closecoin" type="button">返回首頁</button></div>
+<div class="row"><button id="redeem" type="button"></button><button id="draw" type="button">🎁 抽箱子（20 金幣）</button><button id="draw10" type="button">🎁 十連抽（150 金幣）</button><button id="draw100" type="button">🎁 百連抽（3000 金幣）</button><button id="autobtn" type="button"></button><button id="albumbtn" type="button">📖 相冊</button><button id="closecoin" type="button">返回首頁</button></div>
 </div>
 <div id="wbp" hidden><div class="wbe"><b>王</b></div><h1>世界王</h1><p class="wbsub">全服討伐戰 · 每場 60 秒</p><progress id="wbbar" max="1" value="1"></progress><p id="wbcdt" class="wbsub" hidden>距離世界王開打</p><div id="wbcd" class="clock" hidden></div><div id="wbstat" role="status"></div><button id="wbgo" type="button" disabled>⚔ 出　戰</button><div class="wbrw"><span><b>10 萬金幣</b>討伐成功</span><span><b>討伐稱號</b>全體參戰者</span><span><b>動態稱號</b>傷害前三</span></div><p class="wbsub">每 10 點傷害得 1 金幣</p><ol id="wbtop"></ol><button id="wbclose" type="button">返回仙島</button></div>
 <div id="fps" hidden></div>
@@ -1129,7 +1129,7 @@ const api={...fx,battle, car:carFx, horror,
   return api;
 })();
 // 一般按鈕的點擊聲（有自己音效的除外）
-addEventListener('click',e=>{const b=e.target.closest?.('button'); if(b&&!b.disabled&&!/^(boom|draw|draw10|ult|dclaim|emo\d)$/.test(b.id))SFX.click();},true);
+addEventListener('click',e=>{const b=e.target.closest?.('button'); if(b&&!b.disabled&&!/^(boom|draw|draw10|draw100|ult|dclaim|emo\d)$/.test(b.id))SFX.click();},true);
 function soundButtons(){
   for(const [id,k,icon,name] of [['musicbtn','m','🎵','音樂'],['sfxbtn','s','🔊','音效']]){
     const b=document.getElementById(id), label=()=>{b.textContent=icon+' '+name+(SFX.pref[k]?' 開':' 關'); b.setAttribute('aria-pressed',!!SFX.pref[k]);};
@@ -1140,7 +1140,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
-  ['v9.96',['全面效能優化：檔案大幅瘦身、載入更快；限制 60 幀減少發熱；低階手機自動切換流暢模式','焰狐與泡蛙：角色重畫、地圖加大、跳躍不再頂頭','毒／火／水判定縮小，關卡難度提高','新增雙人合作迷宮「焰狐與泡蛙」10 關（服務台進入），線上雙人合作（需開房或輸入房號）','全破獲得彩虹稱號「冰火同心」與突破石 ×3，計入全成就']],
+  ['v9.96',['金幣抽箱新增「百連抽」（3000 金幣，CSGO 式開箱動畫）','全面效能優化：檔案大幅瘦身、載入更快；限制 60 幀減少發熱；低階手機自動切換流暢模式','焰狐與泡蛙：角色重畫、地圖加大、跳躍不再頂頭','毒／火／水判定縮小，關卡難度提高','新增雙人合作迷宮「焰狐與泡蛙」10 關（服務台進入），線上雙人合作（需開房或輸入房號）','全破獲得彩虹稱號「冰火同心」與突破石 ×3，計入全成就']],
   ['v9.95',[
  'Unity 賽車全面升級並整合至原網頁（其餘頁面、UI、選單、玩家資料與小遊戲完全不變），最近更新全數併入 v9.95',
  '移除舊版 JavaScript 賽車引擎，開賽與多人準備一律使用 Unity WebGL，退出再進不會退回舊版',
@@ -1783,7 +1783,7 @@ function showCoin(){
   showStats();
   const r=$('redeem');
   r.disabled=!save.owned&&save.coins<100;
-  $('draw').disabled=save.coins<20; $('draw10').disabled=save.coins<150;
+  $('draw').disabled=save.coins<20; $('draw10').disabled=save.coins<150; $('draw100').disabled=save.coins<3000;
   r.textContent=!save.owned?'兌換聖誕裝扮（100 金幣）':save.xmas?'換回原本裝扮':'換上聖誕裝扮';
   try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}
 }
@@ -1918,10 +1918,25 @@ async function spinTen(got){
   }));
   await wait(900);
   g.hidden=true;
-  const r=$('tenres'); r.textContent='';
+  const r=$('tenres'); r.textContent=''; r.classList.remove('many');
   got.forEach(i=>r.appendChild(thumb(i)));
   r.hidden=false;
   $('loot').classList.toggle('rare',got.includes(0)||got.includes(RB));
+}
+// 百連：CSGO 式輪盤停在這次最稀有的一張，再攤開 100 張
+async function showHundred(got){
+  $('multi').hidden=true;
+  const best=got.includes(RB)?RB:got.includes(0)?0:got[0];
+  await spinOne(best,6500);
+  const hit=best===RB||best===0;
+  $('loottitle').textContent=hit?'✨ 本次最稀有！✨':'本次代表'; SFX.reveal(hit);
+  await wait(calm?600:1800);
+  $('loot').classList.remove('rare'); $('lootimg').hidden=true;
+  const rank=i=>i===RB?0:i===0?1:2, r=$('tenres'), rb=got.filter(i=>i===RB).length, gold=got.filter(i=>i===0).length;
+  r.textContent=''; [...got].sort((a,b)=>rank(a)-rank(b)).forEach(i=>r.appendChild(thumb(i)));
+  r.classList.add('many'); r.hidden=false; r.scrollTop=0;
+  $('loot').classList.toggle('rare',rb+gold>0);
+  $('loottitle').textContent=rb+gold?'✨ 百連超稀有 '+(rb+gold)+' 張！✨':'百連抽結果'; SFX.reveal(rb+gold>0);
 }
 async function pull(count,cost){
   if(save.coins<cost)return;
@@ -1932,6 +1947,9 @@ async function pull(count,cost){
     $('loottitle').textContent='開箱中…';
     await spinOne(got[0],5500);
     $('loottitle').textContent=got[0]===0||got[0]===RB?'✨ 超稀有！✨':'抽到了！'; SFX.reveal(got[0]===0||got[0]===RB);
+  }else if(count===100){
+    $('loottitle').textContent='百連開箱中…';
+    await showHundred(got);
   }else{
     $('loottitle').textContent='十連開箱中…';
     await spinTen(got);
@@ -1941,6 +1959,7 @@ async function pull(count,cost){
 }
 $('draw').onclick=()=>pull(1,20);
 $('draw10').onclick=()=>pull(10,150);
+$('draw100').onclick=()=>pull(100,3000);
 $('lootok').onclick=()=>{$('loot').hidden=true;};
 </script>
 <style>
@@ -9772,6 +9791,7 @@ main .row.snd button[aria-pressed="false"]{opacity:.55}
 })();
 </script>
 <style id="perf">
+#tenres.many{align-content:start}
 .ach,#log>div{content-visibility:auto;contain-intrinsic-size:auto 76px}
 html.lite .tk,html.lite .tk *,html.lite .tk::before,html.lite .tk::after,
 html.lite #gear .item,html.lite #gear .item *,html.lite #gear .item::before,html.lite #gear .item::after,
