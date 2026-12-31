@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>宗鑫傳說 v9.95｜正式伺服器版</title>
+<title>宗鑫傳說 v9.96｜正式伺服器版</title>
 <!-- v9.95 正式伺服器版：全服服務透過既有 Google Apps Script 部署連線；Unity 賽車模組整合 -->
 <meta name="claude:search" content="一個小遊戲網頁，首頁是照片，可以玩炸彈貓模式、打磚塊關卡、金幣抽箱子與打 BOSS 多人房。">
 <!--
@@ -14,7 +14,7 @@
   ★ 賽車外部資源在 race_assets/ 資料夾（car.glb、track.glb、city.glb、tex/*.webp、tex/sky*.jpg；hi/ 為高解析母檔，可不上傳），必須和 index.html 一起上傳到 repo 根目錄，
     賽車才會有高畫質貼圖、車模與 3D 賽道；沒上傳或直接用 file:// 開啟時會自動退回程式備援貼圖／備援車／程式賽道（可玩但畫質較低）。
     track.glb／city.glb 由 race_assets/gen_track.py、gen_city.py 依 TR()/H() 曲線重新建模：改賽道形狀要重跑它們並重新上傳。
-目前版本：v9.95（Unity 賽車：全中文 HUD、20 個高品質 OGG、車旁綠／紅飄指示、貼近＋飄移拉近視角、舊版三層噴焰／貼地加速帶／整圈小地圖、自選車＋方案與取捨調校＋詳細數據、車燈、結果畫面、每日任務統計、碰撞距離衰減、橫向全螢幕、移除舊 JS 賽車）｜v9.91（新手引導 guide()；排行榜含魔帝 ex 和爬塔 towerSync，後端 op:'tower'）｜v9.9（轉珠排行榜 pzSync / board，後端 op:'pz'；宗鑫轉珠傳 window.PZ，id=pz）｜v9.8（動態光影、建築與車輛細節、真實下載進度條、200MB 資源包）｜v9.7（白天城市街道賽道：晴天 HDRI＋city.glb 城市建築＋藍黃護欄、精簡元素只留加速帶與跳台、仿照片 HUD）｜v9.6（賽車外部資源 race_assets/、加大賽道＋小地圖、手感與後製重做）｜v9.5（window.LITE 流暢模式） 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v9.96（焰狐與泡蛙雙人迷宮：搜尋 v9.96 焰狐；房間 kind=fw；成就 fw10）｜v9.95（Unity 賽車：全中文 HUD、20 個高品質 OGG、車旁綠／紅飄指示、貼近＋飄移拉近視角、舊版三層噴焰／貼地加速帶／整圈小地圖、自選車＋方案與取捨調校＋詳細數據、車燈、結果畫面、每日任務統計、碰撞距離衰減、橫向全螢幕、移除舊 JS 賽車）｜v9.91（新手引導 guide()；排行榜含魔帝 ex 和爬塔 towerSync，後端 op:'tower'）｜v9.9（轉珠排行榜 pzSync / board，後端 op:'pz'；宗鑫轉珠傳 window.PZ，id=pz）｜v9.8（動態光影、建築與車輛細節、真實下載進度條、200MB 資源包）｜v9.7（白天城市街道賽道：晴天 HDRI＋city.glb 城市建築＋藍黃護欄、精簡元素只留加速帶與跳台、仿照片 HUD）｜v9.6（賽車外部資源 race_assets/、加大賽道＋小地圖、手感與後製重做）｜v9.5（window.LITE 流暢模式） 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -1084,6 +1084,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v9.96',['新增雙人合作迷宮「焰狐與泡蛙」10 關（服務台進入），線上雙人合作（需開房或輸入房號）','全破獲得彩虹稱號「冰火同心」與突破石 ×3，計入全成就']],
   ['v9.95',[
  'Unity 賽車全面升級並整合至原網頁（其餘頁面、UI、選單、玩家資料與小遊戲完全不變），最近更新全數併入 v9.95',
  '移除舊版 JavaScript 賽車引擎，開賽與多人準備一律使用 Unity WebGL，退出再進不會退回舊版',
@@ -1590,7 +1591,7 @@ const ACH=[
 ['xq3',3,'星穹主宰','集齊星穹究極武器、戒指、護甲、靴子',()=>['solo','r10','r3','brick'].filter(k=>save.ev?.[k+3]).length,4],
 ['vip',5,'吃虧是福','成功通關未削弱前的魔帝難度BOSS',()=>save.vip?1:0,1],
 ['maze5',2,'迷宮疾行者','5 分鐘內通關每日迷宮',()=>stat('maze5'),1],
-['all3',3,'宗鑫傳說','完成其他全部 31 個成就',()=>ACH.filter(a=>a[1]<5&&!['all3','ny','ny27'].includes(a[0])&&!a[0].startsWith('h_')&&save.ach?.[a[0]]).length,31],
+['all3',3,'宗鑫傳說','完成其他全部 32 個成就',()=>ACH.filter(a=>a[1]<5&&!['all3','ny','ny27'].includes(a[0])&&!a[0].startsWith('h_')&&save.ach?.[a[0]]).length,32],
 // 世界王限定：擊倒後由 wbSync 寫入 save.wbt
 ...[['wbk','世界王討伐','限定：參與並成功討伐世界王'],['wb1','弒神之刃・終焉主宰','限定：討伐成功且傷害第 1 名'],['wb2','深淵崩壞的見證者','限定：討伐成功且傷害第 2 名'],['wb3','災厄餘燼的裁決官','限定：討伐成功且傷害第 3 名']].map(([id,n,d])=>[id,5,n,d,()=>save.wbt?.[id]||0,1]),
 // 意見反饋稱號：save.fbn 是被採納次數
@@ -6806,7 +6807,7 @@ const SLOTS=()=>Array.from({length:20},(_,i)=>String(1001+i));
 async function search(){
   const box=$('rooms'); box.textContent='搜尋中…';
   let rooms;
-  try{rooms=(await sig({act:'list'})).rooms.filter(r=>r.info?.kind!=='wbf');}catch(e){box.textContent=e.type==='old-backend'?'後端還沒更新':'連線失敗，請檢查網路'; return;}
+  try{rooms=(await sig({act:'list'})).rooms.filter(r=>!['wbf','fw'].includes(r.info?.kind));}catch(e){box.textContent=e.type==='old-backend'?'後端還沒更新':'連線失敗，請檢查網路'; return;}
   box.textContent='';
   rooms.filter(r=>r.info?.kind!=='hub').filter(r=>!peer||peer.id!=='ccxboss-'+r.code).forEach(({code,info:d})=>{
     const b=document.createElement('button'), full=d.run||d.c>=d.size;
@@ -7871,9 +7872,246 @@ const open=()=>{const T=window.THREE; if(!T){toast('3D 元件還沒載入，請�
 const b=document.createElement('button'); b.type='button'; b.textContent='🌀 每日迷宮'; b.onclick=()=>{set.hidden=true; open();}; $('golist').prepend(b);}
 set.insertBefore($('codebox'),$('gfxbtn')); set.insertBefore($('gmsg'),$('gfxbtn')); $('codebox').hidden=false;
 {const b=document.createElement('button'); b.type='button'; b.textContent='🔮 宗鑫轉珠傳'; b.onclick=()=>{set.hidden=true; PZ.open();}; $('golist').prepend(b);}
+// ===== v9.96 焰狐與泡蛙（雙人合作迷宮） =====
+(()=>{
+const S=24,W=20,H=21,DT=1/120;
+// 每關由下到上 5 層。LWG=岩漿/水/毒沼 lwg=寬池+浮台 x=閃爍地板 r/b=鑽石 p/P q/Q=踏板/門 k/K=拉桿/門
+const LV=[
+['r5 b7 L10+2 r10','W8+2 b8','r8 b11','L9+2 r9','b6'],
+['L6+2 W11+2 r6 b11','G9+2 r12 b6','W7+2 L12+2 b7 r12','G9+2 r9 b9','L8+2 r8 b12'],
+['r7 L10+2 b13','p13 P10 p7 r8 b12','W9+2 b9','p6 P9 p12 r11 b7','r8 b10'],
+['k11 L6+2 r6 b13','K10 W6+2 b6 r13','G9+2 r9 b9','p12 P9 p6 r7 b11','L7+2 W12+2 r7 b12'],
+['r5 l7+7 b9 r11','G9+2 b9 r12','w6+7 r8 b12','L9+2 r9 b6','b7 r11'],
+['l6+7 r9 b12','p14 P11 p7 r8 b8','w6+7 b9 r12','k13 K8 r6 b6','G7+2 G12+2 r7 b12'],
+['L6+2 W11+2 r6 b11','x7+2 x12+2 r9 b9','g6+7 r9 b11','W6+2 x11+2 r13 b6','L7+2 W12+2 r9 b10'],
+['l5+7 k14 r8 b10','K11 G7+2 r7 b13','p6 P9 p12 r11 b8','w6+7 r8 b10','x7+2 G12+2 r7 b13'],
+['G6+2 G11+2 k14 r6 b11','K12 l5+6 r7 b9','q6 Q9 q12 r11 b8','w6+7 p14 r8 b11','p6 P8 p11 x13+2 r9 b10'],
+['l5+7 k14 r7 b10','K13 p10 P8 p5 r11 b6','g6+7 r8 b11','q14 Q11 q7 x8+2 r8 b9','w5+6 G12+1 r8 b9']];
+const TIP=['教學：焰狐怕水、泡蛙怕岩漿，只能吃自己顏色的鑽石。吃完後各自站到同色的門','綠色毒沼兩個都不能碰','踩住踏板開門讓隊友過，隊友再幫你踩另一邊','拉桿拉一次就永久開啟','寬池要搭浮台，不怕的那位可以直接走','浮台、踏板、拉桿一起來','閃爍地板會消失，看準再過','先想好誰去拉桿、誰踩踏板','兩組踏板，分工要清楚','最終試煉'];
+const COL={L:'#ff5a1f',W:'#2bb8ff',G:'#57d13a'},G={p:'#e8d44d',q:'#c77dff',k:'#4fe08a'};
+const css=document.createElement('style');
+css.textContent=`
+#fwm{position:fixed;left:0;top:0;z-index:99999;display:flex;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#0b0f08;color:#f6edcb;font-family:system-ui,sans-serif}#fwm[hidden]{display:none}
+#fwc{align-self:center;flex:none;border-radius:4px;box-shadow:0 0 0 2px #e3c468,0 0 0 5px #4a3b14,0 0 34px #000}
+.fws{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:8px 6px 16px;background:repeating-linear-gradient(0deg,#0000 0 27px,#0005 27px 29px),radial-gradient(circle at 50% 30%,#2b3820,#0d120a 80%)}
+#fwl{padding-left:max(6px,env(safe-area-inset-left))}#fwr{padding-right:max(6px,env(safe-area-inset-right))}#fwm.rot #fwl{padding-left:max(6px,env(safe-area-inset-top))}#fwm.rot #fwr{padding-right:max(6px,env(safe-area-inset-bottom))}
+#fwm button{margin:3px;padding:9px 14px;border-radius:10px;border:1px solid #c9ac55;background:linear-gradient(#5b5830,#2c2a14);color:#fff6d4;font-weight:800;box-shadow:inset 0 1px #fff3,0 3px 0 #17150a}
+#fwm button:active,#fwm button.on{transform:translateY(2px)}#fwm button:disabled{opacity:.4}
+#fwm button.go{background:linear-gradient(#ffe38a,#b98a24);color:#2a1d02;border-color:#fff2b8;box-shadow:inset 0 1px #fff8,0 4px 0 #5c430d;padding:11px 26px;font-size:16px}
+#fwm button.k{width:62px;height:62px;margin:4px;padding:0;border-radius:50%;font-size:21px;touch-action:none;border:3px solid #dcc06a;background:radial-gradient(circle at 35% 28%,#fff6,#0000 42%),var(--k);box-shadow:inset 0 -5px 9px #0007,0 5px 0 #4a3a10,0 8px 14px #000a}
+#fwm button.k.on{transform:translateY(4px);filter:brightness(1.4);box-shadow:inset 0 -3px 7px #0007,0 1px 0 #4a3a10}
+.plq{width:100%;max-width:220px;padding:8px;box-sizing:border-box;border:1px solid #c9ac55;border-radius:12px;background:#0008;box-shadow:inset 0 0 0 3px #3a2f1299}
+#fwh{font:900 19px 'Noto Serif TC','Songti TC',serif;color:#ffdf7e}#fwg{font-weight:800;margin:4px 0}#fwg i{font-style:normal;margin:0 2px 0 8px}#fwtip{font-size:12px;line-height:1.55;color:#d8d3b4}
+#fwmenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,420px);max-height:95%;overflow:auto;box-sizing:border-box;padding:10px 12px;text-align:center;touch-action:pan-y;background:radial-gradient(circle at 50% 0,#3a4427,#12170c 75%);border:2px solid #e3c468;border-radius:16px;box-shadow:inset 0 0 0 4px #4a3b14,0 14px 40px #000c}#fwmenu:empty{display:none}
+#fwmenu h3{margin:2px 0 6px;font:900 21px 'Noto Serif TC','Songti TC',serif;color:#ffdf7e;text-shadow:0 2px 0 #3a2500,0 0 14px #ffb30066}#fwmenu p{margin:6px;font-size:13px;color:#d8d3b4}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;max-width:330px;margin:auto}#fwm .lv button{height:42px;padding:0;font-size:16px;line-height:1.1}#fwm .lv button.done{border-color:#ffe38a;background:linear-gradient(#6f7f2e,#34420f)}.lv small{display:block;font-size:10px;color:#ffe38a}
+.code i{display:inline-block;width:34px;margin:0 3px;padding:3px 0;font:900 26px ui-monospace,monospace;color:#2a1d02;background:linear-gradient(#fff3bd,#d9b24a);border-radius:7px;box-shadow:0 3px 0 #5c430d}
+#fwm button.pk{width:136px;padding:6px;border:3px solid var(--c);background:linear-gradient(#2c3320,#14180d)}#fwm button.pk.on{background:linear-gradient(var(--c),#2c3320);box-shadow:0 0 18px var(--c)}.pk small{display:block;color:var(--c);filter:brightness(1.3)}#fwm .pk.on small{color:#fff}
+svg.av{width:44px;height:44px;display:inline-block;vertical-align:middle;margin:2px 4px}
+.fwd{animation:fwpop .25s ease-out}.fwi{width:64px;height:64px;margin:2px auto;border-radius:50%;display:grid;place-items:center;border:3px solid var(--c);background:radial-gradient(#0000,var(--c) 160%);box-shadow:0 0 20px var(--c)}#fwmenu .fwd h3{color:var(--c)}.fwd .go{display:block;width:80%;margin:8px auto!important}
+@keyframes fwpop{from{transform:scale(.8);opacity:0}}@media(prefers-reduced-motion:reduce){.fwd{animation:none}}`;
+css.textContent+='#fwm.lobby{background:repeating-linear-gradient(0deg,#0000 0 27px,#0005 27px 29px),radial-gradient(circle at 50% 30%,#2b3820,#0d120a 80%)}#fwm.lobby .fws{background:none}#fwm.lobby #fwc,#fwm.lobby .plq,#fwm.lobby [data-a=retry]{visibility:hidden}';
+document.head.appendChild(css);
+const ui=document.createElement('div'); ui.id='fwm'; ui.hidden=true;
+ui.innerHTML='<div class="fws" id="fwl"><div><button data-a="exit">✕ 離開</button><button data-a="retry">↻ 重來</button></div><div id="fwpl"></div></div><canvas id="fwc"></canvas><div class="fws" id="fwr"><div class="plq"><b id="fwh"></b><div id="fwg"></div><div id="fwtip"></div></div><div id="fwpr"></div></div><div id="fwmenu"></div>';
+document.body.appendChild(ui);
+const q=s=>ui.querySelector(s),c=q('#fwc'),x=c.getContext('2d'),bg=document.createElement('canvas'); const Z=window.LITE?1:2, op=[0,0]; c.width=bg.width=480*Z; c.height=bg.height=504*Z;
+let lv=0,map,gems,gates,plates,movers,P,T,on,latch,peer=null,link=null,me=-1,raf=0,last,acc,sendT,playing=false,remote=null,ep=0,winT=0,hud='',host=false,mate=-1,code='';
+const ready=()=>!!link&&me>=0&&mate>=0&&me!==mate;
+const key={},pad=[{},{}];
+function load(n){
+  lv=n; T=0; latch=false; remote=null; on={}; gems=[]; plates=[]; gates=[]; movers=[];
+  map=Array.from({length:H},(_,y)=>Array.from({length:W},(_,i)=>!i||i===W-1||!y?'#':' '));
+  LV[n].forEach((s,t)=>{const r=20-t*4;
+    for(let i=1;i<19;i++)if(!t||(t%2?i<16:i>3))map[r][i]='#';
+    for(const [,k,a,w] of s.matchAll(/([A-Za-z])(\d+)(?:\+(\d+))?/g)){const i=+a,len=+w||1;
+      if('LWGx'.includes(k))for(let j=0;j<len;j++)map[r][i+j]=k;
+      else if('lwg'.includes(k)){for(let j=0;j<len;j++)map[r][i+j]=k.toUpperCase(); movers.push({a:i,n:len,y:r-.5,x:i,dx:0});}
+      else if('rb'.includes(k))gems.push({x:i+.5,y:r-(map[r][i]==='G'||map[r][i]===(k==='r'?'W':'L')?2.6:.6),e:k==='r'?0:1,got:false});
+      else if('pqk'.includes(k))plates.push({k,x:i,y:r});
+      else gates.push({k:k.toLowerCase(),x:i,y:r-3});
+    }});
+  P=[spawn(1),spawn(3)]; paintBg(); q('#fwh').textContent=' 第 '+(n+1)+' 關'; q('#fwtip').textContent=TIP[n];
+}
+const spawn=i=>({x:i,y:19,vy:0,g:true,f:1});
+function paintBg(){
+  const b=bg.getContext('2d'); b.setTransform(Z,0,0,Z,0,0); b.fillStyle='#1c2414'; b.fillRect(0,0,480,504);
+  b.fillStyle='#27311b'; for(let y=0;y<32;y++)for(let i=-1;i<13;i++)b.fillRect(i*40+(y%2)*20+1,y*16+1,38,14);
+  map.forEach((row,y)=>row.forEach((v,i)=>{if(v!=='#')return; const X=i*S,Y=y*S;
+    b.fillStyle='#6d6a38'; b.fillRect(X,Y,S,S); b.fillStyle='#8d8949'; b.fillRect(X+1,Y+1,S-2,5); b.fillStyle='#45431f'; b.fillRect(X+2,Y+18,S-4,4);
+    b.strokeStyle='#2b2912'; b.lineWidth=1; b.strokeRect(X+.5,Y+.5,S-1,S-1);
+    if((i*3+y*5)%7===0){b.beginPath(); b.moveTo(X+8,Y+6); b.lineTo(X+13,Y+12); b.lineTo(X+10,Y+17); b.lineTo(X+15,Y+22); b.stroke();}
+    if(map[y+1]?.[i]===' '&&(i*5+y)%6===0){b.strokeStyle='#2f5e1c'; b.lineWidth=1.5; b.beginPath(); b.moveTo(X+12,Y+S); b.quadraticCurveTo(X+4,Y+S+12,X+13,Y+S+28); b.stroke();
+      b.fillStyle='#4a8c2a'; for(let k=1;k<5;k++){b.beginPath(); b.ellipse(X+10+(k%2?-4:3),Y+S+k*6,3.5,2,k%2?.6:-.6,0,7); b.fill();}}
+    if((i*7+y*3)%5<2){b.fillStyle='#3f7d24'; for(let k=0;k<4;k++){b.beginPath(); b.arc(X+4+k*6,Y+3+(k*i)%7,4,0,7); b.fill();}}}));
+}
+const solid=(i,y)=>{const v=map[y]?.[i]; if(v===undefined)return true; if(v==='x')return T%3.4<2.2;
+  if(v!==' ')return true; return gates.some(g=>g.x===i&&y>=g.y&&y<g.y+3&&!on[g.k]);};
+const hit=(a,b)=>{for(let y=Math.floor(b);y<=Math.floor(b+.899);y++)for(let i=Math.floor(a);i<=Math.floor(a+.69);i++)if(solid(i,y))return true; return false;};
+const over=(p,X,Y)=>Math.abs(p.x+.35-X)<.6&&Math.abs(p.y+.45-Y)<.75;
+function move(p,e){
+  const k=pad[e], K=(a,b)=>key[a]||key[b];
+  const dir=((k.r||K('ArrowRight','KeyD'))?1:0)-((k.l||K('ArrowLeft','KeyA'))?1:0); if(dir)p.f=dir;
+  if((k.u||K('ArrowUp','KeyW'))&&p.g){p.vy=-17; p.g=false;}
+  let nx=p.x+dir*6.5*DT; if(p.ride)nx+=p.ride.dx; if(!hit(nx,p.y))p.x=nx;
+  p.vy=Math.min(14,p.vy+32*DT); let ny=p.y+p.vy*DT; p.g=false; p.ride=null;
+  if(p.vy>=0)for(const m of movers)if(p.y+.9<=m.y+.02&&ny+.9>=m.y&&p.x+.6>m.x&&p.x+.1<m.x+2.5){ny=m.y-.9; p.vy=0; p.g=true; p.ride=m;}
+  if(!hit(p.x,ny))p.y=ny; else{if(p.vy>0){p.y=Math.floor(ny+.9)-.9001; p.g=true;} p.vy=0;}
+}
+const dead=(p,e)=>{if(!p.g||p.ride)return false; const v=map[Math.floor(p.y+.95)]?.[Math.floor(p.x+.35)]; return (v==='G'||v===(e?'L':'W'))&&v;};
+function step(){
+  T+=DT;
+  for(const m of movers){const nx=m.a-.2+(m.n-2.1)*(.5-.5*Math.cos(T*.9)); m.dx=nx-m.x; m.x=nx;}
+  on={k:latch};
+  for(const s of plates)for(const p of P)if(Math.abs(p.x+.35-s.x-.5)<.55&&Math.abs(p.y+.9-s.y)<.2){on[s.k]=true; if(s.k==='k')latch=true;}
+  // 門關上時若有人卡在門內，暫時保持開啟
+  for(const g of gates)for(const p of P)if(p.x+.69>g.x&&p.x<g.x+1&&p.y+.89>g.y&&p.y<g.y+3)on[g.k]=true;
+  for(const e of [me]){const p=P[e]; move(p,e);
+    const v=dead(p,e); if(v){send({die:++ep,e,v}); fail(e,v); return;}
+    for(const g of gems)if(g.e===e&&!g.got&&over(p,g.x,g.y))g.got=true;}
+  if((!link||host)&&gems.every(g=>g.got)&&over(P[0],15.5,3.5)&&over(P[1],17.5,3.5)){send({win:1}); win();}
+}
+// 死亡視窗
+function fail(e,v){
+  playing=false; remote=null; hidePads();
+  q('#fwmenu').innerHTML='<div class="fwd" style="--c:'+(e?'#4fc3ff':'#ff7a3c')+'"><div class="fwi">'+ICON[e]+'</div><h3>'+(e?'泡蛙蒸發了':'焰狐熄滅了')+'</h3><p>'+{W:'碰到水了',L:'掉進岩漿了',G:'踩到毒沼了'}[v]+'，兩人要一起從頭來過</p><button class="go" data-a="again">↻ 重新開始</button>'+(link&&!host?'':'<button data-a="list">選擇關卡</button>')+'</div>';
+}
+function again(){send({re:++ep}); if(ready())begin(lv); else menu();}
+function win(){
+  save.fwc=(save.fwc||0)|1<<lv;
+  const first=save.fwc===1023&&!save.fwr; if(first){save.fwr=1; gotBStone(3); checkAch(); toast('🌈 全破！獲得彩虹稱號「冰火同心」與突破石 ×3');}
+  else toast('✨ 第 '+(lv+1)+' 關通過！');
+  writeSave(); playing=false; clearTimeout(winT); winT=setTimeout(()=>{if(!playing)winCard(first);},900);
+}
+const send=m=>link&&link.send(m);
+function door(e,i){
+  const cx=(i+.5)*S, col=e?'#3bb6ff':'#ff5a3c';
+  op[e]+=((over(P[e],i+.5,3.5)?1:0)-op[e])*.12; const o=op[e];
+  const arch=r=>{x.beginPath(); x.moveTo(cx-r,96); x.lineTo(cx-r,54); x.arc(cx,54,r,Math.PI,0); x.lineTo(cx+r,96); x.closePath();};
+  x.fillStyle='#9a9568'; arch(21); x.fill(); x.strokeStyle='#33311a'; x.lineWidth=1.2; x.stroke();
+  x.beginPath(); for(let k=0;k<=6;k++){const a=Math.PI*(1+k/6); x.moveTo(cx+Math.cos(a)*16,54+Math.sin(a)*16); x.lineTo(cx+Math.cos(a)*21,54+Math.sin(a)*21);}
+  for(const y of[68,82]){x.moveTo(cx-21,y); x.lineTo(cx-16,y); x.moveTo(cx+16,y); x.lineTo(cx+21,y);} x.stroke();
+  const gr=x.createRadialGradient(cx,72,2,cx,72,30); gr.addColorStop(0,'#fff6c8'); gr.addColorStop(.4,col); gr.addColorStop(1,'#120a08'); x.fillStyle=gr; arch(16); x.fill();
+  x.save(); arch(16); x.clip(); const w=16*(1-o*.82);
+  for(const d of[-1,1]){const L=d<0?cx-16:cx+16-w;
+    x.fillStyle=e?'#2b5870':'#7c3b22'; x.fillRect(L,36,w,60);
+    x.fillStyle='#0006'; for(let k=1;k<3;k++)x.fillRect(L+w*k/3,36,1,60); x.fillStyle='#fff3'; x.fillRect(L,36,1,60);
+    for(const y of[56,83]){x.fillStyle='#2e2b24'; x.fillRect(L,y,w,5); x.fillStyle='#d8c57a'; for(let k=0;k<3;k++)x.fillRect(L+1.5+k*w/3,y+1.5,1.8,1.8);}
+    x.strokeStyle='#f0cf62'; x.lineWidth=1.5; x.beginPath(); x.arc(cx+d*(16-w+4),73,2.5,0,7); x.stroke();}
+  x.fillStyle='#000a'; x.fillRect(cx-.5,36,o<.05?1:0,60); x.restore();
+  x.fillStyle='#24220f'; x.beginPath(); x.arc(cx,36,8,0,7); x.fill(); x.strokeStyle='#f0cf62'; x.stroke();
+  x.fillStyle=col; x.beginPath(); x.moveTo(cx,30);
+  if(e){x.quadraticCurveTo(cx+8,40,cx,41.5); x.quadraticCurveTo(cx-8,40,cx,30);}
+  else{x.quadraticCurveTo(cx+8,37,cx+3,41); x.lineTo(cx-3,41); x.quadraticCurveTo(cx-7,37,cx-3,32); x.lineTo(cx-1,36);}
+  x.fill(); x.fillStyle='#b9b27c'; x.fillRect(cx-23,93,46,3); x.fillStyle='#55522c'; x.fillRect(cx-23,96,46,2);
+}
+function draw(){
+  x.setTransform(Z,0,0,Z,0,0); x.drawImage(bg,0,0,480,504); const t=performance.now()/1000;
+  map.forEach((row,y)=>row.forEach((v,i)=>{const X=i*S,Y=y*S;
+    if(COL[v]){x.fillStyle=COL[v]; x.fillRect(X,Y+3+Math.sin(t*4+i)*2,S,12); x.fillStyle='#fff6'; x.fillRect(X+(t*20+i*9)%18,Y+6,6,2);}
+    if(v==='x'){const k=T%3.4; x.fillStyle=k<1.7?'#b08d55':k<2.2?'#e0633c':'#b08d5522'; x.fillRect(X+1,Y,S-2,9);}}));
+  for(const m of movers){x.fillStyle='#e8d44d'; x.fillRect(m.x*S,m.y*S,2.5*S,7);}
+  for(const g of gates){x.fillStyle=G[g.k]; x.globalAlpha=on[g.k]?.18:1; for(let i=0;i<3;i++)x.fillRect(g.x*S+2+i*8,g.y*S,5,3*S); x.globalAlpha=1;}
+  for(const s of plates){x.fillStyle=G[s.k]; const X=s.x*S,Y=s.y*S;
+    if(s.k==='k'){x.fillRect(X+4,Y-4,16,4); x.save(); x.translate(X+12,Y-3); x.rotate(latch?.7:-.7); x.fillRect(-2,-16,4,16); x.restore();}
+    else x.fillRect(X+2,Y-(on[s.k]?2:6),20,on[s.k]?2:6);}
+  door(0,15); door(1,17);
+  for(const g of gems){if(g.got)continue; const X=g.x*S,Y=g.y*S+Math.sin(t*3+g.x)*2; x.fillStyle=g.e?'#5fd0ff':'#ff4d5e';
+    x.beginPath(); x.moveTo(X,Y-9); x.lineTo(X+8,Y-2); x.lineTo(X,Y+9); x.lineTo(X-8,Y-2); x.fill(); x.strokeStyle='#fffc'; x.lineWidth=1; x.closePath(); x.stroke(); x.fillStyle='#fff6'; x.beginPath(); x.moveTo(X,Y-9); x.lineTo(X,Y-2); x.lineTo(X-8,Y-2); x.fill();
+    x.fillStyle='#0003'; x.beginPath(); x.moveTo(X,Y-2); x.lineTo(X+8,Y-2); x.lineTo(X,Y+9); x.fill();}
+  P.forEach((p,e)=>{const X=(p.x+.35)*S,Y=(p.y+.9)*S,dot=(a,b,r,col)=>{x.fillStyle=col; x.beginPath(); x.arc(a,b,r,0,7); x.fill();};
+    x.fillStyle=x.shadowColor=e?'#37c9a0':'#ff8a1f';
+    if(e){dot(X,Y-8,10,'#37c9a0'); for(const d of[-6,6]){dot(X+d,Y-18,5,'#37c9a0'); dot(X+d+p.f,Y-18,3,'#fff'); dot(X+d+p.f*2,Y-18,1.5,'#012');}}
+    else{dot(X,Y-10,9,'#ff8a1f'); x.beginPath(); for(const d of[-1,1]){x.moveTo(X+d*9,Y-13); x.lineTo(X+d*8,Y-27); x.lineTo(X+d*1,Y-18);} x.fill();
+      dot(X-p.f*11,Y-6+Math.sin(t*9)*2,5,'#ffd23f'); dot(X+p.f*5-3,Y-12,1.8,'#210'); dot(X+p.f*5+3,Y-12,1.8,'#210');}});
+}
+function loop(now){
+  raf=requestAnimationFrame(loop); acc+=Math.min(.1,(now-last)/1000); last=now;
+  while(acc>=DT){acc-=DT; if(playing)step();}
+  if(remote){const p=P[1-me],k=Math.abs(remote.x-p.x)>3?1:.35; p.x+=(remote.x-p.x)*k; p.y+=(remote.y-p.y)*k; p.f=remote.f; p.g=remote.g;}
+  if(playing&&link&&now-sendT>33){sendT=now; const p=P[me]; send({s:{x:p.x,y:p.y,f:p.f,g:p.g},n:lv,ep,got:gems.map(g=>g.got?1:0),T:host?T:undefined,latch});}
+  draw();
+  const n=e=>{const a=gems.filter(g=>g.e===e); return a.filter(g=>g.got).length+'/'+a.length;}, h='<i style="color:#ff5d6c">◆</i>'+n(0)+'<i style="color:#5fd0ff">◆</i>'+n(1);
+  if(h!==hud)q('#fwg').innerHTML=hud=h;
+}
+function pads(){
+  pad[0]={}; pad[1]={};
+  const b=(e,d,t)=>'<button class="k" data-e="'+e+'" data-d="'+d+'" style="--k:#5d5a2c">'+t+'</button>';
+  const mv=e=>'<div>'+b(e,'l','◀')+b(e,'r','▶')+'</div>', up=e=>'<div>'+b(e,'u','▲')+'</div>';
+  q('#fwpl').innerHTML=mv(me);
+  q('#fwpr').innerHTML=up(me);
+  ui.querySelectorAll('.k').forEach(k=>{const hold=v=>ev=>{ev.preventDefault(); k.classList.toggle('on',v); pad[k.dataset.e][k.dataset.d]=v;};
+    k.onpointerdown=hold(true); k.onpointerup=k.onpointercancel=k.onlostpointercapture=hold(false); k.oncontextmenu=e=>e.preventDefault();});
+}
+// 橫向全螢幕：支援的手機鎖定橫向；不支援（如 iPhone）就把畫面轉 90 度
+let ownFull=false;
+function fit(){
+  const vw=innerWidth,vh=innerHeight,rot=vh>vw,w=rot?vh:vw,h=rot?vw:vh;
+  Object.assign(ui.style,{width:w+'px',height:h+'px',transformOrigin:'0 0',transform:rot?'translateX('+vw+'px) rotate(90deg)':''});
+  ui.classList.toggle('rot',rot);
+  const cw=Math.min((h-14)*480/504,w-270); c.style.width=cw+'px'; c.style.height=cw*504/480+'px';
+}
+function full(){
+  const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(!f||document.fullscreenElement)return;
+  try{Promise.resolve(f.call(d)).then(()=>{ownFull=true; return screen.orientation?.lock?.('landscape');}).catch(()=>{});}catch(e){}
+}
+function unfull(){
+  try{screen.orientation?.unlock?.(); if(ownFull&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){} ownFull=false;
+}
+addEventListener('resize',()=>{if(!ui.hidden)fit();});
+const ICON=['<svg class="av" viewBox="0 0 40 40"><path d="M5 3l11 11h8L35 3l-3 23a12 12 0 0 1-24 0z" fill="#ff8a1f"/><path d="M13 30l7 7 7-7-7-4z" fill="#ffe3b0"/><circle cx="15" cy="23" r="2.5" fill="#210"/><circle cx="25" cy="23" r="2.5" fill="#210"/></svg>',
+'<svg class="av" viewBox="0 0 40 40"><g fill="#37c9a0"><circle cx="20" cy="24" r="14"/><circle cx="11" cy="11" r="7"/><circle cx="29" cy="11" r="7"/></g><g fill="#fff"><circle cx="11" cy="11" r="4"/><circle cx="29" cy="11" r="4"/></g><g fill="#012"><circle cx="11" cy="11" r="2"/><circle cx="29" cy="11" r="2"/></g><path d="M12 28q8 6 16 0" stroke="#064" stroke-width="2" fill="none"/></svg>'];
+function hidePads(){pad[0]={}; pad[1]={}; q('#fwpl').innerHTML=q('#fwpr').innerHTML='';}
+function winCard(first){
+  hidePads();
+  q('#fwmenu').innerHTML='<div class="fwd" style="--c:#ffd65a">'+ICON[0]+ICON[1]+'<h3>'+(first?'🌈 全部通關！':'✨ 第 '+(lv+1)+' 關通過！')+'</h3><p>'+(first?'稱號「冰火同心」與突破石 ×3 已入帳':'焰狐與泡蛙平安抵達出口')+'</p>'+(link&&!host?'<p>等房主選下一關…</p>':(lv<9?'<button class="go" data-lv="'+(lv+1)+'">下一關 ▶</button>':'')+'<button data-a="list">選擇關卡</button>')+'</div>';
+}
+function menu(msg){
+  hidePads(); ui.classList.add('lobby');
+  let max=0; while(max<9&&(save.fwc||0)&1<<max)max++;
+  const lvs='<div class="lv">'+LV.map((_,i)=>{const done=(save.fwc||0)&1<<i; return '<button data-lv="'+i+'" class="'+(done?'done':'')+'"'+(i>max?' disabled':'')+'>'+(i>max?'🔒':i+1)+(done?'<small>★</small>':'')+'</button>';}).join('')+'</div>';
+  const card=(e,n,col)=>'<button class="pk'+(me===e?' on':'')+'" style="--c:'+col+'" data-pick="'+e+'"'+(mate===e?' disabled':'')+'>'+ICON[e]+'<br>'+n+'<br><small>'+(me===e?'你':mate===e?'隊友':'可選')+'</small></button>';
+  const body=!peer?'<p>雙人合作：一人開房間，另一人輸入房號</p>'+ICON[0]+ICON[1]+'<br><button class="go" data-a="host">開房間</button><button class="go" data-a="join">加入房間</button>'
+    :'<p>房號 <b class="code">'+[...code].map(d=>'<i>'+d+'</i>').join('')+'</b></p>'+card(0,'焰狐（火）','#ff7a3c')+card(1,'泡蛙（水）','#4fc3ff')+
+     (!link?'<p>'+(host?'等隊友輸入房號加入…':'連線中…')+'</p>':!ready()?'<p>兩人各選一個角色</p>':host?'<p>選擇關卡</p>'+lvs:'<p>等房主選關…</p>');
+  q('#fwmenu').innerHTML='<h3>焰狐與泡蛙・遺跡迷宮</h3>'+(msg?'<p>'+msg+'</p>':'')+body;
+}
+function begin(n){clearTimeout(winT); ui.classList.remove('lobby'); load(n); playing=true; q('#fwmenu').innerHTML=''; pads();}
+function drop(){clearTimeout(winT); peer&&peer.destroy(); peer=link=null; me=mate=-1; host=false; remote=null;}
+function wire(l){
+  l.on('open',()=>{link=l; playing=false; send({pick:me}); menu();});
+  l.on('close',()=>{drop(); playing=false; menu('隊友已離線');});
+  l.on('data',d=>{
+    if(d.pick!==undefined){mate=d.pick; if(mate>=0&&mate===me){if(host)mate=-1; else me=-1;} if(!playing||!ready()){playing=false; menu();} return;}
+    if(d.lv!==undefined||d.re){ep=d.ep||d.re; const n=d.re?lv:d.lv; if(ready())begin(n); else menu(); return;}
+    if(!playing||(d.s&&(d.n!==lv||d.ep!==ep)))return;
+    if(d.die){ep=d.die; fail(d.e,d.v); return;} if(d.win)win();
+    if(d.s){remote=d.s; d.got.forEach((v,i)=>{if(v&&gems[i])gems[i].got=true;}); latch=latch||d.latch; if(d.T!==undefined&&Math.abs(d.T-T)>.15)T=d.T;}
+  });
+}
+ui.addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b)return; const a=b.dataset.a; if(a!=='exit'&&a!=='join'&&!b.dataset.d)full();
+  if(b.dataset.pick!==undefined){const n=+b.dataset.pick; me=me===n?-1:n; send({pick:me}); menu();}
+  else if(b.dataset.lv!==undefined){const n=+b.dataset.lv; send({lv:n,ep:++ep}); if(ready())begin(n); else menu();}
+  else if(a==='exit'){drop(); cancelAnimationFrame(raf); ui.hidden=true; unfull();}
+  else if((a==='retry'&&playing)||a==='again')again();
+  else if(a==='list')menu();
+  else if(a==='host'){drop(); host=true; code=String(1001+(Math.random()*20|0)); peer=new Peer('fw-'+code); peer.info=()=>({kind:'fw',run:!!link});
+    peer.on('open',()=>menu()); peer.on('connection',l=>{if(!link)wire(l);}); peer.on('error',()=>{drop(); menu('開房失敗，請再按一次');});}
+  else if(a==='join'){const n=(prompt('輸入 4 位房號')||'').trim(); if(!n)return; drop(); code=n.replace(/[^0-9]/g,''); peer=new Peer(); menu(); peer.on('open',()=>wire(peer.connect('fw-'+code))); peer.on('error',()=>{drop(); menu('連不上，請確認房號與網路');});}
+});
+addEventListener('keydown',e=>{if(!ui.hidden){key[e.code]=true; if(e.code.startsWith('Arrow'))e.preventDefault();}});
+addEventListener('keyup',e=>key[e.code]=false);
+addEventListener('blur',()=>{for(const k in key)key[k]=false;});
+ACH.push(['fw10',3,'冰火同心','通關焰狐與泡蛙全部 10 關',()=>save.fwc===1023?1:0,1]);
+const btn=document.createElement('button'); btn.type='button'; btn.textContent='🔥💧 焰狐與泡蛙';
+btn.onclick=()=>{set.hidden=true; ui.hidden=false; fit(); full(); me=-1; load(0); playing=false; menu(); cancelAnimationFrame(raf); last=performance.now(); acc=0; sendT=0; raf=requestAnimationFrame(loop);};
+$('golist').prepend(btn);
+})();
 $('hubmenu').onclick=panel;
 $('hubteambtn').onclick=()=>{const t=$('hubteam'); t.hidden=!t.hidden; $('hubteambtn').setAttribute('aria-expanded',!t.hidden);};
-const busy=()=>['pz','fb','fps','wbp','boss','game','coin','inv','daily','ach','players','log','hset','bomb','wshop','duel','race','quest'].some(id=>!$(id).hidden);
+const busy=()=>['pz','fb','fps','wbp','boss','game','coin','inv','daily','ach','players','log','hset','bomb','wshop','duel','race','quest'].some(id=>!$(id).hidden)||!!document.querySelector('#fwm:not([hidden])');
 let hx=0, hz=8, hy=0, vy=0, face=Math.PI, walk=0, yaw=0, jx=0, jy=0, near=null;
 const keys={};
 // ----- 隊伍 -----
