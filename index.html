@@ -18,7 +18,7 @@
   圖片改 WebP（長邊 1100、迷宮貼圖 512）｜SKIP() 限 60 幀｜LITE 關畫布陰影模糊與裝飾動畫（<style id="perf">）｜
   3D 廣場自動降級（泛光→解析度→陰影→30 幀，存 localStorage 'gfx-auto'；手動按鈕 'gfx' 優先）。新增畫面迴圈請先呼叫 SKIP()。
   未驗證：真機幀數、迷宮／焰狐雙人／轉珠的實際遊玩；外部的 race_unity.js 與賽車資源沒有動到。
-目前版本：v9.96（迷宮 hero() 角色、W/H/TOP 地圖尺寸；焰狐與泡蛙雙人迷宮：搜尋 v9.96 焰狐；房間 kind=fw；成就 fw10）｜v9.95（Unity 賽車：全中文 HUD、20 個高品質 OGG、車旁綠／紅飄指示、貼近＋飄移拉近視角、舊版三層噴焰／貼地加速帶／整圈小地圖、自選車＋方案與取捨調校＋詳細數據、車燈、結果畫面、每日任務統計、碰撞距離衰減、橫向全螢幕、移除舊 JS 賽車）｜v9.91（新手引導 guide()；排行榜含魔帝 ex 和爬塔 towerSync，後端 op:'tower'）｜v9.9（轉珠排行榜 pzSync / board，後端 op:'pz'；宗鑫轉珠傳 window.PZ，id=pz）｜v9.8（動態光影、建築與車輛細節、真實下載進度條、200MB 資源包）｜v9.7（白天城市街道賽道：晴天 HDRI＋city.glb 城市建築＋藍黃護欄、精簡元素只留加速帶與跳台、仿照片 HUD）｜v9.6（賽車外部資源 race_assets/、加大賽道＋小地圖、手感與後製重做）｜v9.5（window.LITE 流暢模式） 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
+目前版本：v9.97（箱子商城 CASES／csOpenCase，取代舊抽箱）｜v9.96（迷宮 hero() 角色、W/H/TOP 地圖尺寸；焰狐與泡蛙雙人迷宮：搜尋 v9.96 焰狐；房間 kind=fw；成就 fw10）｜v9.95（Unity 賽車：全中文 HUD、20 個高品質 OGG、車旁綠／紅飄指示、貼近＋飄移拉近視角、舊版三層噴焰／貼地加速帶／整圈小地圖、自選車＋方案與取捨調校＋詳細數據、車燈、結果畫面、每日任務統計、碰撞距離衰減、橫向全螢幕、移除舊 JS 賽車）｜v9.91（新手引導 guide()；排行榜含魔帝 ex 和爬塔 towerSync，後端 op:'tower'）｜v9.9（轉珠排行榜 pzSync / board，後端 op:'pz'；宗鑫轉珠傳 window.PZ，id=pz）｜v9.8（動態光影、建築與車輛細節、真實下載進度條、200MB 資源包）｜v9.7（白天城市街道賽道：晴天 HDRI＋city.glb 城市建築＋藍黃護欄、精簡元素只留加速帶與跳台、仿照片 HUD）｜v9.6（賽車外部資源 race_assets/、加大賽道＋小地圖、手感與後製重做）｜v9.5（window.LITE 流暢模式） 全面視覺與音樂重製（暗夜仙俠主題 v10-theme／登入品牌與漣漪回饋／SFX 重寫：殘響、延遲、9 首新編曲）｜v9.3（吸血限制在 damage()）（光束 beamW / beamHit / drawBeam）（意見反饋 fbCall / #fb，後端 op:'fb'）（每日任務 POOL / 通行證 #quest） 正式伺服器版（全服排行榜、玩家榜、多人房配對、世界王連線；夜間畫面與賽道修復）｜v8.7（世界王 fpsBattle）（世界王稱號 wbTitle / .tt.r5）（世界王 wbOpen / wbEnd / make3d，入口在仙島道路 wa，後端 op:'wb'）（3D 大廳 #hub / SPOT / world() / 隊伍在 BOSS 腳本最後面，three.js r128）（音效 SFX，音樂在 SFX 的 T）（爬塔存檔 save.tower / saveTower）（每日簽到 DAILY / claimDaily）（跨年 kind=ny / nyOpen）（成就 ACH / checkAch）（爬塔 floor/offer/BUFFS、強化 plusB、寵物技能 SK/skill）
 功能：炸彈貓、打磚塊 1~10 關（掉靴子，第 10 關必出彩色）、金幣點擊＋自動點擊（1000/10000/50000，含離線補發、無上限）、
   抽箱子與 9 張相冊（第 9 張固定彩色、1%、傷害 10）、打 BOSS 單人與多人、裝備、保持登入、
   BOSS 通關排行榜、全服玩家榜（戰鬥力＝攻擊力）。首頁倒數已移除。
@@ -540,7 +540,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <div id="coin" hidden>
 <div id="coins" role="status"></div>
 <button id="tap" type="button" aria-label="點照片拿金幣"><img id="tapimg" alt=""></button>
-<div class="row"><button id="redeem" type="button"></button><button id="draw" type="button">🎁 抽箱子（20 金幣）</button><button id="draw10" type="button">🎁 十連抽（150 金幣）</button><button id="draw100" type="button">🎁 百連抽（3000 金幣）</button><button id="autobtn" type="button"></button><button id="albumbtn" type="button">📖 相冊</button><button id="closecoin" type="button">返回首頁</button></div>
+<div class="row"><button id="redeem" type="button"></button><button id="shopbtn" type="button">📦 箱子商城</button><button id="autobtn" type="button"></button><button id="albumbtn" type="button">📖 相冊</button><button id="closecoin" type="button">返回首頁</button></div>
 </div>
 <div id="wbp" hidden><div class="wbe"><b>王</b></div><h1>世界王</h1><p class="wbsub">全服討伐戰 · 每場 60 秒</p><progress id="wbbar" max="1" value="1"></progress><p id="wbcdt" class="wbsub" hidden>距離世界王開打</p><div id="wbcd" class="clock" hidden></div><div id="wbstat" role="status"></div><button id="wbgo" type="button" disabled>⚔ 出　戰</button><div class="wbrw"><span><b>10 萬金幣</b>討伐成功</span><span><b>討伐稱號</b>全體參戰者</span><span><b>動態稱號</b>傷害前三</span></div><p class="wbsub">每 10 點傷害得 1 金幣</p><ol id="wbtop"></ol><button id="wbclose" type="button">返回仙島</button></div>
 <div id="fps" hidden></div>
@@ -582,19 +582,13 @@ h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:.15em;padding-l
 <div id="log" hidden><p id="logtop" style="position:sticky;top:env(safe-area-inset-top,0px);z-index:2;width:max-content;margin:0 auto 8px 0;padding:0;background:transparent"><button type="button" id="logclose">✕ 返回</button></p><h1>更新紀錄</h1><div id="loglist"></div></div>
 <div id="album" hidden>
 <div id="albumtitle"></div>
+<div id="albumtabs" role="group" aria-label="稀有度篩選"><button type="button" data-r="-1" aria-pressed="true">全部</button><button type="button" data-r="0" aria-pressed="false">普通</button><button type="button" data-r="1" aria-pressed="false">金色稀有</button><button type="button" data-r="2" aria-pressed="false">彩虹超稀有</button></div>
 <div id="grid"></div>
 <img id="zoom" alt="相冊照片" hidden>
 <div id="petbar" hidden></div>
 <button id="albumclose" type="button">返回</button>
 </div>
-<div id="loot" hidden>
-<div id="loottitle" role="status"></div>
-<div id="reel"><div id="strip"></div></div>
-<img id="lootimg" alt="抽到的照片" hidden>
-<div id="tenres" hidden></div>
-<div id="multi" hidden></div>
-<button id="lootok" type="button">收下</button>
-</div>
+
 <div id="game" hidden>
 <div id="stat" role="status"></div>
 <canvas id="cv" width="360" height="520" aria-label="打磚塊遊戲"></canvas>
@@ -732,6 +726,10 @@ const store={
     Object.assign(clean,{stone:num(s.stone),floor:num(s.floor),title:String(s.title||'').slice(0,12),plus:nums(s.plus),ach:nums(s.ach),st:nums(s.st),gift:nums(s.gift),bstone:num(s.bstone),bt:nums(s.bt),evo:num(s.evo),ev:nums(s.ev)});
     if(s.pass)clean.pass={s:String(s.pass.s).slice(0,7),xp:num(s.pass.xp),got:num(s.pass.got)};
     if(s.drawn)clean.drawn=nums(s.drawn);
+    for(const k of ['csBox','csKey'])if(s[k])clean[k]=nums(s[k]);
+    const card=i=>Number.isInteger(i)&&i>=0&&i<9, box=c=>['b','g','r'].includes(c);
+    if(s.csAt)clean.csAt=Object.fromEntries(Object.entries(s.csAt).filter(([i,v])=>card(+i)&&box(v?.[1])).map(([i,v])=>[i,[num(v[0],0,1e13),v[1]]]));
+    if(Array.isArray(s.csLog))clean.csLog=s.csLog.slice(0,30).filter(r=>box(r?.[1])&&Array.isArray(r[2])).map(r=>[num(r[0],0,1e13),r[1],r[2].filter(card).slice(0,100)]);
     if(s.look){const k=s.look, str=v=>String(v||'').slice(0,10); clean.look={own:nums(k.own),lv:nums(k.lv),cape:str(k.cape),blade:str(k.blade),aura:str(k.aura),pet:str(k.pet)};}
     if(s.daily)clean.daily={last:String(s.daily.last).slice(0,10),streak:num(s.daily.streak),total:num(s.daily.total)};
     const t=s.tower;
@@ -866,6 +864,11 @@ const SFX=(()=>{
       for(let k=1;k<=n;k++){const y=k/(n+.3); while(u<1&&bz(u,.65,1)<y)u+=.002; tone(k%2?1500:1300,.03,{v:.06,at:bz(u,.1,.1)*ms/1000});}
     },
     reveal:rare=>{if(rare){noise(.9,{type:'highpass',f:1500,to:8000,v:.14,rev:.4}); arp([523,659,784,1047,1319,1568,2093],.08,.38,{type:'triangle',v:.14,rev:.35}); [1047,1319,1568].forEach(f=>tone(f,1.4,{v:.05,at:.6,det:8,rev:.5}));}else arp([659,880,1175],.08,.24,{type:'triangle',v:.12,rev:.3});},
+    caseopen:()=>{noise(.5,{f:500,to:2600,v:.2,rev:.3}); tone(110,.35,{type:'square',v:.08,to:70}); arp([392,587,784],.09,.14,{type:'triangle',v:.1,at:.55});},
+    reeltick:()=>tone(1400,.03,{v:.06}),
+    reelstop:()=>{tone(220,.22,{type:'triangle',v:.22,to:90}); noise(.12,{f:1800,v:.16});},
+    rgold:()=>{arp([523,659,784,1047,1319],.09,.34,{type:'triangle',v:.13,rev:.35}); tone(1568,1,{v:.06,at:.45,rev:.5});},
+    rrain:()=>{fx.reveal(true); noise(1.2,{type:'highpass',f:3000,v:.08,at:.5,rev:.5}); arp([1047,1319,1568,2093,2637],.1,.5,{type:'sine',v:.09,at:.7,rev:.5}); tone(131,1.6,{type:'sawtooth',v:.07,at:.1,lp:900});},
     jackpot:()=>{for(let i=0;i<10;i++){tone(988,.06,{type:'sine',v:.06,at:i*.07}); tone(1319,.1,{type:'sine',v:.06,at:i*.07+.035});} arp([784,988,1175,1568],.1,.5,{type:'triangle',at:.75,rev:.4});},
     ach:()=>{arp([784,784,784],.09,.08,{v:.09}); tone(1047,.6,{v:.1,at:.3,rev:.35}); tone(1319,.6,{v:.06,at:.3,rev:.35});},
     up:()=>{tone(300,.3,{type:'sawtooth',v:.08,to:1500,lp:2600}); arp([1047,1568],.08,.3,{type:'triangle',at:.26,rev:.3});},
@@ -1015,7 +1018,7 @@ const SFX=(()=>{
     if(shown('fps'))return fpsNow&&!fpsNow.done?'wb':null;
     if(battleKind&&shown('boss'))return battleOver?null:battleKind==='wb'?'wb':battleKind==='u'?'ult':battleKind==='ny'?'ny':battleKind==='t'?'tower':'boss';
     if(shown('wbp'))return 'wb';
-    if(shown('loot'))return null;
+    if(shown('csOpen'))return null;
     const rc=document.getElementById('race');
     if(rc&&!rc.hidden&&rc.classList.contains('run'))return 'race';
     if(shown('game'))return 'brick';
@@ -1129,7 +1132,7 @@ const api={...fx,battle, car:carFx, horror,
   return api;
 })();
 // 一般按鈕的點擊聲（有自己音效的除外）
-addEventListener('click',e=>{const b=e.target.closest?.('button'); if(b&&!b.disabled&&!/^(boom|draw|draw10|draw100|ult|dclaim|emo\d)$/.test(b.id))SFX.click();},true);
+addEventListener('click',e=>{const b=e.target.closest?.('button'); if(b&&!b.disabled&&!/^(boom|ult|dclaim|emo\d)$/.test(b.id))SFX.click();},true);
 function soundButtons(){
   for(const [id,k,icon,name] of [['musicbtn','m','🎵','音樂'],['sfxbtn','s','🔊','音效']]){
     const b=document.getElementById(id), label=()=>{b.textContent=icon+' '+name+(SFX.pref[k]?' 開':' 關'); b.setAttribute('aria-pressed',!!SFX.pref[k]);};
@@ -1140,6 +1143,7 @@ soundButtons();
 
 // 更新紀錄：每次出新版，在最上面加一筆
 const CHANGELOG=[
+  ['v9.97',['抽箱子升級為「箱子商城」：三種箱子＋專屬鑰匙，公開機率','全新橫向滾動開箱動畫、金色與彩虹專屬特效和音效','相冊可依稀有度篩選，記錄取得時間與來源箱子，新增開箱紀錄']],
   ['v9.96',['金幣抽箱新增「百連抽」（3000 金幣，CSGO 式開箱動畫）','全面效能優化：檔案大幅瘦身、載入更快；限制 60 幀減少發熱；低階手機自動切換流暢模式','焰狐與泡蛙：角色重畫、地圖加大、跳躍不再頂頭','毒／火／水判定縮小，關卡難度提高','新增雙人合作迷宮「焰狐與泡蛙」10 關（服務台進入），線上雙人合作（需開房或輸入房號）','全破獲得彩虹稱號「冰火同心」與突破石 ×3，計入全成就']],
   ['v9.95',[
  'Unity 賽車全面升級並整合至原網頁（其餘頁面、UI、選單、玩家資料與小遊戲完全不變），最近更新全數併入 v9.95',
@@ -1569,7 +1573,7 @@ function guide(){
   const steps=[
     ['👋 歡迎來到宗鑫傳說','左下搖桿走路，滑動畫面轉視角，雙指縮放。走近攤位按「進入」，或按右上「功能」直接開。'],
     ['🧱 打磚塊','過關會掉靴子，第 10 關必出彩色。第一次玩建議從這裡開始。','play'],
-    ['🪙 金幣抽箱','點圖片賺金幣，可以買自動點擊；存夠了就抽相冊寵物，出戰幫你打 BOSS。','coinbtn'],
+    ['🪙 金幣抽箱','點圖片賺金幣，可以買自動點擊；存夠了就到箱子商城開相冊寵物，出戰幫你打 BOSS。','coinbtn'],
     ['⚔️ 打 BOSS','單人通關拿裝備和強化石。裝備在「物品欄」查看和強化；也可以開房和朋友一起打。','bossbtn'],
     ['📅 每天回來','簽到和每日任務有金幣、強化石和經驗。這份引導之後可以在「功能」裡重看。','questbtn']
   ];
@@ -1783,7 +1787,6 @@ function showCoin(){
   showStats();
   const r=$('redeem');
   r.disabled=!save.owned&&save.coins<100;
-  $('draw').disabled=save.coins<20; $('draw10').disabled=save.coins<150; $('draw100').disabled=save.coins<3000;
   r.textContent=!save.owned?'兌換聖誕裝扮（100 金幣）':save.xmas?'換回原本裝扮':'換上聖誕裝扮';
   try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}
 }
@@ -1847,15 +1850,19 @@ function thumb(i){const e=document.createElement('img'); e.src=LOOT[i][0]; e.alt
 const LV=['普通','金色','彩色'], PETDMG=[1,2,4];
 const lvCount=(i,lv)=>lv?(save.up[i]?.[lv-1]||0):(save.got[i]||0);
 const topLv=i=>lvCount(i,2)?2:lvCount(i,1)?1:lvCount(i,0)?0:-1;
+let albumR=-1;
+$('albumtabs').onclick=e=>{const r=e.target.dataset.r; if(r===undefined)return; albumR=+r; backToGrid();};
 function renderAlbum(){
   const g=$('grid'); g.textContent='';
+  for(const b of $('albumtabs').children)b.setAttribute('aria-pressed',+b.dataset.r===albumR);
   LOOT.forEach((l,i)=>{
+    if(albumR>=0&&csR(i)!==albumR)return;
     const top=topLv(i), c=document.createElement('button');
     c.type='button'; c.className='card'+(i===0?' gold':'')+(i===RB&&top>=0?' lv2':top>0?' lv'+top:''); c.disabled=top<0;
     c.setAttribute('aria-label',top<0?'尚未抽到':'照片 '+(i+1)+'，'+LV[i===RB&&top>=0?2:top]);
     if(top<0)c.textContent='？';
     else{
-      const t=document.createElement('span'); t.textContent=LV[i===RB?2:top]+' ×'+lvCount(i,top);
+      const t=document.createElement('span'); t.textContent=CS_NAME[i]+(top&&i!==RB?' '+LV[top]+'版':'')+' ×'+lvCount(i,top); c.dataset.r=csR(i);
       c.append(thumb(i),t); c.onclick=()=>showPhoto(i);
     }
     g.appendChild(c);
@@ -1864,7 +1871,10 @@ function renderAlbum(){
 }
 function showPhoto(i){
   const z=$('zoom'), bar=$('petbar'), top=topLv(i);
-  z.src=LOOT[i][0]; z.className=i===RB?'lv2':top>0?'lv'+top:''; z.hidden=false; $('grid').hidden=true; bar.hidden=false; bar.textContent='';
+  z.src=LOOT[i][0]; z.className=i===RB?'lv2':top>0?'lv'+top:''; z.hidden=false; $('grid').hidden=true; $('albumtabs').hidden=true; bar.hidden=false; bar.textContent='';
+  const at=save.csAt?.[i], info=document.createElement('p'); info.className='cardinfo';
+  info.textContent=CS_NAME[i]+'｜'+CS_RAR[csR(i)]+'｜共 '+(lvCount(i,0)+lvCount(i,1)+lvCount(i,2))+' 張｜'+(at?'最近取得 '+new Date(at[0]).toLocaleString('zh-TW',{hour12:false})+'（'+(CASES.find(c=>c.id===at[1])?.name||'?')+'）':'舊版抽箱取得，沒有時間紀錄');
+  bar.appendChild(info);
   const sk=document.createElement('p'); sk.textContent='技能 '+SK[i]+'（金色、彩色效果更強）'; bar.appendChild(sk);
   LV.forEach((name,lv)=>{
     if(i===RB){ if(lv)return; name=LV[2]; }
@@ -1883,84 +1893,251 @@ function showPhoto(i){
     bar.appendChild(row);
   });
 }
-const backToGrid=()=>{$('zoom').hidden=true; $('petbar').hidden=true; $('grid').hidden=false; renderAlbum();};
+const backToGrid=()=>{$('zoom').hidden=true; $('petbar').hidden=true; $('grid').hidden=false; $('albumtabs').hidden=false; renderAlbum();};
 $('albumbtn').onclick=()=>{$('album').hidden=false; backToGrid();};
 $('albumclose').onclick=()=>{ if($('zoom').hidden)$('album').hidden=true; else backToGrid(); };
-async function spinOne(i,ms){
-  const S=$('strip'), N=34;
-  $('loot').classList.remove('rare'); $('lootimg').hidden=true; $('tenres').hidden=true; $('reel').hidden=false;
-  S.textContent='';
-  for(let n=0;n<40;n++)S.appendChild(thumb(n===N?i:roll()));
-  const end=$('reel').clientWidth/2-(N*118+55)+(Math.random()*90-45);
-  const spin=S.animate([{transform:'translateX(0)'},{transform:'translateX('+end+'px)'}],{duration:calm?400:ms,easing:'cubic-bezier(.1,.65,.1,1)',fill:'forwards'});
-  SFX.reel(calm?400:ms,34);
-  await spin.finished;
-  await wait(300);
-  spin.cancel();
-  $('reel').hidden=true; $('lootimg').src=LOOT[i][0]; $('lootimg').hidden=false;
-  $('loot').classList.toggle('rare',i===0||i===RB);
+// ══ v9.97 箱子商城：箱子＋鑰匙開箱（純本機：先判定、一次寫入存檔，再播動畫）══
+const CS_NAME=['烈焰宗鑫','滄浪宗鑫','青嵐宗鑫','曜光宗鑫','幽影宗鑫','赤霄宗鑫','玄冰宗鑫','森羅宗鑫','彩虹宗鑫'];
+const CS_RAR=['普通','金色稀有','彩虹超稀有'], csR=i=>i===RB?2:i===0?1:0;
+// w＝九張卡的機率，單位 0.1%（加總 1000）；順序同 LOOT
+const csW=(gold,com,rb)=>[gold,com,com,com,com,com,com,com,rb];
+const CASES=[
+  {id:'b',name:'宗鑫基本箱',key:'銅鑰匙',unit:1,c:['#6f86b8','#27324f','#c9d6f2'],w:csW(45,135,10)},
+  {id:'g',name:'黃金寶箱',key:'金鑰匙',unit:5,c:['#f4c04a','#6b4306','#fff0b0'],w:csW(200,110,30)},
+  {id:'r',name:'彩虹秘寶箱',key:'虹鑰匙',unit:20,c:['#b06cff','#1d0b3d','#7ff3ff'],w:csW(300,90,70)}
+];
+const CS_PACK={1:10,10:75,100:1500}; // 基本箱：箱子、鑰匙各這個價（合計沿用舊價 20／150／3000）
+const csPrice=(c,n)=>CS_PACK[n]*c.unit;
+const csNum=(o,id)=>Math.max(0,Math.floor(Number(save[o]?.[id])||0));
+function csLoad(){try{Object.assign(save,JSON.parse(store.get(KEY))||{});}catch(e){}}
+// 交易：改完立刻寫入；寫不進去就整筆還原
+function csCommit(fn){
+  csLoad(); const before=JSON.stringify(save);
+  try{ if(fn()===false)return false; localStorage.setItem(KEY,JSON.stringify(save)); }
+  catch(e){const old=JSON.parse(before); for(const k in save)if(!(k in old))delete save[k]; Object.assign(save,old); csMsg('儲存失敗，這次沒有扣任何東西'); return false;}
+  showCoin(); return true;
 }
-const sheet=document.createElement('style');
-sheet.textContent=LOOT.map((l,i)=>'.p'+i+'{background-image:url("'+l[0]+'")}').join('');
-document.head.appendChild(sheet);
-async function spinTen(got){
-  const g=$('multi'), N=24;
-  g.textContent=''; g.hidden=false; $('reel').hidden=true; $('lootimg').hidden=true; $('tenres').hidden=true;
-  $('loot').classList.remove('rare');
-  SFX.reel(calm?400:3400,24);
-  await Promise.all(got.map(i=>{
-    const box=document.createElement('div'), s=document.createElement('div');
-    box.className='mini';
-    for(let n=0;n<28;n++){const c=document.createElement('i'); c.className='p'+(n===N?i:roll()); s.appendChild(c);}
-    box.appendChild(s); g.appendChild(box);
-    const end=box.clientWidth/2-(N*60+28)+(Math.random()*36-18);
-    return s.animate([{transform:'translateX(0)'},{transform:'translateX('+end+'px)'}],{duration:calm?400:2800+Math.random()*1200,easing:'cubic-bezier(.1,.65,.1,1)',fill:'forwards'}).finished;
-  }));
-  await wait(900);
-  g.hidden=true;
-  const r=$('tenres'); r.textContent=''; r.classList.remove('many');
-  got.forEach(i=>r.appendChild(thumb(i)));
-  r.hidden=false;
-  $('loot').classList.toggle('rare',got.includes(0)||got.includes(RB));
+function csRand(){const a=new Uint32Array(1), lim=4294967000; do crypto.getRandomValues(a); while(a[0]>=lim); return a[0]%1000;}
+function csRoll(c){let n=csRand(); return c.w.findIndex(w=>(n-=w)<0);}
+
+const csEl=(tag,cls,text,to)=>{const d=document.createElement(tag); if(cls)d.className=cls; if(text!=null)d.textContent=text; if(tag==='button')d.type='button'; if(to)to.appendChild(d); return d;};
+function csCard(i,to,tag){
+  const d=csEl(tag||'div','cc r'+csR(i),null,to), f=csEl('span','cc-in',null,d), im=csEl('img',null,null,f);
+  im.src=LOOT[i][0]; im.alt=CS_NAME[i]; im.draggable=false;
+  csEl('b',null,CS_NAME[i],f); return d;
 }
-// 百連：CSGO 式輪盤停在這次最稀有的一張，再攤開 100 張
-async function showHundred(got){
-  $('multi').hidden=true;
-  const best=got.includes(RB)?RB:got.includes(0)?0:got[0];
-  await spinOne(best,6500);
-  const hit=best===RB||best===0;
-  $('loottitle').textContent=hit?'✨ 本次最稀有！✨':'本次代表'; SFX.reveal(hit);
-  await wait(calm?600:1800);
-  $('loot').classList.remove('rare'); $('lootimg').hidden=true;
-  const rank=i=>i===RB?0:i===0?1:2, r=$('tenres'), rb=got.filter(i=>i===RB).length, gold=got.filter(i=>i===0).length;
-  r.textContent=''; [...got].sort((a,b)=>rank(a)-rank(b)).forEach(i=>r.appendChild(thumb(i)));
-  r.classList.add('many'); r.hidden=false; r.scrollTop=0;
-  $('loot').classList.toggle('rare',rb+gold>0);
-  $('loottitle').textContent=rb+gold?'✨ 百連超稀有 '+(rb+gold)+' 張！✨':'百連抽結果'; SFX.reveal(rb+gold>0);
+function csChest(c){
+  const [a,b,l]=c.c, rb=c.id==='r';
+  return '<svg class="cs-chest" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="csg'+c.id+'" x1="0" y1="0" x2="'+(rb?1:0)+'" y2="1">'+(rb?'<stop offset="0" stop-color="#ff5f7a"/><stop offset=".35" stop-color="#ffd35c"/><stop offset=".65" stop-color="#4ee6b0"/><stop offset="1" stop-color="#8a6bff"/>':'<stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/>')+'</linearGradient></defs>'
+  +'<g class="cs-lid"><path d="M12 46V34Q12 14 34 14H86Q108 14 108 34V46Z" fill="url(#csg'+c.id+')" stroke="'+l+'" stroke-width="3"/><path d="M32 15V45M88 15V45" stroke="'+l+'" stroke-width="5"/></g>'
+  +'<rect x="12" y="48" width="96" height="40" rx="7" fill="url(#csg'+c.id+')" stroke="'+l+'" stroke-width="3"/><path d="M32 49V87M88 49V87" stroke="'+l+'" stroke-width="5"/><circle cx="60" cy="56" r="11" fill="'+b+'" stroke="'+l+'" stroke-width="3"/><path d="M60 52a3 3 0 0 1 1 6l1 6h-4l1-6a3 3 0 0 1 1-6Z" fill="'+l+'"/></svg>';
 }
-async function pull(count,cost){
-  if(save.coins<cost)return;
-  const got=Array.from({length:count},roll);
-  bump('draw',count); if(!save.drawn)save.drawn=LOOT.map((l,i)=>held(i)); got.forEach(i=>save.drawn[i]++); save.coins-=cost; got.forEach(i=>{save.got[i]=(save.got[i]||0)+1;}); showCoin();
-  $('loot').hidden=false; $('lootok').disabled=true; $('multi').hidden=true;
-  if(count===1){
-    $('loottitle').textContent='開箱中…';
-    await spinOne(got[0],5500);
-    $('loottitle').textContent=got[0]===0||got[0]===RB?'✨ 超稀有！✨':'抽到了！'; SFX.reveal(got[0]===0||got[0]===RB);
-  }else if(count===100){
-    $('loottitle').textContent='百連開箱中…';
-    await showHundred(got);
-  }else{
-    $('loottitle').textContent='十連開箱中…';
-    await spinTen(got);
-    $('loottitle').textContent=got.includes(0)||got.includes(RB)?'✨ 抽到超稀有！✨':'十連抽結果'; SFX.reveal(got.includes(0)||got.includes(RB));
+
+const csBox=csEl('div',null,null,document.body); csBox.id='cs'; csBox.hidden=true;
+csBox.innerHTML='<div class="cs-top"><button type="button" id="csBack">← 返回</button><div id="csWallet" role="status"></div><button type="button" id="csSnd"></button></div><div id="csMsg" role="status"></div><div id="csBody"></div><div id="csModal" hidden><div class="cs-dlg"></div></div><div id="csOpen" hidden></div>';
+let csView=null, csBusy=false, csMsgT=0;
+function csMsg(t){const m=$('csMsg'); m.textContent=t; clearTimeout(csMsgT); if(t)csMsgT=setTimeout(()=>{m.textContent='';},4000);}
+function csDialog(build){const m=$('csModal'), d=m.firstChild; d.textContent=''; m.hidden=false; build(d,()=>{m.hidden=true;}); m.onclick=e=>{if(e.target===m)m.hidden=true;};}
+const csSndLabel=()=>{$('csSnd').textContent=SFX.pref.s?'🔊':'🔇'; $('csSnd').setAttribute('aria-label',SFX.pref.s?'音效開':'音效關');};
+function csWallet(){$('csWallet').textContent='🪙 '+save.coins;}
+const csPct=w=>(w/10).toFixed(1)+'%';
+function csOddsLine(c,to){
+  const d=csEl('div','cs-odds',null,to);
+  [[0,c.w.slice(1,8).reduce((a,b)=>a+b,0),'普通'],[1,c.w[0],'金色'],[2,c.w[RB],'彩虹']].forEach(([r,w,n])=>csEl('span','t'+r,n+' '+csPct(w),d));
+}
+function csRender(){
+  const body=$('csBody'); body.textContent=''; csWallet(); csSndLabel();
+  if(!csView){
+    csEl('h1',null,'📦 箱子商城',body);
+    CASES.forEach(c=>{
+      const card=csEl('button','cs-case k'+c.id,null,body);
+      card.innerHTML=csChest(c);
+      const t=csEl('div','cs-info',null,card);
+      csEl('strong',null,c.name,t);
+      csEl('small',null,'一次 🪙'+csPrice(c,1)*2+'（箱 '+csPrice(c,1)+'＋鑰匙 '+csPrice(c,1)+'）',t);
+      csEl('small',null,'需要：'+c.key+'　持有 箱 '+csNum('csBox',c.id)+'／鑰匙 '+csNum('csKey',c.id),t);
+      csOddsLine(c,t);
+      const pre=csEl('div','cs-pre',null,card);
+      [RB,0,1,2,3,4,5,6,7].forEach(i=>{const im=csEl('img','r'+csR(i),null,pre); im.src=LOOT[i][0]; im.alt=CS_NAME[i];});
+      card.onclick=()=>{csView=c; csRender(); csBox.scrollTop=0;};
+    });
+    const log=csEl('button','cs-btn',  '📜 開箱紀錄',body); log.onclick=csShowLog;
+    return;
   }
-  $('lootok').disabled=false;
+  const c=csView, nb=csNum('csBox',c.id), nk=csNum('csKey',c.id);
+  const head=csEl('div','cs-head',null,body); head.innerHTML=csChest(c);
+  const t=csEl('div','cs-info',null,head); csEl('strong',null,c.name,t); csEl('small',null,'箱子 '+nb+' 個　'+c.key+' '+nk+' 把',t); csOddsLine(c,t);
+  const openRow=csEl('div','cs-row open',null,body);
+  [1,10,100].forEach(n=>{const b=csEl('button','cs-go',n===1?'🔑 開箱':n===10?'十連開':'百連開',openRow); b.onclick=()=>csAsk(c,n);});
+  for(const [kind,label,store_] of [['csBox','買箱子',c.name],['csKey','買'+c.key,c.key]]){
+    const row=csEl('div','cs-row',null,body); csEl('span',null,label,row);
+    [1,10,100].forEach(n=>{const b=csEl('button','cs-btn','×'+n+'　🪙'+csPrice(c,n),row); b.onclick=()=>csBuy(c,kind,store_,n);});
+  }
+  csEl('p','cs-hint','每次開箱從下面 9 張中獲得 1 張，點卡片看詳情',body);
+  const grid=csEl('div','cs-grid',null,body);
+  c.w.map((w,i)=>i).sort((a,b)=>csR(b)-csR(a)).forEach(i=>{const d=csCard(i,grid,'button'); csEl('em',null,csPct(c.w[i]),d); d.onclick=()=>csShowCard(c,i);});
 }
-$('draw').onclick=()=>pull(1,20);
-$('draw10').onclick=()=>pull(10,150);
-$('draw100').onclick=()=>pull(100,3000);
-$('lootok').onclick=()=>{$('loot').hidden=true;};
+function csShowCard(c,i){
+  csDialog((d,close)=>{
+    csCard(i,d).classList.add('big');
+    csEl('h2','t'+csR(i),CS_NAME[i],d);
+    csEl('p',null,'稀有度：'+CS_RAR[csR(i)]+'　機率：'+csPct(c.w[i]),d);
+    csEl('p',null,'獎勵：可出戰打 BOSS 的夥伴，傷害 '+petDmg(i,0)+(i===RB?'':'（合成金色 2、彩色 4）'),d);
+    csEl('p',null,'技能：'+SK_CARD(i),d);
+    csEl('button','cs-btn','關閉',d).onclick=close;
+  });
+}
+const SK_CARD=i=>SK[i];
+function csBuy(c,kind,what,n){
+  const cost=csPrice(c,n);
+  csDialog((d,close)=>{
+    csEl('h2',null,'確認購買',d);
+    csEl('p',null,what+' ×'+n,d);
+    csEl('p',null,'花費 🪙'+cost+'（目前 '+save.coins+'，買完剩 '+(save.coins-cost)+'）',d);
+    const ok=csEl('button','cs-go',save.coins<cost?'金幣不足':'確認購買',d); ok.disabled=save.coins<cost;
+    csEl('button','cs-btn','取消',d).onclick=close;
+    ok.onclick=()=>{
+      if(ok.disabled)return; ok.disabled=true;
+      const done=csCommit(()=>{if(save.coins<cost){csMsg('金幣不足'); return false;} save.coins-=cost; save[kind]={...save[kind],[c.id]:csNum(kind,c.id)+n};});
+      close(); if(done){SFX.coin(); csMsg('已取得 '+what+' ×'+n);} csRender();
+    };
+  });
+}
+function csAsk(c,n){
+  if(csBusy)return;
+  const nb=csNum('csBox',c.id), nk=csNum('csKey',c.id);
+  csDialog((d,close)=>{
+    if(nb<n||nk<n){
+      csEl('h2',null,nk<n?'鑰匙不足':'箱子不足',d);
+      csEl('p',null,'需要 '+c.name+' '+n+' 個、'+c.key+' '+n+' 把。目前箱子 '+nb+'、鑰匙 '+nk+'。請用下面的購買按鈕取得。',d);
+      csEl('button','cs-btn','知道了',d).onclick=close; return;
+    }
+    csEl('h2',null,'確認開箱',d);
+    csEl('p',null,'消耗 '+c.name+' ×'+n+'、'+c.key+' ×'+n,d);
+    const ok=csEl('button','cs-go','開箱！',d);
+    csEl('button','cs-btn','取消',d).onclick=close;
+    ok.onclick=()=>{if(ok.disabled)return; ok.disabled=true; close(); csOpenCase(c,n);};
+  });
+}
+function csOpenCase(c,n){
+  if(csBusy)return; csBusy=true;
+  let got=null, fresh=null;
+  const done=csCommit(()=>{
+    const nb=csNum('csBox',c.id), nk=csNum('csKey',c.id);
+    if(nb<n||nk<n){csMsg('箱子或鑰匙不足'); return false;}
+    got=Array.from({length:n},()=>csRoll(c));
+    if(got.some(i=>!LOOT[i])){csMsg('卡牌資料有問題，這次沒有扣任何東西'); return false;}
+    fresh=LOOT.map((l,i)=>topLv(i)<0&&got.includes(i));
+    if(!save.drawn)save.drawn=LOOT.map((l,i)=>held(i));
+    const now=Date.now(); save.csAt={...save.csAt};
+    got.forEach(i=>{save.drawn[i]++; save.got[i]=(save.got[i]||0)+1; save.csAt[i]=[now,c.id];});
+    save.csBox={...save.csBox,[c.id]:nb-n}; save.csKey={...save.csKey,[c.id]:nk-n};
+    save.csLog=[[now,c.id,got],...(save.csLog||[])].slice(0,30);
+    save.csUnseen=[c.id,got,fresh.map(Number)];
+    bump('draw',n);
+  });
+  if(!done){csBusy=false; csRender(); return;}
+  csPlay(c,got,fresh);
+}
+function csSeen(){if(save.csUnseen){delete save.csUnseen; showCoin();}}
+const csBest=got=>got.reduce((a,i)=>csR(i)>csR(a)?i:a,got[0]);
+async function csPlay(c,got,fresh){
+  const st=$('csOpen'); st.hidden=false; st.className=''; st.textContent='';
+  const win=csBest(got);
+  try{
+    // 一：開箱準備
+    const prep=csEl('div','cs-prep',null,st); prep.innerHTML=csChest(c); csEl('p',null,c.name+' 開啟中…',prep);
+    SFX.caseopen(); await wait(calm?100:1100); prep.remove();
+    await csReel(c,win,st);
+  }catch(e){console.error(e);}
+  csResult(c,got,fresh);
+}
+// 二：卡牌滾動。位置用「第幾張」記，轉向或改視窗大小也不會跑掉
+function csReel(c,win,st){
+  const N=calm?8:46, cards=[];
+  const title=csEl('p','cs-hint',null,st); title.textContent=c.name;
+  const view=csEl('div','cs-reel',null,st), strip=csEl('div','cs-strip',null,view); csEl('i','cs-mark',null,view);
+  // 轉盤上的填充卡照同一份機率抽，不故意塞假的「差一點」
+  for(let n=0;n<N+5;n++)cards.push(csCard(n===N?win:csRoll(c),strip));
+  const skip=csEl('button','cs-btn','跳過動畫',st);
+  const off=(Math.random()-.5)*.6, total=calm?600:6500, a=.1, b=.4;
+  const F=u=>u<a?u*u/(2*a):u<b?a/2+(u-a):a/2+(b-a)+(1-b)/3*(1-Math.pow((1-u)/(1-b),3));
+  return new Promise(res=>{
+    let t0=performance.now(), last=-1, lastTick=0, over=false;
+    const place=pos=>{const w=cards[0].offsetWidth, step=cards[1].offsetLeft-cards[0].offsetLeft; strip.style.transform='translate3d('+(view.clientWidth/2-w/2-pos*step)+'px,0,0)';};
+    const end=()=>{
+      if(over)return; over=true; place(N+off); SFX.reelstop(); cards[N].classList.add('hit'); skip.disabled=true;
+      removeEventListener('resize',onSize); setTimeout(res,calm?100:900);
+    };
+    const onSize=()=>{if(over)place(N+off);};
+    addEventListener('resize',onSize);
+    skip.onclick=end;
+    const frame=now=>{
+      if(over)return;
+      const u=Math.min(1,Math.max(0,(now-t0)/total)), pos=(N+off)*F(u)/F(1), k=Math.round(pos);
+      place(pos);
+      if(k!==last&&now-lastTick>45){last=k; lastTick=now; SFX.reeltick();}
+      if(u<1)requestAnimationFrame(frame); else end();
+    };
+    requestAnimationFrame(frame);
+    setTimeout(end,total+1500); // 保險：畫面卡住也一定會結束
+  });
+}
+function csSparks(st,r){
+  if(calm||!r)return;
+  const n=r===2?90:40;
+  for(let k=0;k<n;k++){
+    const p=csEl('i','cs-spark',null,st), a=Math.random()*6.283, d=80+Math.random()*(r===2?330:210);
+    p.style.background=r===2?'hsl('+(k*37%360)+',100%,65%)':['#ffd54a','#fff3b0','#ffaa00'][k%3];
+    p.animate([{transform:'translate(0,0) scale(1.4)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+90)+'px) scale(.2)',opacity:0}],{duration:900+Math.random()*(r===2?1500:900),delay:Math.random()*(r===2?600:200),easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'}).onfinish=()=>p.remove();
+  }
+}
+// 三、四：揭曉與結算
+function csResult(c,got,fresh){
+  const st=$('csOpen'), win=csBest(got), r=csR(win), n=got.length;
+  st.hidden=false; st.textContent=''; st.className='show'+r;
+  if(r===2)csEl('div','cs-rays',null,st);
+  const wrap=csEl('div','cs-res',null,st);
+  csEl('h2','t'+r,r===2?'✨ 彩虹超稀有！✨':r===1?'★ 金色稀有！★':'抽到了！',wrap);
+  csCard(win,wrap).classList.add('big','pop');
+  csEl('p',null,CS_NAME[win]+'・'+CS_RAR[r]+(fresh?.[win]?'　🆕':''),wrap);
+  csEl('p','cs-hint','夥伴傷害 '+petDmg(win,0)+'・技能 '+SK_CARD(win),wrap);
+  if(n>1){
+    const count=[0,1,2].map(k=>got.filter(i=>csR(i)===k).length);
+    csEl('p',null,'本次 '+n+' 張：彩虹 '+count[2]+'・金色 '+count[1]+'・普通 '+count[0],wrap);
+    const g=csEl('div','cs-all',null,wrap);
+    [...got].sort((a,b)=>csR(b)-csR(a)).forEach(i=>csCard(i,g));
+  }
+  csEl('p','cs-hint','✅ 已存入背包，剩箱子 '+csNum('csBox',c.id)+'、鑰匙 '+csNum('csKey',c.id),wrap);
+  const row=csEl('div','cs-row',null,wrap);
+  const leave=()=>{st.hidden=true; st.textContent=''; csBusy=false; csSeen(); csView=c; csRender();};
+  csEl('button','cs-go','再開',row).onclick=()=>{leave(); csAsk(c,n);};
+  csEl('button','cs-btn','返回商城',row).onclick=()=>{leave(); csView=null; csRender();};
+  csEl('button','cs-btn','查看背包',row).onclick=()=>{leave(); $('albumbtn').onclick();};
+  [SFX.reveal.bind(null,false),SFX.rgold,SFX.rrain][r]();
+  csSparks(st,r);
+}
+function csShowLog(){
+  csDialog((d,close)=>{
+    csEl('h2',null,'📜 開箱紀錄（最近 30 次）',d);
+    const list=csEl('div','cs-log',null,d);
+    if(!save.csLog?.length)csEl('p',null,'還沒有紀錄',list);
+    (save.csLog||[]).forEach(([t,id,got])=>{
+      const c=CASES.find(c=>c.id===id), cnt={};
+      got.forEach(i=>cnt[i]=(cnt[i]||0)+1);
+      csEl('p',null,new Date(t).toLocaleString('zh-TW',{hour12:false})+'　'+(c?c.name:'?')+' ×'+got.length+'：'+Object.keys(cnt).sort((a,b)=>csR(+b)-csR(+a)).map(i=>CS_NAME[i]+(cnt[i]>1?'×'+cnt[i]:'')).join('、'),list);
+    });
+    csEl('button','cs-btn','關閉',d).onclick=close;
+  });
+}
+$('csBack').onclick=()=>{if(csBusy)return; if(csView){csView=null; csRender();}else csBox.hidden=true;};
+$('csSnd').onclick=()=>{SFX.toggle('s'); csSndLabel(); soundButtons();};
+$('shopbtn').onclick=()=>{
+  csBox.hidden=false; csView=null; csRender();
+  const u=save.csUnseen, c=u&&CASES.find(c=>c.id===u[0]);
+  if(c&&!csBusy&&u[1]?.every(i=>LOOT[i])){csBusy=true; csView=c; csResult(c,u[1],u[2]); csMsg('這是上次還沒看完的開箱結果（獎勵早已入帳）');}
+};
+
 </script>
 <style>
 /* v8.8：漂移指示跟隨車輛，集氣條保留右上角 */
@@ -10159,6 +10336,98 @@ background:conic-gradient(from var(--va),transparent,#ffd23fcc 4%,transparent 9%
   .rg3-swatches{grid-template-columns:repeat(4,1fr)}
 }
 @media(max-width:520px){.rg3-specs{grid-template-columns:1fr}.rg3-presets{grid-template-columns:1fr 1fr}.rg3-top{flex-wrap:wrap}}
+/* v9.97 箱子商城 */
+#cs{position:fixed;inset:0;z-index:38;overflow:auto;background:radial-gradient(circle at 50% 0,#1c2747,#070a14 70%);color:#e9efff;font-family:system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 30px)}
+#cs[hidden],#cs [hidden]{display:none!important}
+#cs button{font:800 15px system-ui,sans-serif;color:#ffe9c0;cursor:pointer;touch-action:manipulation}
+#cs button:disabled{opacity:.45;cursor:default}
+.cs-top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:520px;margin:0 auto}
+.cs-top button,.cs-btn{padding:10px 14px;border-radius:12px;border:1px solid rgba(255,214,140,.4);background:linear-gradient(180deg,#3a4c80,#16203e)}
+.cs-go{padding:13px 20px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffd469,#e8791c);color:#2a1400!important;flex:1}
+#csWallet{font-weight:900;font-size:20px;color:#ffe3a8}
+#csMsg{text-align:center;color:#8dffc0;font-weight:700;min-height:22px;margin:4px 0}
+#csBody{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#cs h1{margin:0;text-align:center;font-size:24px}
+#cs h2{margin:4px 0;font-size:22px}
+#cs p{margin:4px 0}
+.cs-hint{color:#9fb0d8;font-size:13px;text-align:center}
+.cs-case{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px;border-radius:18px;border:1px solid #38466e;background:linear-gradient(160deg,#18213d,#0c1122);text-align:left;transition:transform .15s,border-color .15s}
+.cs-case:hover,.cs-case:active{transform:translateY(-2px);border-color:#ffd27a}
+.cs-case.kg{border-color:#a97b22}.cs-case.kr{border-color:#8a55d8;box-shadow:0 0 22px rgba(150,90,255,.3)}
+.cs-chest{width:110px;height:92px;flex:none;filter:drop-shadow(0 8px 10px #000a)}
+.cs-info{display:flex;flex-direction:column;gap:3px;flex:1;min-width:180px}
+.cs-info strong{font-size:19px;color:#fff}
+.cs-info small{color:#b9c6e8;font-size:13px}
+.cs-odds{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.cs-odds span{padding:2px 7px;border-radius:999px;background:#000a}
+#cs .t0{color:#9dbbff}#cs .t1{color:#ffd54a}#cs .t2{color:#ff8ef0}
+.cs-pre{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:100%}
+.cs-pre img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border-bottom:3px solid #4b69ff}
+.cs-pre img.r1{border-color:#ffc21a}.cs-pre img.r2{border-color:#ff4dd8}
+.cs-head{display:flex;align-items:center;gap:12px}
+.cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cs-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.cs-row>span{width:100%;text-align:center;color:#b9c6e8;font-size:13px}
+.cs-row .cs-btn{flex:1;min-width:96px}
+/* 卡牌三種稀有度 */
+#cs .cc{position:relative;display:block;padding:3px;border:0;border-radius:12px;background:linear-gradient(160deg,#8ea2d8,#39466b);box-shadow:0 6px 14px #0008}
+.cc-in{position:relative;display:block;overflow:hidden;border-radius:9px;background:linear-gradient(180deg,#24315a,#0d1227);aspect-ratio:3/4}
+.cc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cc b{position:absolute;left:0;right:0;bottom:0;padding:14px 2px 4px;background:linear-gradient(transparent,#000d);color:#fff;font-size:12px;text-align:center;white-space:nowrap}
+.cc em{display:block;font:700 12px system-ui,sans-serif;text-align:center;color:#fff;padding:2px 0 0}
+#cs .cc.r1{background:linear-gradient(135deg,#fff3b0,#c8860a 30%,#ffe27a 55%,#8a5a00 80%,#ffd54a);box-shadow:0 0 16px #ffbe2e99}
+.cc.r1 .cc-in{background:linear-gradient(180deg,#6b4a00,#1d1200)}
+#cs .cc.r2{--csa:0deg;background:conic-gradient(from var(--csa),#ff4d6d,#ffd23f,#3dffa0,#35c8ff,#b06cff,#ff4d6d);animation:csSpin 2.4s linear infinite;box-shadow:0 0 22px #c86bffcc}
+@property --csa{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes csSpin{to{--csa:360deg}}
+.cc.r1 .cc-in::after,.cc.r2 .cc-in::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#fff9 48%,transparent 60%);background-size:260% 100%;animation:csShine 2.2s linear infinite;pointer-events:none;mix-blend-mode:overlay}
+.cc.r2 .cc-in::after{background-image:linear-gradient(115deg,#ff008855 10%,#ffe60066 30%,#00ffa866 45%,#fff 50%,#00c8ff66 60%,#b400ff55 80%);animation-duration:1.4s}
+@keyframes csShine{from{background-position:130% 0}to{background-position:-130% 0}}
+#cs .cc.big{width:min(62vw,230px,34vh);margin:8px auto}
+.cc.big b{font-size:17px;padding-bottom:8px}
+.cc.pop{animation:csPop .7s cubic-bezier(.2,1.6,.4,1) both}
+#cs .cc.r2.pop{animation:csPop .9s cubic-bezier(.2,1.6,.4,1) both,csSpin 2.4s linear infinite}
+@keyframes csPop{from{transform:scale(.3) rotateY(100deg);opacity:0}to{transform:none;opacity:1}}
+#csModal{position:fixed;inset:0;z-index:3;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
+.cs-dlg{width:100%;max-width:340px;max-height:90%;overflow:auto;display:flex;flex-direction:column;gap:8px;text-align:center;padding:18px;border-radius:20px;border:1px solid #ffd27a66;background:linear-gradient(170deg,#202c52,#0b1020);animation:csIn .2s both}
+.cs-dlg>button{flex:none}
+.cs-log{text-align:left;font-size:13px;max-height:55vh;overflow:auto}
+.cs-log p{border-bottom:1px solid #ffffff18;padding:5px 0}
+@keyframes csIn{from{transform:scale(.92);opacity:0}}
+/* 開箱畫面 */
+#csOpen{position:fixed;inset:0;z-index:2;background:radial-gradient(circle at 50% 45%,#18233f,#03050b 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;animation:csIn .25s both}
+#csOpen.show1{background:radial-gradient(circle at 50% 35%,#6b4a08,#0a0602 75%)}
+#csOpen.show2{background:radial-gradient(circle at 50% 35%,#4a1a78,#07020f 75%)}
+.cs-prep{text-align:center}
+.cs-prep .cs-chest{width:220px;height:184px;animation:csShake .14s linear 6}
+.cs-prep .cs-lid{transform-origin:12px 46px;animation:csLid .25s .85s ease-out forwards}
+@keyframes csShake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes csLid{to{transform:translateY(-12px) rotate(-16deg)}}
+.cs-reel{position:relative;width:100%;max-width:760px;overflow:hidden;padding:14px 0;border-block:1px solid #ffd27a55;background:#0008;touch-action:none}
+.cs-strip{display:flex;gap:8px;width:max-content;will-change:transform}
+#cs .cs-strip .cc{flex:none;width:min(112px,28vw,30vh)}
+#cs .cs-strip .cc,.cs-strip .cc-in::after{animation:none}
+#cs .cs-strip .cc.hit{transform:scale(1.07);filter:brightness(1.25);transition:transform .25s}
+.cs-mark{position:absolute;left:calc(50% - 2px);top:0;bottom:0;width:4px;background:linear-gradient(#ffd27a,#ff6a1c);box-shadow:0 0 16px #ffb45a}
+.cs-res{position:relative;z-index:1;width:100%;max-width:480px;max-height:100%;overflow:auto;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.cs-all{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-height:32vh;overflow:auto;padding:4px}
+#cs .cs-all .cc{padding:2px}
+#cs .cs-all .cc,.cs-all .cc-in::after{animation:none}
+.cs-all .cc b{font-size:9px}
+.cs-rays{position:absolute;width:200vmax;height:200vmax;left:calc(50% - 100vmax);top:calc(38% - 100vmax);background:repeating-conic-gradient(#ff4d6d33 0 6deg,transparent 6deg 14deg,#35c8ff33 14deg 20deg,transparent 20deg 30deg);animation:csRot 14s linear infinite;pointer-events:none}
+@keyframes csRot{to{transform:rotate(360deg)}}
+.cs-spark{position:absolute;left:50%;top:40%;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:2}
+@media(orientation:landscape) and (max-height:520px){#cs .cc.big{width:min(30vh,160px)}#csOpen{gap:4px}.cs-prep .cs-chest{width:140px;height:116px}}
+@media(prefers-reduced-motion:reduce){#cs *{animation:none!important}}
+/* 背包篩選 */
+#albumtabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#albumtabs button{font:800 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#albumtabs button[aria-pressed=true]{border-color:#ffb300;color:#ffb300}
+#petbar p.cardinfo{margin:0;text-align:center;font-size:13px;line-height:1.6}
+#grid .card[data-r="1"]{border:3px solid #ffc21a!important;box-shadow:0 0 14px #ffbe2e99!important}
+#grid .card[data-r="2"]:not(:disabled){box-shadow:0 0 16px #c86bffcc}
+#grid .card[data-r="1"]::before,#grid .card[data-r="2"]:not(:disabled)::before{content:"★ 金色稀有";position:absolute;left:0;top:0;z-index:1;font:900 11px system-ui,sans-serif;color:#2a1a00;background:#ffc21a;padding:2px 6px;border-radius:0 0 8px 0}
+#grid .card[data-r="2"]:not(:disabled)::before{content:"✦ 超稀有";color:#fff;background:linear-gradient(90deg,#ff4d6d,#b06cff,#2aa7ff)}
 </style>
 </body>
 </html>
